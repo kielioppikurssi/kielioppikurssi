@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VERBIKARNEVAALI // Ruotsin verbitaivutuspeli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --paper: #F4EFE6;
+    --ink: #141414;
+    --c-1: #1E8C45; /* 1 sormi: Vihreä */
+    --c-2: #D92323; /* 2 sormea: Punainen */
+    --c-3: #E8A300; /* 3 sormea: Keltainen */
+    --c-4: #1652B8; /* 4 sormea: Sininen */
+    --bg-left: #1E8C45;
+    --bg-right: #1E8C45;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    font-family: 'Oswald', sans-serif;
+    background-color: var(--ink);
+    color: var(--ink);
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.poster-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background-image: 
+        radial-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(244, 239, 230, 0.06) 1px, transparent 0);
+    background-size: 6px 6px;
+    background-position: 0 0, 3px 3px;
+}
+
+/* Compact Top Bar */
+.top-bar {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 4px solid var(--paper);
+    z-index: 20;
+    flex-shrink: 0;
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.home-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 2px solid #F2B705;
+    background: #1E293B;
+    color: var(--paper);
+    letter-spacing: 0.5px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.home-link-btn:hover {
+    background: #F2B705;
+    color: var(--ink);
+}
+
+.brand-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1.5px;
+    color: #F2B705;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.brand-star {
+    color: var(--c-2);
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.prop-select, .prop-btn {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    border: 2px solid var(--paper);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    transition: transform 0.1s, background 0.15s;
+}
+
+.prop-select:hover, .prop-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.stats-strip {
+    display: flex;
+    gap: 12px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.82rem;
+    background: #222;
+    padding: 4px 10px;
+    border: 2px solid var(--paper);
+}
+
+.stats-strip span {
+    color: #F2B705;
+}
+
+/* Split Circus Arena - fits cleanly in viewport */
+.poster-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 6px solid var(--ink);
+    box-shadow: inset 0 0 0 4px var(--paper);
+    overflow: hidden;
+    min-height: 0;
+}
+
+.split-backdrop {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    z-index: 0;
+}
+
+.half-left {
+    background-color: var(--bg-left);
+    transition: background-color 0.3s ease;
+    border-right: 3px solid var(--ink);
+}
+
+.half-right {
+    background-color: var(--bg-right);
+    transition: background-color 0.3s ease;
+    border-left: 3px solid var(--ink);
+}
+
+.sunburst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 220vmax;
+    height: 220vmax;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.12) 0deg 9deg,
+        rgba(20, 20, 20, 0.08) 9deg 18deg
+    );
+    animation: slowSpin 100s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes slowSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.circus-valance {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ink) 0px 24px,
+        var(--paper) 24px 48px
+    );
+    border-bottom: 3px solid var(--ink);
+    z-index: 5;
+}
+
+.fuse-container {
+    position: relative;
+    width: 100%;
+    height: 9px;
+    background: var(--ink);
+    z-index: 12;
+    display: none;
+    border-bottom: 2px solid var(--paper);
+}
+
+.fuse-bar {
+    height: 100%;
+    width: 100%;
+    background: #F2B705;
+    transition: width 0.1s linear, background-color 0.2s;
+}
+
+/* Verb Header */
+.verb-banner-wrap {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 12px 4px;
+    flex-shrink: 0;
+}
+
+.combo-badge {
+    background: var(--ink);
+    color: #F2B705;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border: 2px solid var(--paper);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.verb-placard {
+    background: var(--paper);
+    color: var(--ink);
+    border: 5px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+    padding: 8px 26px;
+    text-align: center;
+    max-width: 94%;
+    transform: rotate(-1deg);
+}
+
+.verb-fi {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.6rem, 3.8vw, 2.8rem);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.08;
+    color: var(--ink);
+}
+
+.verb-hint {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 2px dashed var(--ink);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--c-2);
+}
+
+/* Hands Arena - sized so everything fits on 1080p without scrolling */
+.hands-arena {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 6px 20px;
+    align-items: center;
+    justify-items: center;
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 0;
+}
+
+.hand-card {
+    background: rgba(244, 239, 230, 0.96);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 12px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 340px;
+    position: relative;
+}
+
+.hand-panel {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.hand-panel.left .hand-card {
+    transform: rotate(-1.2deg);
+}
+
+.hand-panel.right .hand-card {
+    transform: rotate(1.2deg);
+}
+
+.panel-tag {
+    position: absolute;
+    top: -13px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 1px 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 2px solid var(--paper);
+}
+
+.hand-svg-wrap {
+    width: clamp(112px, 16.5vh, 185px);
+    height: clamp(125px, 18.5vh, 205px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hand-svg-wrap.pop {
+    animation: handPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes handPop {
+    0% { transform: scale(0.78) translateY(14px); }
+    65% { transform: scale(1.05) translateY(-3px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
+.code-caption {
+    margin-top: 4px;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-align: center;
+    min-height: 24px;
+    transition: opacity 0.2s;
+}
+
+.code-caption.hidden-label {
+    opacity: 0;
+}
+
+.ktp-badge {
+    display: inline-block;
+    background: var(--c-2);
+    color: var(--paper);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border: 2px solid var(--ink);
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+/* Input Dock */
+.input-dock {
+    position: relative;
+    z-index: 15;
+    padding: 6px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.input-row {
+    display: flex;
+    width: 100%;
+    max-width: 580px;
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.verb-input {
+    flex: 1;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.15rem, 2.3vw, 1.65rem);
+    font-weight: 700;
+    padding: 10px 16px;
+    border: 5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    text-align: center;
+    min-width: 0;
+}
+
+.verb-input::placeholder {
+    color: rgba(20, 20, 20, 0.35);
+    font-size: 0.95rem;
+}
+
+.submit-btn {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    padding: 0 22px;
+    background: var(--ink);
+    color: #F2B705;
+    border: 5px solid var(--ink);
+    border-left: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s;
+}
+
+.submit-btn:hover {
+    background: #F2B705;
+    color: var(--ink);
+}
+
+.sub-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.ghost-btn {
+    background: rgba(20, 20, 20, 0.9);
+    color: var(--paper);
+    border: 2px solid var(--paper);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.ghost-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+/* Stamp Overlay */
+.stamp-banner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(2) rotate(-12deg);
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+    width: 90%;
+    max-width: 480px;
+}
+
+.stamp-banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+}
+
+.stamp-box {
+    border: 7px solid currentColor;
+    padding: 12px 24px;
+    background: rgba(244, 239, 230, 0.98);
+    box-shadow: 10px 10px 0 var(--ink);
+}
+
+.stamp-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    letter-spacing: 3px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.stamp-detail {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 6px;
+}
+
+.stamp-ok { color: var(--c-1); }
+.stamp-err { color: var(--c-2); }
+
+/* Modals (Welcome Guide, Legend, Verb List) */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 20, 0.9);
+    z-index: 60;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-card {
+    background: var(--paper);
+    border: 5px solid var(--ink);
+    box-shadow: 10px 10px 0 #F2B705;
+    max-width: 780px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    gap: 10px;
+}
+
+.modal-header h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.55rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.guide-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.guide-box {
+    border: 3px solid var(--ink);
+    background: #fff;
+    padding: 12px;
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.guide-box h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.legend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.legend-item {
+    border: 3px solid var(--ink);
+    padding: 10px;
+    color: var(--paper);
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: 0.9rem;
+}
+
+.legend-item h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.8px;
+    margin-bottom: 3px;
+}
+
+.start-game-btn {
+    width: 100%;
+    font-family: 'Anton', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 1.5px;
+    padding: 10px 20px;
+    background: var(--c-1);
+    color: var(--paper);
+    border: 4px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    cursor: pointer;
+    text-transform: uppercase;
+}
+
+.start-game-btn:hover {
+    background: #166b34;
+}
+
+.verb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+}
+
+.verb-table th, .verb-table td {
+    border: 2px solid var(--ink);
+    padding: 5px 7px;
+    text-align: left;
+}
+
+.verb-table th {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+@media (max-width: 700px) {
+    .top-bar {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+    .brand-title {
+        font-size: 1.05rem;
+    }
+    .home-link-btn, .prop-select, .prop-btn {
+        font-size: 0.72rem;
+        padding: 3px 6px;
+    }
+    .stats-strip {
+        font-size: 0.72rem;
+        gap: 8px;
+        padding: 3px 8px;
+    }
+    .hands-arena {
+        gap: 8px;
+        padding: 4px 8px;
+    }
+    .hand-card {
+        padding: 10px 6px 6px;
+        box-shadow: 4px 4px 0 var(--ink);
+    }
+    .panel-tag {
+        font-size: 0.65rem;
+        padding: 1px 6px;
+        top: -11px;
+    }
+    .hand-svg-wrap {
+        width: 92px;
+        height: 106px;
+    }
+    .code-caption {
+        font-size: 0.82rem;
+        min-height: 20px;
+    }
+    .verb-placard {
+        padding: 6px 14px;
+        box-shadow: 5px 5px 0 var(--ink);
+    }
+    .verb-input {
+        font-size: 1.1rem;
+        padding: 8px 10px;
+    }
+    .submit-btn {
+        font-size: 1.1rem;
+        padding: 0 14px;
+    }
+    .legend-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="poster-overlay"></div>
+
+<header class="top-bar">
+    <div class="brand-group">
+        <a href="https://kielioppikurssi.github.io/kielioppikurssi/" class="home-link-btn">← Päävalikko</a>
+        <div class="brand-title">
+            <span class="brand-star">★</span> VERBIKARNEVAALI
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <select id="difficultySelect" class="prop-select" onchange="changeSettings()">
+            <option value="easy">Taso 1: Vihje mukana</option>
+            <option value="normal" selected>Taso 2: Normaali</option>
+            <option value="hard">Taso 3: Aikapaine</option>
+        </select>
+
+        <select id="classFilter" class="prop-select" onchange="changeSettings()">
+            <option value="ALL" selected>Luokat I–IV</option>
+            <option value="REG">Säännölliset I–III</option>
+            <option value="I">Luokka I (1)</option>
+            <option value="II">Luokka IIa/IIb (2)</option>
+            <option value="III">Luokka III (3)</option>
+            <option value="IV">Luokka IV (4)</option>
+        </select>
+        <button id="labelToggleBtn" class="prop-btn" onclick="toggleManualLabels()">Tekstit: AUTO</button>
+        <button class="prop-btn" onclick="openModal('guide')">Ohjeet</button>
+        <button class="prop-btn" onclick="openModal('list')">Lista</button>
+    </div>
+
+    <div class="stats-strip">
+        <div>PISTEET: <span id="scoreVal">0</span></div>
+        <div>PUTKI: <span id="streakVal">0</span></div>
+        <div>ENNÄTYS: <span id="bestVal">0</span></div>
+    </div>
+</header>
+
+<main class="poster-stage" id="posterStage">
+    <div class="split-backdrop">
+        <div class="half-left"></div>
+        <div class="half-right"></div>
+    </div>
+
+    <div class="sunburst"></div>
+    <div class="circus-valance"></div>
+
+    <div class="fuse-container" id="fuseContainer">
+        <div class="fuse-bar" id="fuseBar"></div>
+    </div>
+
+    <section class="verb-banner-wrap">
+        <div class="combo-badge" id="statusBadge">VASEN: VERBILUOKKA // OIKEA: AIKAMUOTO</div>
+        <div class="verb-placard">
+            <div class="verb-fi" id="verbFiDisplay">LADATAAN...</div>
+            <div class="verb-hint" id="verbHintDisplay" style="display:none;"></div>
+        </div>
+    </section>
+
+    <section class="hands-arena">
+        <div class="hand-panel left">
+            <div class="hand-card">
+                <div class="panel-tag">VERBILUOKKA (VASEN)</div>
+                <div class="hand-svg-wrap" id="leftHandWrap"></div>
+                <div class="code-caption" id="leftCaption">LUOKKA I</div>
+            </div>
+        </div>
+
+        <div class="hand-panel right">
+            <div class="hand-card">
+                <div class="panel-tag">AIKAMUOTO (OIKEA)</div>
+                <div class="hand-svg-wrap" id="rightHandWrap"></div>
+                <div class="code-caption" id="rightCaption">1. PERUSMUOTO</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="input-dock">
+        <div class="input-row">
+            <input type="text" id="answerInput" class="verb-input" placeholder="KIRJOITA MUOTO..." autocomplete="off" spellcheck="false">
+            <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">TARKISTA</button>
+        </div>
+        <div class="sub-actions">
+            <button class="ghost-btn" onclick="giveHint()">💡 Vihje (-0.5p)</button>
+            <button class="ghost-btn" onclick="skipVerb()">⏭ Ohita</button>
+        </div>
+    </section>
+</main>
+
+<div class="stamp-banner" id="stampBanner">
+    <div class="stamp-box" id="stampBox">
+        <div class="stamp-title" id="stampTitle">OIKEIN!</div>
+        <div class="stamp-detail" id="stampDetail"></div>
+    </div>
+</div>
+
+<!-- Modal (Startup Guide / Legend / Verb List) -->
+<div class="modal-backdrop open" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2 id="modalTitle">TERVETULOA VERBIKARNEVAALIIN!</h2>
+            <button class="prop-btn" onclick="closeModal()">SULJE [X]</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+const VERBS = [{"conj": "I", "level": 1, "fi": "puhua", "forms": ["tala", "talar", "talade", "talat"]}, {"conj": "I", "level": 1, "fi": "kysyä", "forms": ["fråga", "frågar", "frågade", "frågat"]}, {"conj": "I", "level": 1, "fi": "pelata, soittaa", "forms": ["spela", "spelar", "spelade", "spelat"]}, {"conj": "I", "level": 1, "fi": "odottaa", "forms": ["vänta", "väntar", "väntade", "väntat"]}, {"conj": "I", "level": 1, "fi": "vastata", "forms": ["svara", "svarar", "svarade", "svarat"]}, {"conj": "I", "level": 1, "fi": "tanssia", "forms": ["dansa", "dansar", "dansade", "dansat"]}, {"conj": "I", "level": 1, "fi": "rakastaa", "forms": ["älska", "älskar", "älskade", "älskat"]}, {"conj": "I", "level": 1, "fi": "työskennellä", "forms": ["arbeta", "arbetar", "arbetade", "arbetat"]}, {"conj": "I", "level": 1, "fi": "kuunnella", "forms": ["lyssna", "lyssnar", "lyssnade", "lyssnat"]}, {"conj": "I", "level": 1, "fi": "tavata", "forms": ["träffa", "träffar", "träffade", "träffat"]}, {"conj": "I", "level": 1, "fi": "tehdä ostoksia", "forms": ["handla", "handlar", "handlade", "handlat"]}, {"conj": "I", "level": 1, "fi": "etsiä", "forms": ["leta", "letar", "letade", "letat"]}, {"conj": "I", "level": 1, "fi": "hakea, onkia", "forms": ["hämta", "hämtar", "hämtade", "hämtat"]}, {"conj": "I", "level": 1, "fi": "ladata", "forms": ["ladda", "laddar", "laddade", "laddat"]}, {"conj": "I", "level": 1, "fi": "harjoitella", "forms": ["öva", "övar", "övade", "övat"]}, {"conj": "I", "level": 1, "fi": "näyttää", "forms": ["visa", "visar", "visade", "visat"]}, {"conj": "I", "level": 1, "fi": "maksaa", "forms": ["betala", "betalar", "betalade", "betalat"]}, {"conj": "I", "level": 1, "fi": "avata", "forms": ["öppna", "öppnar", "öppnade", "öppnat"]}, {"conj": "I", "level": 1, "fi": "korjata", "forms": ["fixa", "fixar", "fixade", "fixat"]}, {"conj": "I", "level": 1, "fi": "pysäköidä", "forms": ["parkera", "parkerar", "parkerade", "parkerat"]}, {"conj": "I", "level": 1, "fi": "nauraa", "forms": ["skratta", "skrattar", "skrattade", "skrattat"]}, {"conj": "I", "level": 1, "fi": "googlettaa", "forms": ["googla", "googlar", "googlade", "googlat"]}, {"conj": "I", "level": 1, "fi": "kaivata", "forms": ["sakna", "saknar", "saknade", "saknat"]}, {"conj": "IIa", "level": 1, "fi": "elää, asua", "forms": ["leva", "lever", "levde", "levt"]}, {"conj": "IIa", "level": 1, "fi": "kuulla", "forms": ["höra", "hör", "hörde", "hört"]}, {"conj": "IIa", "level": 1, "fi": "tuntea", "forms": ["känna", "känner", "kände", "känt"]}, {"conj": "IIa", "level": 1, "fi": "oppia", "forms": ["lära", "lär", "lärde", "lärt"]}, {"conj": "IIa", "level": 1, "fi": "käyttää", "forms": ["använda", "använder", "använde", "använt"]}, {"conj": "IIa", "level": 1, "fi": "laittaa, asettaa", "forms": ["ställa", "ställer", "ställde", "ställt"]}, {"conj": "IIa", "level": 1, "fi": "tapahtua", "forms": ["hända", "händer", "hände", "hänt"]}, {"conj": "IIa", "level": 1, "fi": "tarkoittaa", "forms": ["betyda", "betyder", "betydde", "betytt"]}, {"conj": "IIa", "level": 1, "fi": "soittaa puhelimella", "forms": ["ringa", "ringer", "ringde", "ringt"]}, {"conj": "IIa", "level": 1, "fi": "sulkea", "forms": ["stänga", "stänger", "stängde", "stängt"]}, {"conj": "IIa", "level": 1, "fi": "rakentaa", "forms": ["bygga", "bygger", "byggde", "byggt"]}, {"conj": "IIb", "level": 1, "fi": "ostaa", "forms": ["köpa", "köper", "köpte", "köpt"]}, {"conj": "IIb", "level": 1, "fi": "matkustaa", "forms": ["resa", "reser", "reste", "rest"]}, {"conj": "IIb", "level": 1, "fi": "lukea", "forms": ["läsa", "läser", "läste", "läst"]}, {"conj": "IIb", "level": 1, "fi": "ajatella", "forms": ["tänka", "tänker", "tänkte", "tänkt"]}, {"conj": "IIb", "level": 1, "fi": "olla jotain mieltä", "forms": ["tycka", "tycker", "tyckte", "tyckt"]}, {"conj": "IIb", "level": 1, "fi": "yrittää", "forms": ["försöka", "försöker", "försökte", "försökt"]}, {"conj": "IIb", "level": 1, "fi": "polttaa (tupakkaa)", "forms": ["röka", "röker", "rökte", "rökt"]}, {"conj": "IIb", "level": 1, "fi": "kasvaa", "forms": ["växa", "växer", "växte", "växt"]}, {"conj": "IIb", "level": 1, "fi": "vaihtaa", "forms": ["byta", "byter", "bytte", "bytt"]}, {"conj": "III", "level": 1, "fi": "asua", "forms": ["bo", "bor", "bodde", "bott"]}, {"conj": "III", "level": 1, "fi": "uskoa, luottaa", "forms": ["tro", "tror", "trodde", "trott"]}, {"conj": "III", "level": 1, "fi": "tapahtua", "forms": ["ske", "sker", "skedde", "skett"]}, {"conj": "III", "level": 1, "fi": "soutaa, meloa", "forms": ["ro", "ror", "rodde", "rott"]}, {"conj": "III", "level": 1, "fi": "voida", "forms": ["må", "mår", "mådde", "mått"]}, {"conj": "III", "level": 1, "fi": "pukea", "forms": ["klä", "klär", "klädde", "klätt"]}, {"conj": "III", "level": 1, "fi": "ommella", "forms": ["sy", "syr", "sydde", "sytt"]}, {"conj": "IV", "level": 1, "fi": "pyytää, rukoilla", "forms": ["be", "ber", "bad", "bett"]}, {"conj": "IV", "level": 2, "fi": "sitoa", "forms": ["binda", "binder", "band", "bundit"]}, {"conj": "IV", "level": 1, "fi": "purra", "forms": ["bita", "biter", "bet", "bitit"]}, {"conj": "IV", "level": 1, "fi": "tarjota (jotain konkreettista)", "forms": ["bjuda", "bjuder", "bjöd", "bjudit"]}, {"conj": "IV", "level": 2, "fi": "tarjota (jotain abstraktia)", "forms": ["erbjuda", "erbjuder", "erbjöd", "erbjudit"]}, {"conj": "IV", "level": 2, "fi": "kieltää", "forms": ["förbjuda", "förbjuder", "förbjöd", "förbjudit"]}, {"conj": "IV", "level": 1, "fi": "tulla joksikin", "forms": ["bli", "blir", "blev", "blivit"]}, {"conj": "IV", "level": 1, "fi": "palaa", "forms": ["brinna", "brinner", "brann", "brunnit"]}, {"conj": "IV", "level": 1, "fi": "mennä rikki, murtua, puuttua", "forms": ["brista", "brister", "brast", "brustit"]}, {"conj": "IV", "level": 1, "fi": "katkaista, murtaa, louhia", "forms": ["bryta", "bryter", "bröt", "brutit"]}, {"conj": "IV", "level": 2, "fi": "keskeyttää", "forms": ["avbryta", "avbryter", "avbröt", "avbrutit"]}, {"conj": "IV", "level": 1, "fi": "kantaa", "forms": ["bära", "bär", "bar", "burit"]}, {"conj": "IV", "level": 2, "fi": "pitää, tulee tehdä jotakin", "forms": ["böra", "bör", "borde", "bort"]}, {"conj": "IV", "level": 1, "fi": "vetää", "forms": ["dra", "drar", "drog", "dragit"]}, {"conj": "IV", "level": 2, "fi": "pettää", "forms": ["bedra", "bedrar", "bedrog", "bedragit"]}, {"conj": "IV", "level": 2, "fi": "myötävaikuttaa, avustaa", "forms": ["bidra", "bidrar", "bidrog", "bidragit"]}, {"conj": "IV", "level": 2, "fi": "pitää parempana, suosia", "forms": ["föredra", "föredrar", "föredrog", "föredragit"]}, {"conj": "IV", "level": 1, "fi": "juoda", "forms": ["dricka", "dricker", "drack", "druckit"]}, {"conj": "IV", "level": 1, "fi": "ajaa, ajelehtia", "forms": ["driva", "driver", "drev", "drivit"]}, {"conj": "IV", "level": 1, "fi": "kelvata", "forms": ["duga", "duger", "dög", "dugt"]}, {"conj": "IV", "level": 1, "fi": "sukeltaa", "forms": ["dyka", "dyker", "dök", "dykt"]}, {"conj": "IV", "level": 1, "fi": "kuolla", "forms": ["dö", "dör", "dog", "dött"]}, {"conj": "IV", "level": 1, "fi": "kätkeä, piilottaa", "forms": ["dölja", "döljer", "dolde", "dolt"]}, {"conj": "IV", "level": 1, "fi": "pudota, kaatua", "forms": ["falla", "faller", "föll", "fallit"]}, {"conj": "IV", "level": 1, "fi": "matkustaa, mennä", "forms": ["fara", "far", "for", "farit"]}, {"conj": "IV", "level": 1, "fi": "löytää", "forms": ["finna", "finner", "fann", "funnit"]}, {"conj": "IV", "level": 1, "fi": "olla olemassa", "forms": ["finnas", "finns", "fanns", "funnits"]}, {"conj": "IV", "level": 1, "fi": "lentää", "forms": ["flyga", "flyger", "flög", "flugit"]}, {"conj": "IV", "level": 1, "fi": "kellua, virrata", "forms": ["flyta", "flyter", "flöt", "flutit"]}, {"conj": "IV", "level": 1, "fi": "palella, jäätyä", "forms": ["frysa", "fryser", "frös", "frusit"]}, {"conj": "IV", "level": 1, "fi": "saada", "forms": ["få", "får", "fick", "fått"]}, {"conj": "IV", "level": 1, "fi": "kadota", "forms": ["försvinna", "försvinner", "försvann", "försvunnit"]}, {"conj": "IV", "level": 1, "fi": "antaa", "forms": ["ge", "ger", "gav", "gett"]}, {"conj": "IV", "level": 1, "fi": "tarttua", "forms": ["gripa", "griper", "grep", "gripit"]}, {"conj": "IV", "level": 1, "fi": "itkeä", "forms": ["gråta", "gråter", "grät", "gråtit"]}, {"conj": "IV", "level": 1, "fi": "kävellä, mennä", "forms": ["gå", "går", "gick", "gått"]}, {"conj": "IV", "level": 1, "fi": "tehdä", "forms": ["göra", "gör", "gjorde", "gjort"]}, {"conj": "IV", "level": 1, "fi": "olla, omistaa", "forms": ["ha", "har", "hade", "haft"]}, {"conj": "IV", "level": 1, "fi": "olla nimeltään", "forms": ["heta", "heter", "hette", "hetat"]}, {"conj": "IV", "level": 1, "fi": "ehtiä", "forms": ["hinna", "hinner", "hann", "hunnit"]}, {"conj": "IV", "level": 1, "fi": "pitää (esim. puhe)", "forms": ["hålla", "håller", "höll", "hållit"]}, {"conj": "IV", "level": 1, "fi": "kiivetä, astua", "forms": ["kliva", "kliver", "klev", "klivit"]}, {"conj": "IV", "level": 1, "fi": "solmia", "forms": ["knyta", "knyter", "knöt", "knutit"]}, {"conj": "IV", "level": 1, "fi": "tulla", "forms": ["komma", "kommer", "kom", "kommit"]}, {"conj": "IV", "level": 1, "fi": "osata, voida", "forms": ["kunna", "kan", "kunde", "kunnat"]}, {"conj": "IV", "level": 1, "fi": "hymyillä", "forms": ["le", "ler", "log", "lett"]}, {"conj": "IV", "level": 1, "fi": "kärsiä, kulua", "forms": ["lida", "lider", "led", "lidit"]}, {"conj": "IV", "level": 1, "fi": "maata, sijaita", "forms": ["ligga", "ligger", "låg", "legat"]}, {"conj": "IV", "level": 1, "fi": "valehdella", "forms": ["ljuga", "ljuger", "ljög", "ljugit"]}, {"conj": "IV", "level": 1, "fi": "antaa, sallia", "forms": ["låta", "låter", "lät", "låtit"]}, {"conj": "IV", "level": 1, "fi": "antaa anteeksi", "forms": ["förlåta", "förlåter", "förlät", "förlåtit"]}, {"conj": "IV", "level": 1, "fi": "asettaa makuulle", "forms": ["lägga", "lägger", "lade", "lagt"]}, {"conj": "IV", "level": 1, "fi": "täytyä", "forms": ["-", "måste", "måste", "-"]}, {"conj": "IV", "level": 1, "fi": "nauttia", "forms": ["njuta", "njuter", "njöt", "njutit"]}, {"conj": "IV", "level": 1, "fi": "ratsastaa", "forms": ["rida", "rider", "red", "ridit"]}, {"conj": "IV", "level": 1, "fi": "valua, virrata", "forms": ["rinna", "rinner", "rann", "runnit"]}, {"conj": "IV", "level": 1, "fi": "repiä", "forms": ["riva", "river", "rev", "rivit"]}, {"conj": "IV", "level": 1, "fi": "nähdä", "forms": ["se", "ser", "såg", "sett"]}, {"conj": "IV", "level": 1, "fi": "istua", "forms": ["sitta", "sitter", "satt", "suttit"]}, {"conj": "IV", "level": 1, "fi": "laulaa", "forms": ["sjunga", "sjunger", "sjöng", "sjungit"]}, {"conj": "IV", "level": 1, "fi": "upota, laskea", "forms": ["sjunka", "sjunker", "sjönk", "sjunkit"]}, {"conj": "IV", "level": 1, "fi": "paistaa", "forms": ["skina", "skiner", "sken", "skinit"]}, {"conj": "IV", "level": 1, "fi": "ampua, työntää", "forms": ["skjuta", "skjuter", "sköt", "skjutit"]}, {"conj": "IV", "level": 1, "fi": "pitää, tulee tehdä", "forms": ["-", "ska", "skulle", "-"]}, {"conj": "IV", "level": 1, "fi": "kirjoittaa", "forms": ["skriva", "skriver", "skrev", "skrivit"]}, {"conj": "IV", "level": 1, "fi": "huutaa", "forms": ["skrika", "skriker", "skrek", "skrikit"]}, {"conj": "IV", "level": 1, "fi": "sulkea, solmia", "forms": ["sluta", "sluter", "slöt", "slutit"]}, {"conj": "IV", "level": 1, "fi": "lyödä", "forms": ["slå", "slår", "slog", "slagit"]}, {"conj": "IV", "level": 1, "fi": "tapella", "forms": ["slåss", "slåss", "slogs", "slagits"]}, {"conj": "IV", "level": 1, "fi": "nukkua", "forms": ["sova", "sover", "sov", "sovit"]}, {"conj": "IV", "level": 1, "fi": "haljeta, puhjeta", "forms": ["spricka", "spricker", "sprack", "spruckit"]}, {"conj": "IV", "level": 1, "fi": "levittää", "forms": ["sprida", "sprider", "spred", "spridit"]}, {"conj": "IV", "level": 1, "fi": "juosta", "forms": ["springa", "springer", "sprang", "sprungit"]}, {"conj": "IV", "level": 1, "fi": "pistää, häipyä", "forms": ["sticka", "sticker", "stack", "stuckit"]}, {"conj": "IV", "level": 1, "fi": "nousta, astua", "forms": ["stiga", "stiger", "steg", "stigit"]}, {"conj": "IV", "level": 1, "fi": "varastaa", "forms": ["stjäla", "stjäl", "stal", "stulit"]}, {"conj": "IV", "level": 1, "fi": "silittää", "forms": ["stryka", "stryker", "strök", "strukit"]}, {"conj": "IV", "level": 1, "fi": "seisoa", "forms": ["stå", "står", "stod", "stått"]}, {"conj": "IV", "level": 1, "fi": "imeä", "forms": ["suga", "suger", "sög", "sugit"]}, {"conj": "IV", "level": 1, "fi": "pettää", "forms": ["svika", "sviker", "svek", "svikit"]}, {"conj": "IV", "level": 1, "fi": "vannoa, kirota", "forms": ["svära", "svär", "svor", "svurit"]}, {"conj": "IV", "level": 1, "fi": "sanoa", "forms": ["säga", "säger", "sade", "sagt"]}, {"conj": "IV", "level": 1, "fi": "myydä", "forms": ["sälja", "säljer", "sålde", "sålt"]}, {"conj": "IV", "level": 1, "fi": "asettaa istumaan", "forms": ["sätta", "sätter", "satte", "satt"]}, {"conj": "IV", "level": 1, "fi": "kääntää kieleltä", "forms": ["översätta", "översätter", "översatte", "översatt"]}, {"conj": "IV", "level": 1, "fi": "ottaa", "forms": ["ta", "tar", "tog", "tagit"]}, {"conj": "IV", "level": 1, "fi": "olla", "forms": ["vara", "är", "var", "varit"]}, {"conj": "IV", "level": 1, "fi": "tietää", "forms": ["veta", "vet", "visste", "vetat"]}, {"conj": "IV", "level": 1, "fi": "taittaa", "forms": ["vika", "viker", "vek", "vikit"]}, {"conj": "IV", "level": 1, "fi": "haluta, tahtoa", "forms": ["vilja", "vill", "ville", "velat"]}, {"conj": "IV", "level": 1, "fi": "voittaa", "forms": ["vinna", "vinner", "vann", "vunnit"]}, {"conj": "IV", "level": 1, "fi": "valita", "forms": ["välja", "väljer", "valde", "valt"]}, {"conj": "IV", "level": 1, "fi": "totuttaa", "forms": ["vänja", "vänjer", "vande", "vant"]}, {"conj": "IV", "level": 1, "fi": "syödä", "forms": ["äta", "äter", "åt", "ätit"]}, {"conj": "IV", "level": 2, "fi": "tarjota", "forms": ["erbjuda", "erbjuder", "erbjöd", "erbjudit"]}, {"conj": "IV", "level": 2, "fi": "tarkoittaa", "forms": ["innebära", "innebär", "innebar", "inneburit"]}, {"conj": "IV", "level": 2, "fi": "pitää parempana", "forms": ["föredra", "föredrar", "föredrog", "föredrogit"]}, {"conj": "IV", "level": 2, "fi": "ilmestyä", "forms": ["dyka upp", "dyker upp", "dök upp", "dykt upp"]}, {"conj": "IV", "level": 2, "fi": "kokea", "forms": ["erfara", "erfar", "erfor", "erfarit"]}, {"conj": "IV", "level": 2, "fi": "oleskella", "forms": ["befinna sig", "befinner sig", "befann sig", "befunnit sig"]}, {"conj": "IV", "level": 2, "fi": "keksiä", "forms": ["uppfinna", "uppfinner", "uppfann", "uppfunnit"]}, {"conj": "IV", "level": 2, "fi": "luovuttaa", "forms": ["ge upp", "ger upp", "gav upp", "givit upp"]}, {"conj": "IV", "level": 2, "fi": "myöntää", "forms": ["medge", "medger", "medgav", "medgivit"]}, {"conj": "IV", "level": 2, "fi": "julkaista", "forms": ["utge", "utger", "utgav", "utgivit"]}, {"conj": "IV", "level": 2, "fi": "käsittää", "forms": ["begripa", "begriper", "begrep", "begripit"]}, {"conj": "IV", "level": 2, "fi": "koskea (asiaa)", "forms": ["angå", "angår", "angick", "angått"]}, {"conj": "IV", "level": 2, "fi": "lähteä (liikenneväline)", "forms": ["avgå", "avgår", "avgick", "avgått"]}, {"conj": "IV", "level": 2, "fi": "tehdä jotain kielteistä", "forms": ["begå", "begår", "begick", "begått"]}, {"conj": "IV", "level": 2, "fi": "sisältyä", "forms": ["ingå", "ingår", "ingick", "ingått"]}, {"conj": "IV", "level": 2, "fi": "olla käynnissä", "forms": ["pågå", "pågår", "pågick", "pågått"]}, {"conj": "IV", "level": 2, "fi": "olla tekemisissä", "forms": ["umgås", "umgås", "umgicks", "umgåtts"]}, {"conj": "IV", "level": 2, "fi": "olla tekemässä jotakin", "forms": ["hålla på", "håller på", "höll på", "hållit på"]}, {"conj": "IV", "level": 2, "fi": "säilyttää", "forms": ["behålla", "behåller", "behöll", "behållit"]}, {"conj": "IV", "level": 2, "fi": "suhtautua", "forms": ["förhålla sig", "förhåller sig", "förhöll sig", "förhållit sig"]}, {"conj": "IV", "level": 2, "fi": "sisältää", "forms": ["innehålla", "innehåller", "innehöll", "innehållit"]}, {"conj": "IV", "level": 2, "fi": "viihdyttää", "forms": ["underhålla", "underhåller", "underhöll", "underhållit"]}, {"conj": "IV", "level": 2, "fi": "ilmetä", "forms": ["förekomma", "förekommer", "förekom", "förekommit"]}, {"conj": "IV", "level": 2, "fi": "menehtyä", "forms": ["omkomma", "omkommer", "omkom", "omkommit"]}, {"conj": "IV", "level": 2, "fi": "kuolla", "forms": ["avlida", "avlider", "avled", "avlidit"]}, {"conj": "IV", "level": 2, "fi": "sallia", "forms": ["tillåta", "tillåter", "tillät", "tillåtit"]}, {"conj": "IV", "level": 2, "fi": "mennä nukkumaan", "forms": ["lägga sig", "lägger sig", "lade sig", "lagt sig"]}, {"conj": "IV", "level": 2, "fi": "suorittaa tutkinto", "forms": ["avlägga", "avlägger", "avlade", "avlagt"]}, {"conj": "IV", "level": 2, "fi": "lisätä", "forms": ["tillägga", "tillägger", "tillade", "tillagt"]}, {"conj": "IV", "level": 2, "fi": "purkaa", "forms": ["riva ner", "river ner", "rev ner", "rivit ner"]}, {"conj": "IV", "level": 2, "fi": "näyttää joltakin", "forms": ["se ut", "ser ut", "såg ut", "sett ut"]}, {"conj": "IV", "level": 2, "fi": "varoa", "forms": ["se upp", "ser upp", "såg upp", "sett upp"]}, {"conj": "IV", "level": 2, "fi": "olla jotakin mieltä", "forms": ["anse", "anser", "ansåg", "ansett"]}, {"conj": "IV", "level": 2, "fi": "aavistaa", "forms": ["förutse", "förutser", "förutsåg", "förutsett"]}, {"conj": "IV", "level": 2, "fi": "tajuta", "forms": ["inse", "inser", "insåg", "insett"]}, {"conj": "IV", "level": 2, "fi": "lykätä", "forms": ["skjuta upp", "skjuter upp", "sköt upp", "skjutit upp"]}, {"conj": "IV", "level": 2, "fi": "kuvailla", "forms": ["beskriva", "beskriver", "beskrev", "beskrivit"]}, {"conj": "IV", "level": 2, "fi": "ehdottaa", "forms": ["föreslå", "föreslår", "föreslog", "föreslagit"]}, {"conj": "IV", "level": 2, "fi": "nukkua pommiin", "forms": ["försova sig", "försover sig", "försov sig", "försovit sig"]}, {"conj": "IV", "level": 2, "fi": "luopua", "forms": ["avstå", "avstår", "avstod", "avstått"]}, {"conj": "IV", "level": 2, "fi": "pysyä", "forms": ["bestå", "består", "bestod", "bestått"]}, {"conj": "IV", "level": 2, "fi": "koostua jostakin", "forms": ["bestå av", "består av", "bestod av", "bestått av"]}, {"conj": "IV", "level": 2, "fi": "ymmärtää", "forms": ["förstå", "förstår", "förstod", "förstått"]}, {"conj": "IV", "level": 2, "fi": "väittää", "forms": ["påstå", "påstår", "påstod", "påstått"]}, {"conj": "IV", "level": 2, "fi": "saada alkunsa", "forms": ["uppstå", "uppstår", "uppstod", "uppstått"]}, {"conj": "IV", "level": 2, "fi": "sietää", "forms": ["utstå", "utstår", "utstod", "utstått"]}, {"conj": "IV", "level": 2, "fi": "jäädä jäljelle", "forms": ["återstå", "återstår", "återstod", "återstått"]}, {"conj": "IV", "level": 2, "fi": "istuutua", "forms": ["sätta sig", "sätter sig", "satte sig", "satt sig"]}, {"conj": "IV", "level": 2, "fi": "asettua asumaan", "forms": ["bosätta sig", "bosätter sig", "bosatte sig", "bosatt sig"]}, {"conj": "IV", "level": 2, "fi": "korvata", "forms": ["ersätta", "ersätter", "ersatte", "ersatt"]}, {"conj": "IV", "level": 2, "fi": "jatkaa", "forms": ["fortsätta", "fortsätter", "fortsatte", "fortsatt"]}, {"conj": "IV", "level": 2, "fi": "edellyttää", "forms": ["förutsätta", "förutsätter", "förutsatte", "förutsatt"]}, {"conj": "IV", "level": 2, "fi": "työllistää", "forms": ["sysselsätta", "sysselsätter", "sysselsatte", "sysselsatt"]}, {"conj": "IV", "level": 2, "fi": "kääntää", "forms": ["översätta", "översätter", "översatte", "översatt"]}, {"conj": "IV", "level": 2, "fi": "olettaa", "forms": ["anta", "antar", "antog", "antagit"]}, {"conj": "IV", "level": 2, "fi": "vähentyä", "forms": ["avta", "avtar", "avtog", "avtagit"]}, {"conj": "IV", "level": 2, "fi": "osallistua", "forms": ["delta", "deltar", "deltog", "deltagit"]}, {"conj": "IV", "level": 2, "fi": "lisääntyä", "forms": ["tillta", "tilltar", "tilltog", "tilltagit"]}, {"conj": "IV", "level": 2, "fi": "poiketa", "forms": ["avvika", "avviker", "avvek", "avvikit"]}, {"conj": "IV", "level": 2, "fi": "välttää", "forms": ["undvika", "undviker", "undvek", "undvikit"]}, {"conj": "IV", "level": 2, "fi": "tottua", "forms": ["vänja sig", "vänjer sig", "vande sig", "vant sig"]}];
+
+// Unified color & finger code: 1=Green, 2=Red, 3=Yellow, 4=Blue
+const CODE_COLORS = {
+    1: "#1E8C45",
+    2: "#D92323",
+    3: "#E8A300",
+    4: "#1652B8"
+};
+
+const FORM_META = [
+    { fingers: 1, name: "1. PERUSMUOTO", color: CODE_COLORS[1] },
+    { fingers: 2, name: "2. PREESENS",   color: CODE_COLORS[2] },
+    { fingers: 3, name: "3. IMPERFEKTI", color: CODE_COLORS[3] },
+    { fingers: 4, name: "4. SUPIINI",    color: CODE_COLORS[4] }
+];
+
+const CLASS_META = {
+    "I":   { fingers: 1, color: CODE_COLORS[1], label: "LUOKKA I (-ar)" },
+    "IIa": { fingers: 2, color: CODE_COLORS[2], label: "LUOKKA IIa (sointuva)" },
+    "IIb": { fingers: 2, color: CODE_COLORS[2], label: "LUOKKA IIb (KTP S(u)X)" },
+    "III": { fingers: 3, color: CODE_COLORS[3], label: "LUOKKA III (lyhyt vokaali)" },
+    "IV":  { fingers: 4, color: CODE_COLORS[4], label: "LUOKKA IV (epäsäännöllinen)" }
+};
+
+let state = {
+    score: 0,
+    streak: 0,
+    bestStreak: parseInt(localStorage.getItem('verbkarnevaali_best') || '0'),
+    currentVerb: null,
+    currentFormIdx: 0,
+    sameVerbChain: 0,
+    labelMode: 'auto',
+    isLocked: false,
+    modalOpen: true,
+    timerId: null,
+    timeLeft: 100
+};
+
+let audioCtx = null;
+
+function ensureAudioCtx() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
+
+function playTone(type) {
+    try {
+        const ctx = ensureAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'ok') {
+            [440, 554.37, 659.25].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.06);
+                gain.gain.setValueAtTime(0.16, now + i * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.2);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.06);
+                osc.stop(now + i * 0.06 + 0.2);
+            });
+        } else if (type === 'err') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(75, now + 0.3);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'stamp') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(40, now + 0.11);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
+        }
+    } catch (e) {}
+}
+
+/**
+ * Hand SVG where the hand & raised fingers match the exact finger count color:
+ * 1 = Green (#1E8C45), 2 = Red (#D92323), 3 = Yellow (#E8A300), 4 = Blue (#1652B8)
+ */
+function renderHandSVG(count, side) {
+    const isLeft = side === 'left';
+    const handColor = CODE_COLORS[count] || "#1E8C45";
+    const foldedColor = "#E8E2D5";
+    const ink = "#141414";
+    const cuffColor = "#141414";
+    const cuffStar = "#F4EFE6";
+
+    const fingers = [
+        { x: 64,  yTop: 26,  w: 22, raised: count >= 1 },
+        { x: 90,  yTop: 16,  w: 22, raised: count >= 2 },
+        { x: 116, yTop: 24,  w: 22, raised: count >= 3 },
+        { x: 142, yTop: 42,  w: 20, raised: count >= 4 }
+    ];
+
+    let fingersMarkup = "";
+    fingers.forEach((f) => {
+        if (f.raised) {
+            const h = 122 - f.yTop;
+            fingersMarkup += `
+                <g>
+                    <rect x="${f.x}" y="${f.yTop}" width="${f.w}" height="${h}" rx="10" fill="${handColor}" stroke="${ink}" stroke-width="5"/>
+                    <line x1="${f.x + 5}" y1="${f.yTop + 26}" x2="${f.x + f.w - 5}" y2="${f.yTop + 26}" stroke="${ink}" stroke-width="3.5"/>
+                    <line x1="${f.x + 6}" y1="${f.yTop + 52}" x2="${f.x + f.w - 6}" y2="${f.yTop + 52}" stroke="${ink}" stroke-width="3"/>
+                </g>
+            `;
+        } else {
+            fingersMarkup += `
+                <g>
+                    <rect x="${f.x}" y="96" width="${f.w}" height="34" rx="9" fill="${foldedColor}" stroke="${ink}" stroke-width="5"/>
+                    <line x1="${f.x + 4}" y1="112" x2="${f.x + f.w - 4}" y2="112" stroke="${ink}" stroke-width="3"/>
+                </g>
+            `;
+        }
+    });
+
+    const transformGroup = isLeft ? "" : `transform="translate(210, 0) scale(-1, 1)"`;
+
+    return `
+    <svg viewBox="0 0 210 235" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <g ${transformGroup}>
+            <g transform="translate(7, 7)" opacity="0.28">
+                <rect x="62" y="105" width="102" height="78" rx="16" fill="${ink}"/>
+                <rect x="74" y="178" width="78" height="44" fill="${ink}"/>
+            </g>
+            ${fingersMarkup}
+            <path d="M62 114 L164 114 L160 172 C158 184 146 190 134 190 L86 190 C72 190 62 180 62 166 Z"
+                  fill="${handColor}" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M92 135 Q115 145 135 132" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M102 152 Q122 158 140 148" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+            <path d="M44 134 C44 118 62 114 82 118 L106 124 C116 127 118 142 106 147 L72 154 C54 157 44 148 44 134 Z"
+                  fill="${handColor}" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>
+            <polygon points="72,186 148,186 154,226 66,226" fill="${cuffColor}" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>
+            <polygon points="110,194 113,202 122,202 115,207 118,215 110,210 102,215 105,207 98,202 107,202"
+                     fill="${cuffStar}"/>
+        </g>
+    </svg>
+    `;
+}
+
+function getFilteredPool() {
+    const filter = document.getElementById('classFilter').value;
+    if (filter === 'ALL') return VERBS;
+    if (filter === 'REG') return VERBS.filter(v => v.conj !== 'IV');
+    if (filter === 'II') return VERBS.filter(v => v.conj === 'IIa' || v.conj === 'IIb');
+    return VERBS.filter(v => v.conj === filter);
+}
+
+function applySplitColors() {
+    if (!state.currentVerb) return;
+    const stage = document.getElementById('posterStage');
+    const leftColor = CLASS_META[state.currentVerb.conj].color;
+    const rightColor = FORM_META[state.currentFormIdx].color;
+
+    stage.style.setProperty('--bg-left', leftColor);
+    stage.style.setProperty('--bg-right', rightColor);
+}
+
+function updateLabelVisibility() {
+    const leftCap = document.getElementById('leftCaption');
+    const rightCap = document.getElementById('rightCaption');
+    const badge = document.getElementById('statusBadge');
+
+    let shouldHide = false;
+    if (state.labelMode === 'hide') {
+        shouldHide = true;
+    } else if (state.labelMode === 'auto' && state.streak >= 5) {
+        shouldHide = true;
+    }
+
+    if (shouldHide) {
+        leftCap.classList.add('hidden-label');
+        rightCap.classList.add('hidden-label');
+        badge.textContent = "★ MESTARITASO: PELKÄT VÄRIT JA SORMET ★";
+    } else {
+        leftCap.classList.remove('hidden-label');
+        rightCap.classList.remove('hidden-label');
+        if (state.sameVerbChain > 0) {
+            badge.textContent = `SAMA VERBI — UUSI AIKAMUOTO! (SARJA ${state.sameVerbChain + 1})`;
+        } else {
+            badge.textContent = "VASEN: VERBILUOKKA // OIKEA: AIKAMUOTO";
+        }
+    }
+}
+
+function toggleManualLabels() {
+    const btn = document.getElementById('labelToggleBtn');
+    if (state.labelMode === 'auto') {
+        state.labelMode = 'show';
+        btn.textContent = 'Tekstit: AINA';
+    } else if (state.labelMode === 'show') {
+        state.labelMode = 'hide';
+        btn.textContent = 'Tekstit: PIILOSSA';
+    } else {
+        state.labelMode = 'auto';
+        btn.textContent = 'Tekstit: AUTO';
+    }
+    updateLabelVisibility();
+}
+
+function startTimerIfHard() {
+    clearInterval(state.timerId);
+    const diff = document.getElementById('difficultySelect').value;
+    const fuseContainer = document.getElementById('fuseContainer');
+    const fuseBar = document.getElementById('fuseBar');
+
+    if (diff !== 'hard') {
+        fuseContainer.style.display = 'none';
+        return;
+    }
+
+    fuseContainer.style.display = 'block';
+    state.timeLeft = 100;
+    fuseBar.style.width = '100%';
+    fuseBar.style.backgroundColor = '#F2B705';
+
+    const durationMs = 11000;
+    const stepMs = 100;
+    const decrement = (stepMs / durationMs) * 100;
+
+    state.timerId = setInterval(() => {
+        if (state.isLocked || state.modalOpen) return;
+        state.timeLeft -= decrement;
+        if (state.timeLeft <= 30) {
+            fuseBar.style.backgroundColor = '#D92323';
+        }
+        if (state.timeLeft <= 0) {
+            fuseBar.style.width = '0%';
+            clearInterval(state.timerId);
+            handleTimeout();
+        } else {
+            fuseBar.style.width = state.timeLeft + '%';
+        }
+    }, stepMs);
+}
+
+function nextRound() {
+    state.isLocked = false;
+    const pool = getFilteredPool();
+    if (!pool.length) return;
+
+    let verb = state.currentVerb;
+    if (verb && pool.includes(verb) && state.sameVerbChain < 2 && Math.random() < 0.32) {
+        state.sameVerbChain++;
+    } else {
+        state.sameVerbChain = 0;
+        verb = pool[Math.floor(Math.random() * pool.length)];
+    }
+    state.currentVerb = verb;
+
+    const validIndices = [0, 1, 2, 3].filter(idx => verb.forms[idx] && verb.forms[idx] !== "-");
+    let formIdx = validIndices[Math.floor(Math.random() * validIndices.length)];
+    if (state.sameVerbChain > 0 && validIndices.length > 1) {
+        const others = validIndices.filter(i => i !== state.currentFormIdx);
+        formIdx = others[Math.floor(Math.random() * others.length)];
+    }
+    state.currentFormIdx = formIdx;
+
+    applySplitColors();
+    document.getElementById('verbFiDisplay').textContent = verb.fi;
+
+    const diff = document.getElementById('difficultySelect').value;
+    const hintEl = document.getElementById('verbHintDisplay');
+    if (diff === 'easy') {
+        hintEl.style.display = 'block';
+        if (formIdx === 0) {
+            hintEl.textContent = `VIHJE (PREESENS): ${verb.forms[1]}`;
+        } else {
+            const base = verb.forms[0] !== "-" ? verb.forms[0] : verb.forms[1];
+            hintEl.textContent = `PERUSMUOTO: ${base}`;
+        }
+    } else {
+        hintEl.style.display = 'none';
+        hintEl.textContent = '';
+    }
+
+    const meta = CLASS_META[verb.conj];
+    const leftWrap = document.getElementById('leftHandWrap');
+    leftWrap.innerHTML = renderHandSVG(meta.fingers, 'left');
+    leftWrap.classList.remove('pop');
+    void leftWrap.offsetWidth;
+    leftWrap.classList.add('pop');
+
+    let leftText = meta.label;
+    if (verb.conj === 'IIb') {
+        leftText += ` <span class="ktp-badge">KTP S(u)X</span>`;
+    }
+    document.getElementById('leftCaption').innerHTML = leftText;
+
+    const formInfo = FORM_META[formIdx];
+    const rightWrap = document.getElementById('rightHandWrap');
+    rightWrap.innerHTML = renderHandSVG(formInfo.fingers, 'right');
+    rightWrap.classList.remove('pop');
+    void rightWrap.offsetWidth;
+    rightWrap.classList.add('pop');
+    document.getElementById('rightCaption').textContent = formInfo.name;
+
+    updateLabelVisibility();
+
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    if (!state.modalOpen) input.focus();
+
+    startTimerIfHard();
+}
+
+const ALTERNATIVES = {
+    "gett": ["givit"],
+    "givit": ["gett"],
+    "gett upp": ["givit upp"],
+    "givit upp": ["gett upp"]
+};
+
+function showStamp(isOk, title, detail) {
+    const banner = document.getElementById('stampBanner');
+    const box = document.getElementById('stampBox');
+    const titleEl = document.getElementById('stampTitle');
+    const detailEl = document.getElementById('stampDetail');
+
+    box.className = 'stamp-box ' + (isOk ? 'stamp-ok' : 'stamp-err');
+    titleEl.textContent = title;
+    detailEl.innerHTML = detail;
+
+    banner.classList.add('show');
+    playTone('stamp');
+}
+
+function hideStamp() {
+    document.getElementById('stampBanner').classList.remove('show');
+}
+
+function handleSubmit() {
+    if (state.isLocked) return;
+    const input = document.getElementById('answerInput');
+    const userRaw = input.value.trim().toLowerCase();
+    if (!userRaw) {
+        input.focus();
+        return;
+    }
+
+    state.isLocked = true;
+    clearInterval(state.timerId);
+
+    const correct = state.currentVerb.forms[state.currentFormIdx].trim().toLowerCase();
+    const accepted = [correct].concat(ALTERNATIVES[correct] || []);
+    const isOk = accepted.includes(userRaw);
+
+    const meta = CLASS_META[state.currentVerb.conj];
+    const formName = FORM_META[state.currentFormIdx].name;
+
+    if (isOk) {
+        playTone('ok');
+        const diff = document.getElementById('difficultySelect').value;
+        const pts = diff === 'hard' ? 2 : (diff === 'easy' ? 1 : 1.5);
+        state.score += pts;
+        state.streak++;
+        if (state.streak > state.bestStreak) {
+            state.bestStreak = state.streak;
+            localStorage.setItem('verbkarnevaali_best', state.bestStreak);
+        }
+        updateStats();
+
+        const streakNote = state.streak === 5 && state.labelMode === 'auto'
+            ? "<br>🔥 5 PUTKI! Tekstit piilotetaan nyt!"
+            : "";
+        showStamp(true, "OIKEIN!", `<b>${correct}</b> — ${meta.label} | ${formName}${streakNote}`);
+
+        setTimeout(() => {
+            hideStamp();
+            nextRound();
+        }, 1050);
+    } else {
+        playTone('err');
+        state.streak = 0;
+        state.sameVerbChain = 0;
+        updateStats();
+
+        const ktpNote = state.currentVerb.conj === 'IIb'
+            ? "<br>(KTP S(u)X → soinniton pääte -te / -t)"
+            : "";
+        showStamp(
+            false,
+            "VÄÄRIN!",
+            `Oikea muoto: <b>${correct}</b><br>${meta.fingers} sormea (${meta.label}) + ${state.currentFormIdx + 1} sormea (${formName})${ktpNote}`
+        );
+
+        setTimeout(() => {
+            hideStamp();
+            nextRound();
+        }, 2100);
+    }
+}
+
+function handleTimeout() {
+    if (state.isLocked) return;
+    state.isLocked = true;
+    playTone('err');
+    state.streak = 0;
+    state.sameVerbChain = 0;
+    updateStats();
+
+    const correct = state.currentVerb.forms[state.currentFormIdx];
+    showStamp(false, "AIKA LOPPUI!", `Oikea vastaus oli: <b>${correct}</b>`);
+    setTimeout(() => {
+        hideStamp();
+        nextRound();
+    }, 1800);
+}
+
+function giveHint() {
+    if (state.isLocked) return;
+    const correct = state.currentVerb.forms[state.currentFormIdx];
+    const hintEl = document.getElementById('verbHintDisplay');
+    hintEl.style.display = 'block';
+    const revealed = correct.slice(0, Math.max(2, Math.ceil(correct.length / 2))) + "...";
+    hintEl.textContent = `ALKUOSA: ${revealed} (${correct.length} kirjainta)`;
+    state.score = Math.max(0, state.score - 0.5);
+    updateStats();
+    document.getElementById('answerInput').focus();
+}
+
+function skipVerb() {
+    if (state.isLocked) return;
+    state.isLocked = true;
+    clearInterval(state.timerId);
+    state.streak = 0;
+    state.sameVerbChain = 0;
+    updateStats();
+    const correct = state.currentVerb.forms[state.currentFormIdx];
+    showStamp(false, "OHITETTU", `Muoto oli: <b>${correct}</b>`);
+    setTimeout(() => {
+        hideStamp();
+        nextRound();
+    }, 1300);
+}
+
+function updateStats() {
+    document.getElementById('scoreVal').textContent = state.score;
+    document.getElementById('streakVal').textContent = state.streak;
+    document.getElementById('bestVal').textContent = state.bestStreak;
+}
+
+function changeSettings() {
+    state.sameVerbChain = 0;
+    nextRound();
+}
+
+function openModal(type) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const title = document.getElementById('modalTitle');
+    const content = document.getElementById('modalContent');
+    state.modalOpen = true;
+
+    if (type === 'guide') {
+        title.textContent = "NÄIN PELI TOIMII — HELPOT OHJEET";
+        content.innerHTML = `
+            <div class="guide-steps">
+                <div class="guide-box">
+                    <h3>1. LUE SUOMENNOS</h3>
+                    <p>Ylhäällä keskellä näkyy verbin suomennos. Tasolla 1 saat myös ruotsinkielisen perusmuodon.</p>
+                </div>
+                <div class="guide-box">
+                    <h3>2. VASEN PUOLI = LUOKKA</h3>
+                    <p>Vasemman puolen väri ja sormet kertovat verbiluokan (I, II, III tai IV).</p>
+                </div>
+                <div class="guide-box">
+                    <h3>3. OIKEA PUOLI = AIKAMUOTO</h3>
+                    <p>Oikean puolen väri ja sormet kertovat mitä muotoa (1–4) sinun pitää kirjoittaa.</p>
+                </div>
+            </div>
+
+            <div class="legend-grid">
+                <div class="legend-item" style="background:#1E8C45;">
+                    <h3>1 SORMI = VIHREÄ</h3>
+                    <p>Luokka I (-ar) &nbsp;|&nbsp; 1. Perusmuoto</p>
+                </div>
+                <div class="legend-item" style="background:#D92323;">
+                    <h3>2 SORMEA = PUNAINEN</h3>
+                    <p>Luokka IIa/IIb &nbsp;|&nbsp; 2. Preesens</p>
+                </div>
+                <div class="legend-item" style="background:#E8A300; color:#141414;">
+                    <h3>3 SORMEA = KELTAINEN</h3>
+                    <p>Luokka III &nbsp;|&nbsp; 3. Imperfekti</p>
+                </div>
+                <div class="legend-item" style="background:#1652B8;">
+                    <h3>4 SORMEA = SININEN</h3>
+                    <p>Luokka IV &nbsp;|&nbsp; 4. Supiini</p>
+                </div>
+            </div>
+
+            <button class="start-game-btn" onclick="closeModal()">START!</button>
+        `;
+    } else if (type === 'list') {
+        title.textContent = `VERBILUETTELO (${VERBS.length} VERBIÄ)`;
+        const rows = VERBS.map(v => `
+            <tr>
+                <td><b>${v.conj}</b></td>
+                <td>${v.fi}</td>
+                <td>${v.forms[0]}</td>
+                <td>${v.forms[1]}</td>
+                <td>${v.forms[2]}</td>
+                <td>${v.forms[3]}</td>
+            </tr>
+        `).join('');
+        content.innerHTML = `
+            <table class="verb-table">
+                <thead>
+                    <tr>
+                        <th>Luokka</th>
+                        <th>Suomi</th>
+                        <th>1. Perusm.</th>
+                        <th>2. Prees.</th>
+                        <th>3. Imp.</th>
+                        <th>4. Sup.</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    backdrop.classList.add('open');
+}
+
+function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalBackdrop')) {
+        document.getElementById('modalBackdrop').classList.remove('open');
+        state.modalOpen = false;
+        document.getElementById('answerInput').focus();
+    }
+}
+
+document.getElementById('answerInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        handleSubmit();
+    }
+});
+
+updateStats();
+nextRound();
+openModal('guide');
+</script>
+</body>
+</html>
