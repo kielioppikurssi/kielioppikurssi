@@ -2,456 +2,902 @@
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 
 <title>Ruotsin substantiiviharjoitin</title>
 
 <style>
+:root{
+    --primary:#003399;
+    --primary-hover:#0044cc;
+    --card-bg:#ffffff;
+    --text-main:#1e2433;
+    --text-muted:#5a647a;
+    --border-color:#d8e0ef;
+    --correct-bg:#dcfce7;
+    --correct-border:#22c55e;
+    --wrong-bg:#fee2e2;
+    --wrong-border:#ef4444;
+    --hint-bg:#fef9c3;
+    --hint-border:#eab308;
+}
+
+*{
+    box-sizing:border-box;
+}
+
 body{
     font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;
-    max-width:1200px;
-    margin:auto;
-    padding:20px;
-    background:linear-gradient(135deg,#d6e4ff,#fff5cc);
+    max-width:1180px;
+    margin:0 auto;
+    padding:14px 18px 24px;
+    color:var(--text-main);
+    background:linear-gradient(135deg,#dce8ff 0%,#eef4ff 50%,#fff7d6 100%);
+    min-height:100vh;
+}
+
+/* Yläpalkki: Päävalikko + otsikko samalla tasolla */
+.top-bar{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+}
+
+.home-button{
+    justify-self:start;
+    background:var(--primary);
+    color:white;
+    text-decoration:none;
+    padding:7px 13px;
+    border-radius:8px;
+    font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;
+    font-size:0.92rem;
+    font-weight:bold;
+    box-shadow:0 3px 10px rgba(0,51,153,0.18);
+    transition:all 0.18s ease;
+    white-space:nowrap;
+}
+
+.home-button:hover{
+    background:var(--primary-hover);
+    transform:translateY(-1px);
+}
+
+.header-section{
+    text-align:center;
 }
 
 h1{
-    text-align:center;
+    margin:0;
+    font-size:1.65rem;
+    color:#0d214f;
+    line-height:1.15;
+}
+
+.subtitle{
+    margin:3px 0 0;
+    font-size:0.92rem;
+    color:var(--text-muted);
+}
+
+/* Tilastopalkki */
+.stats-bar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,0.88);
+    border:1px solid rgba(255,255,255,0.95);
+    border-radius:10px;
+    padding:7px 14px;
+    margin-bottom:10px;
+    box-shadow:0 2px 10px rgba(15,35,80,0.05);
+}
+
+.badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    background:#f1f5ff;
+    border:1px solid #d2e0ff;
+    color:#133175;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:0.86rem;
+    font-weight:bold;
+}
+
+.badge.streak-active{
+    background:#fff4cc;
+    border-color:#f5c542;
+    color:#7a4f00;
+}
+
+.tip-text{
+    font-size:0.84rem;
+    color:var(--text-muted);
+    font-style:italic;
+}
+
+/* Taulukkokortti – tiivis 1080p-näytölle */
+.table-card{
+    background:var(--card-bg);
+    border-radius:12px;
+    box-shadow:0 8px 24px rgba(15,35,80,0.08);
+    overflow:hidden;
+    border:1px solid rgba(216,224,239,0.85);
 }
 
 table{
     width:100%;
     border-collapse:collapse;
-    background:white;
+    table-layout:fixed;
 }
 
-th,td{
-    border:1px solid #ccc;
-    padding:8px;
+thead{
+    background:#0f2966;
+    color:white;
+}
+
+th{
+    padding:9px 8px;
+    text-align:left;
+    font-size:0.9rem;
+    font-weight:bold;
+}
+
+th:first-child{
+    width:16%;
+}
+
+th:nth-child(2){
+    text-align:center;
+    width:68px;
+}
+
+tbody tr{
+    border-bottom:1px solid #edf1f8;
+    transition:background 0.15s ease;
+}
+
+tbody tr:last-child{
+    border-bottom:none;
+}
+
+tbody tr:hover{
+    background:#f9fbff;
+}
+
+td{
+    padding:7px 8px;
+    vertical-align:top;
+}
+
+.word-fi{
+    font-weight:bold;
+    font-size:0.98rem;
+    color:#10224a;
+    padding-top:12px;
+    word-wrap:break-word;
+}
+
+.class-cell{
+    text-align:center;
+    padding-top:10px;
+}
+
+.class-pill{
+    display:inline-block;
+    min-width:24px;
+    padding:2px 7px;
+    border-radius:999px;
+    font-size:0.82rem;
+    font-weight:bold;
+    background:#eef3ff;
+    color:#003399;
+    border:1px solid #c9d9ff;
+}
+
+.input-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
 }
 
 input{
     width:100%;
-    box-sizing:border-box;
+    padding:6px 9px;
+    font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;
+    font-size:0.95rem;
+    border:1.5px solid var(--border-color);
+    border-radius:7px;
+    background:#fcfdff;
+    color:var(--text-main);
+    transition:all 0.15s ease;
 }
 
-.correct{
-    background:#c8f7c5;
+input:focus{
+    outline:none;
+    border-color:var(--primary);
+    background:#ffffff;
+    box-shadow:0 0 0 2.5px rgba(0,51,153,0.12);
 }
 
-.wrong{
-    background:#ffd0d0;
+input.correct{
+    background:var(--correct-bg);
+    border-color:var(--correct-border);
+    color:#14532d;
+    font-weight:bold;
 }
 
-.hint{
-    background:#ffffaa;
+input.wrong{
+    background:var(--wrong-bg);
+    border-color:var(--wrong-border);
+    color:#7f1d1d;
+}
+
+input.hint{
+    background:var(--hint-bg);
+    border-color:var(--hint-border);
+    color:#713f12;
+}
+
+/* Näkyy vain kun korjaus/vihje on aktiivinen, jotta tyhjä tila ei vie korkeutta */
+.correction-note{
+    display:none;
+    font-size:0.8rem;
+    color:#b91c1c;
+    font-weight:bold;
+    line-height:1.2;
+    padding-left:2px;
+}
+
+.correction-note.active{
+    display:block;
+}
+
+.correction-note.hint-note{
+    color:#854d0e;
+}
+
+/* Painikkeet + tulos samalla rivillä työpöydällä */
+.bottom-bar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:12px;
+}
+
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
 }
 
 button{
-    margin:10px 5px;
-    padding:10px 20px;
-    font-size:16px;
-}
-
-#result{
-    font-size:20px;
-    font-weight:bold;
-    margin-top:15px;
-}
-
-    .home-button{
-    position:fixed;
-    top:15px;
-    left:15px;
-
-    background:#003399;
-    color:white;
-    text-decoration:none;
-
-    padding:10px 16px;
-    border-radius:8px;
-
     font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;
-    font-size:16px;
+    padding:9px 18px;
+    font-size:0.96rem;
     font-weight:bold;
-
-    box-shadow:0 2px 8px rgba(0,0,0,0.2);
-    transition:0.2s;
-    z-index:1000;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:all 0.16s ease;
+    box-shadow:0 3px 10px rgba(0,0,0,0.07);
+    touch-action:manipulation;
 }
 
-.home-button:hover{
-    background:#0055cc;
-    transform:translateY(-2px);
+button:hover{
+    transform:translateY(-1px);
 }
-    /* MOBIILI */
 
+button:active{
+    transform:translateY(0);
+}
+
+.btn-check{
+    background:var(--primary);
+    color:white;
+}
+
+.btn-check:hover{
+    background:var(--primary-hover);
+}
+
+.btn-hint{
+    background:#fff7d6;
+    color:#7a4f00;
+    border:1px solid #f0d265;
+}
+
+.btn-hint:hover{
+    background:#ffefad;
+}
+
+.btn-next{
+    background:#ffffff;
+    color:#10224a;
+    border:1px solid #cbd5e8;
+}
+
+.btn-next:hover{
+    background:#f3f6fc;
+}
+
+/* Tuloskortti */
+#result{
+    font-size:1rem;
+    font-weight:bold;
+    padding:8px 16px;
+    border-radius:8px;
+    display:none;
+}
+
+#result.visible{
+    display:inline-block;
+    background:white;
+    border:1px solid var(--border-color);
+    box-shadow:0 3px 12px rgba(15,35,80,0.06);
+}
+
+#result.perfect{
+    background:#ecfdf5;
+    border-color:#6ee7b7;
+    color:#065f46;
+}
+
+/* MOBIILI & TABLETTI */
 @media (max-width: 900px){
-
     body{
-        padding:10px;
+        padding:12px 12px 84px;
+    }
+
+    .top-bar{
+        display:flex;
+        flex-direction:column;
+        align-items:stretch;
+        gap:8px;
+        margin-bottom:12px;
     }
 
     .home-button{
-        position:static;
-        display:inline-block;
-        margin-bottom:15px;
+        align-self:flex-start;
+        padding:9px 14px;
+        font-size:0.95rem;
     }
 
-    table,
-    thead,
-    tbody,
-    th,
-    td,
-    tr{
+    .header-section{
+        text-align:left;
+    }
+
+    h1{
+        font-size:1.5rem;
+    }
+
+    .subtitle{
+        font-size:0.95rem;
+    }
+
+    .stats-bar{
+        flex-direction:column;
+        align-items:flex-start;
+        padding:10px 12px;
+    }
+
+    .tip-text{
+        display:none;
+    }
+
+    .table-card{
+        background:transparent;
+        box-shadow:none;
+        border:none;
+        overflow:visible;
+    }
+
+    table, thead, tbody, th, td, tr{
         display:block;
+        width:100%;
     }
 
     thead{
         display:none;
     }
 
-    tr{
+    tbody tr{
         background:white;
-        border:1px solid #ccc;
-        margin-bottom:15px;
-        padding:10px;
-        border-radius:10px;
+        border:1px solid var(--border-color);
+        margin-bottom:14px;
+        padding:12px 14px;
+        border-radius:12px;
+        box-shadow:0 4px 14px rgba(15,35,80,0.06);
+    }
+
+    /* Kortin otsikkorivi: sana vasemmalla, luokka oikealla */
+    tbody tr::after{
+        content:"";
+        display:table;
+        clear:both;
     }
 
     td{
         border:none;
-        padding:6px 0;
+        padding:5px 0;
     }
 
-    td:first-child{
+    .word-fi{
+        padding-top:0;
+        padding-bottom:6px;
+        font-size:1.2rem;
+        display:inline-block;
+        max-width:68%;
+    }
+
+    .class-cell{
+        padding-top:2px;
+        display:inline-block;
+        float:right;
+        text-align:right;
+    }
+
+    .class-pill::before{
+        content:"Luokka ";
+    }
+
+    td[data-label]{
+        clear:both;
+    }
+
+    td[data-label]::before{
+        content:attr(data-label);
+        display:block;
+        font-size:0.84rem;
+        color:var(--text-muted);
+        margin-bottom:3px;
         font-weight:bold;
-        font-size:1.2em;
     }
 
+    /* Vähintään 16px estää iOS Safarin automaattisen zoomauksen */
     input{
         font-size:16px;
-        padding:10px;
+        padding:10px 12px;
+        min-height:44px;
+    }
+
+    .correction-note{
+        font-size:0.88rem;
+        margin-top:2px;
+    }
+
+    .bottom-bar{
+        flex-direction:column;
+        align-items:stretch;
+        gap:10px;
+    }
+
+    #result.visible{
+        display:block;
+        text-align:center;
+        padding:12px;
+        font-size:1.05rem;
+    }
+
+    /* Kiinteä alapalkki mobiilissa peukalokäyttöä varten */
+    .controls{
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        background:rgba(255,255,255,0.96);
+        backdrop-filter:blur(8px);
+        border-top:1px solid var(--border-color);
+        padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+        display:grid;
+        grid-template-columns:1.3fr 1fr 1fr;
+        gap:8px;
+        z-index:999;
+        box-shadow:0 -4px 16px rgba(15,35,80,0.08);
     }
 
     button{
         width:100%;
-        display:block;
-        margin:8px 0;
-        font-size:18px;
-    }
-
-    #result{
-        font-size:24px;
-        text-align:center;
+        padding:11px 8px;
+        font-size:0.95rem;
+        min-height:44px;
     }
 }
 </style>
 </head>
 <body>
-<a href="https://kielioppikurssi.github.io/kielioppikurssi/" class="home-button">
-    ← Päävalikko
-</a>
-    
-<h1>Ruotsin substantiivien taivutus</h1>
 
-<p>
-Täytä muodot:
-epämääräinen yksikkö,
-määräinen yksikkö,
-epämääräinen monikko,
-määräinen monikko.
-</p>
+<div class="top-bar">
+    <a href="https://kielioppikurssi.github.io/kielioppikurssi/" class="home-button">
+        ← Päävalikko
+    </a>
+    <div class="header-section">
+        <h1>Ruotsin substantiivien taivutus</h1>
+        <p class="subtitle">Täytä viiden taivutusluokan sanoista epämääräinen ja määräinen muoto yksikössä ja monikossa.</p>
+    </div>
+    <div></div>
+</div>
 
-<table id="exerciseTable">
-<thead>
-<tr>
-<th>Suomi</th>
-<th>Luokka</th>
-<th>Epäm. yks.</th>
-<th>Määr. yks.</th>
-<th>Epäm. mon.</th>
-<th>Määr. mon.</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
+<div class="stats-bar">
+    <div class="badges">
+        <span class="badge" id="streakBadge">🔥 Täydellisten sarjojen putki: 0</span>
+        <span class="badge" id="totalBadge">✓ Harjoiteltuja sanoja: 0</span>
+    </div>
+    <div class="tip-text">Vinkki: Enter siirtää seuraavaan kenttään</div>
+</div>
 
-<button onclick="checkAnswers()">Tarkista</button>
-<button onclick="giveHint()">Vihje</button>
-<button onclick="generateExercise()">Uudet sanat</button>
+<div class="table-card">
+    <table id="exerciseTable">
+        <thead>
+            <tr>
+                <th>Suomi</th>
+                <th>Luokka</th>
+                <th>Epämääräinen yksikkö</th>
+                <th>Määräinen yksikkö</th>
+                <th>Epämääräinen monikko</th>
+                <th>Määräinen monikko</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
 
-<div id="result"></div>
+<div class="bottom-bar">
+    <div class="controls">
+        <button class="btn-check" onclick="checkAnswers()">Tarkista</button>
+        <button class="btn-hint" onclick="giveHint()">Vihje</button>
+        <button class="btn-next" onclick="generateExercise()">Uudet sanat</button>
+    </div>
+    <div id="result"></div>
+</div>
 
 <script>
-
 const nouns = [
+    /* LUOKKA 1 (-or) */
+    {class:1, fi:"tyttö", forms:["en flicka","flickan","flickor","flickorna"]},
+    {class:1, fi:"kello", forms:["en klocka","klockan","klockor","klockorna"]},
+    {class:1, fi:"koulu", forms:["en skola","skolan","skolor","skolorna"]},
+    {class:1, fi:"katu", forms:["en gata","gatan","gator","gatorna"]},
+    {class:1, fi:"viikko", forms:["en vecka","veckan","veckor","veckorna"]},
+    {class:1, fi:"kukka", forms:["en blomma","blomman","blommor","blommorna"]},
+    {class:1, fi:"lamppu", forms:["en lampa","lampan","lampor","lamporna"]},
+    {class:1, fi:"takki", forms:["en jacka","jackan","jackor","jackorna"]},
+    {class:1, fi:"kamera", forms:["en kamera","kameran","kameror","kamerorna"]},
+    {class:1, fi:"laukku", forms:["en väska","väskan","väskor","väskorna"]},
+    {class:1, fi:"tähti", forms:["en stjärna","stjärnan","stjärnor","stjärnorna"]},
+    {class:1, fi:"nainen", forms:["en kvinna","kvinnan","kvinnor","kvinnorna"]},
+    {class:1, fi:"kirkko", forms:["en kyrka","kyrkan","kyrkor","kyrkorna"]},
+    {class:1, fi:"kurkku", forms:["en gurka","gurkan","gurkor","gurkorna"]},
+    {class:1, fi:"kruunu", forms:["en krona","kronan","kronor","kronorna"]},
+    {class:1, fi:"tasku", forms:["en ficka","fickan","fickor","fickorna"]},
+    {class:1, fi:"tarina", forms:["en saga","sagan","sagor","sagorna"]},
+    {class:1, fi:"kysymys", forms:["en fråga","frågan","frågor","frågorna"]},
+    {class:1, fi:"(pinta-)ala", forms:["en yta","ytan","ytor","ytorna"]},
+    {class:1, fi:"sivu", forms:["en sida","sidan","sidor","sidorna"]},
+    {class:1, fi:"pullo", forms:["en flaska","flaskan","flaskor","flaskorna"]},
+    {class:1, fi:"rako", forms:["en glipa","glipan","glipor","gliporna"]},
+    {class:1, fi:"matka", forms:["en resa","resan","resor","resorna"]},
 
-/* LUOKKA 1 */
+    /* LUOKKA 2 (-ar) */
+    {class:2, fi:"auto", forms:["en bil","bilen","bilar","bilarna"]},
+    {class:2, fi:"vene", forms:["en båt","båten","båtar","båtarna"]},
+    {class:2, fi:"tuoli", forms:["en stol","stolen","stolar","stolarna"]},
+    {class:2, fi:"pöytälevy", forms:["en bordsskiva","bordsskivan","bordsskivor","bordsskivorna"]},
+    {class:2, fi:"koira", forms:["en hund","hunden","hundar","hundarna"]},
+    {class:2, fi:"hevonen", forms:["en häst","hästen","hästar","hästarna"]},
+    {class:2, fi:"päivä", forms:["en dag","dagen","dagar","dagarna"]},
+    {class:2, fi:"sormus", forms:["en ring","ringen","ringar","ringarna"]},
+    {class:2, fi:"purkki", forms:["en burk","burken","burkar","burkarna"]},
+    {class:2, fi:"kuppi", forms:["en kopp","koppen","koppar","kopparna"]},
+    {class:2, fi:"tie", forms:["en väg","vägen","vägar","vägarna"]},
+    {class:2, fi:"ovi", forms:["en dörr","dörren","dörrar","dörrarna"]},
+    {class:2, fi:"saari", forms:["en ö","ön","öar","öarna"]},
+    {class:2, fi:"sänky", forms:["en säng","sängen","sängar","sängarna"]},
+    {class:2, fi:"avain", forms:["en nyckel","nyckeln","nycklar","nycklarna"]},
+    {class:2, fi:"sormi", forms:["ett finger","fingret","fingrar","fingrarna"]},
+    {class:2, fi:"tunti", forms:["en timme","timmen","timmar","timmarna"]},
+    {class:2, fi:"satama", forms:["en hamn","hamnen","hamnar","hamnarna"]},
+    {class:2, fi:"lintu", forms:["en fågel","fågeln","fåglar","fåglarna"]},
+    {class:2, fi:"naula", forms:["en spik","spiken","spikar","spikarna"]},
+    {class:2, fi:"sali", forms:["en sal","salen","salar","salarna"]},
+    {class:2, fi:"halli", forms:["en hall","hallen","hallar","hallarna"]},
+    {class:2, fi:"pallo", forms:["en boll","bollen","bollar","bollarna"]},
+    {class:2, fi:"aamu", forms:["en morgon","morgonen","morgnar","morgnarna"]},
+    {class:2, fi:"ilta", forms:["en kväll","kvällen","kvällar","kvällarna"]},
+    {class:2, fi:"leikki", forms:["en lek","leken","lekar","lekarna"]},
 
-  {class:1, fi:"tyttö", forms:["en flicka","flickan","flickor","flickorna"] },
-  {class:1, fi:"kello", forms:["en klocka","klockan","klockor","klockorna"] },
-  {class:1, fi:"koulu", forms:["en skola","skolan","skolor","skolorna"] },
-  {class:1, fi:"katu", forms:["en gata","gatan","gator","gatorna"] },
-  {class:1, fi:"viikko", forms:["en vecka","veckan","veckor","veckorna"] },
-  {class:1, fi:"kukka", forms:["en blomma","blomman","blommor","blommorna"] },
-  {class:1, fi:"lamppu", forms:["en lampa","lampan","lampor","lamporna"] },
-  {class:1, fi:"takki", forms:["en jacka","jackan","jackor","jackorna"] },
-  {class:1, fi:"kamera", forms:["en kamera","kameran","kameror","kamerorna"] },
-  {class:1, fi:"laukku", forms:["en väska","väskan","väskor","väskorna"] },
-  {class:1, fi:"tähti", forms:["en stjärna","stjärnan","stjärnor","stjärnorna"] },
-  {class:1, fi:"nainen", forms:["en kvinna","kvinnan","kvinnor","kvinnorna"] },
-  {class:1, fi:"kirkko", forms:["en kyrka","kyrkan","kyrkor","kyrkorna"] },
-  {class:1, fi:"kurkku", forms:["en gurka","gurkan","gurkor","gurkorna"] },
-  {class:1, fi:"kruunu", forms:["en krona","kronan","kronor","kronorna"] },
-  {class:1, fi:"tasku", forms:["en ficka","fickan","fickor","fickorna"] },
-  {class:1, fi:"tarina", forms:["en saga","sagan","sagor","sagorna"] },
-  {class:1, fi:"kysymys", forms:["en fråga","frågan","frågor","frågorna"] },
-  {class:1, fi:"(pinta-)ala", forms:["en yta","ytan","ytor","ytorna"] },
-  {class:1, fi:"sivu", forms:["en sida","sidan","sidor","sidorna"] },
-  {class:1, fi:"pullo", forms:["en flaska","flaskan","flaskor","flaskorna"] },
-  {class:1, fi:"rako", forms:["en glipa","glipan","glipor","gliporna"] },
-  {class:1, fi:"matka", forms:["en resa","resan","resor","resorna"] },
+    /* LUOKKA 3 (-er) */
+    {class:3, fi:"joki", forms:["en flod","floden","floder","floderna"]},
+    {class:3, fi:"vieras", forms:["en gäst","gästen","gäster","gästerna"]},
+    {class:3, fi:"kaupunki", forms:["en stad","staden","städer","städerna"]},
+    {class:3, fi:"käsi", forms:["en hand","handen","händer","händerna"]},
+    {class:3, fi:"maa", forms:["ett land","landet","länder","länderna"]},
+    {class:3, fi:"yö", forms:["en natt","natten","nätter","nätterna"]},
+    {class:3, fi:"hammas", forms:["en tand","tanden","tänder","tänderna"]},
+    {class:3, fi:"kirja", forms:["en bok","boken","böcker","böckerna"]},
+    {class:3, fi:"veli", forms:["en bror","brodern","bröder","bröderna"]},
+    {class:3, fi:"ranta", forms:["en strand","stranden","stränder","stränderna"]},
+    {class:3, fi:"kauppa", forms:["en affär","affären","affärer","affärerna"]},
+    {class:3, fi:"puhelin", forms:["en telefon","telefonen","telefoner","telefonerna"]},
+    {class:3, fi:"asema", forms:["en station","stationen","stationer","stationerna"]},
+    {class:3, fi:"banaani", forms:["en banan","bananen","bananer","bananerna"]},
+    {class:3, fi:"appelsiini", forms:["en apelsin","apelsinen","apelsiner","apelsinerna"]},
+    {class:3, fi:"sitruuna", forms:["en citron","citronen","citroner","citronerna"]},
+    {class:3, fi:"minuutti", forms:["en minut","minuten","minuter","minuterna"]},
+    {class:3, fi:"sekunti", forms:["en sekund","sekunden","sekunder","sekunderna"]},
+    {class:3, fi:"teksti", forms:["en text","texten","texter","texterna"]},
+    {class:3, fi:"kommentti", forms:["en kommentar","kommentaren","kommentarer","kommentarerna"]},
+    {class:3, fi:"pankki", forms:["en bank","banken","banker","bankerna"]},
+    {class:3, fi:"hotelli", forms:["ett hotell","hotellet","hoteller","hotellerna"]},
+    {class:3, fi:"museo", forms:["ett museum","museet","museer","museerna"]},
+    {class:3, fi:"raketti", forms:["en raket","raketen","raketer","raketerna"]},
+    {class:3, fi:"paketti", forms:["ett paket","paketet","paketer","paketerna"]},
+    {class:3, fi:"poliisi", forms:["en polis","polisen","poliser","poliserna"]},
+    {class:3, fi:"insinööri", forms:["en ingenjör","ingenjören","ingenjörer","ingenjörerna"]},
+    {class:3, fi:"tohtori", forms:["en doktor","doktorn","doktorer","doktorerna"]},
+    {class:3, fi:"professori", forms:["en professor","professorn","professorer","professorerna"]},
+    {class:3, fi:"moottori", forms:["en motor","motorn","motorer","motorerna"]},
+    {class:3, fi:"traktori", forms:["en traktor","traktorn","traktorer","traktorerna"]},
+    {class:3, fi:"vektori", forms:["en vektor","vektorn","vektorer","vektorerna"]},
+    {class:3, fi:"reaktori", forms:["en reaktor","reaktorn","reaktorer","reaktorerna"]},
+    {class:3, fi:"radiokanava", forms:["en kanal","kanalen","kanaler","kanalerna"]},
+    {class:3, fi:"hahmo / luonne", forms:["en karaktär","karaktären","karaktärer","karaktärerna"]},
+    {class:3, fi:"passi", forms:["ett pass","passet","passer","passerna"]},
+    {class:3, fi:"protesti", forms:["en protest","protesten","protester","protesterna"]},
+    {class:3, fi:"raportti", forms:["en rapport","rapporten","rapporter","rapporterna"]},
+    {class:3, fi:"metodi", forms:["en metod","metoden","metoder","metoderna"]},
+    {class:3, fi:"periodi", forms:["en period","perioden","perioder","perioderna"]},
+    {class:3, fi:"symboli", forms:["en symbol","symbolen","symboler","symbolerna"]},
+    {class:3, fi:"signaali", forms:["en signal","signalen","signaler","signalerna"]},
+    {class:3, fi:"teoria", forms:["en teori","teorin","teorier","teorierna"]},
+    {class:3, fi:"energia", forms:["en energi","energin","energier","energierna"]},
+    {class:3, fi:"kopio", forms:["en kopia","kopian","kopior","kopiorna"]},
+    {class:3, fi:"idea", forms:["en idé","idén","idéer","idéerna"]},
+    {class:3, fi:"malli", forms:["en modell","modellen","modeller","modellerna"]},
+    {class:3, fi:"kontrolli", forms:["en kontroll","kontrollen","kontroller","kontrollerna"]},
 
-/* LUOKKA 2 */
+    /* LUOKKA 4 (-n) */
+    {class:4, fi:"omena", forms:["ett äpple","äpplet","äpplen","äpplena"]},
+    {class:4, fi:"sydän", forms:["ett hjärta","hjärtat","hjärtan","hjärtana"]},
+    {class:4, fi:"korva (epäsään.)", forms:["ett öra","örat","öron","öronen"]},
+    {class:4, fi:"silmä (epäsään.)", forms:["ett öga","ögat","ögon","ögonen"]},
+    {class:4, fi:"polvi", forms:["ett knä","knät","knän","knäna"]},
+    {class:4, fi:"mehiläinen", forms:["ett bi","biet","bin","bina"]},
+    {class:4, fi:"siemen", forms:["ett frö","fröet","frön","fröna"]},
+    {class:4, fi:"kasvot", forms:["ett ansikte","ansiktet","ansikten","ansiktena"]},
+    {class:4, fi:"työ", forms:["ett arbete","arbetet","arbeten","arbetena"]},
 
-{class:2,fi:"auto",forms:["en bil","bilen","bilar","bilarna"]},
-{class:2,fi:"vene",forms:["en båt","båten","båtar","båtarna"]},
-{class:2,fi:"tuoli",forms:["en stol","stolen","stolar","stolarna"]},
-{class:2,fi:"pöytä",forms:["en bordsskiva","bordsskivan","bordsskivor","bordsskivorna"]},
-{class:2,fi:"koira",forms:["en hund","hunden","hundar","hundarna"]},
-{class:2,fi:"hevonen",forms:["en häst","hästen","hästar","hästarna"]},
-{class:2,fi:"päivä",forms:["en dag","dagen","dagar","dagarna"]},
-{class:2,fi:"omena",forms:["ett äpple","äpplet","äpplen","äpplena"]},
-{class:2,fi:"ikkuna",forms:["ett fönster","fönstret","fönster","fönstren"]},
-{class:2,fi:"sormus",forms:["en ring","ringen","ringar","ringarna"]},
- {class:2, fi:"auto", forms:["en bil","bilen","bilar","bilarna"] },
-  {class:2, fi:"hevonen", forms:["en häst","hästen","hästar","hästarna"] },
-  {class:2, fi:"koira", forms:["en hund","hunden","hundar","hundarna"] },
-  {class:2, fi:"tuoli", forms:["en stol","stolen","stolar","stolarna"] },
-  {class:2, fi:"purkki", forms:["en burk","burken","burkar","burkarna"] },
-  {class:2, fi:"kuppi", forms:["en kopp","koppen","koppar","kopparna"] },
-  {class:2, fi:"päivä", forms:["en dag","dagen","dagar","dagarna"] },
-  {class:2, fi:"tie", forms:["en väg","vägen","vägar","vägarna"] },
-  {class:2, fi:"oven", forms:["en dörr","dörren","dörrar","dörrarna"] },
-  {class:2, fi:"saari", forms:["en ö","ön","öar","öarna"] },
-  {class:2, fi:"sänky", forms:["en säng","sängen","sängar","sängarna"] },
-  {class:2, fi:"avain", forms:["en nyckel","nyckeln","nycklar","nycklarna"] },
-  {class:2, fi:"sormi", forms:["ett finger","fingret","fingrar","fingrarna"] },
-  {class:2, fi:"tunti", forms:["en timme","timmen","timmar","timmarna"] },
-{class:3, fi:"joki", forms:["en flod","floden","floder","floderna"]},
-{class:2, fi:"satama", forms:["en hamn","hamnen","hamnar","hamnarna"]},
-{class:2, fi:"lintu", forms:["en fågel","fågeln","fåglar","fåglarna"]},
-{class:2, fi:"naula", forms:["en spik","spiken","spikar","spikarna"]},
-{class:2, fi:"sali", forms:["en sal","salen","salar","salarna"]},
-{class:2, fi:"halli", forms:["en hall","hallen","hallar","hallarna"]},
-{class:2, fi:"pallo", forms:["en boll","bollen","bollar","bollarna"]},
-{class:2, fi:"aamu", forms:["en morgon","morgonen","morgnar","morgnarna"]},
-{class:2, fi:"ilta", forms:["en kväll","kvällen","kvällar","kvällarna"]},
-{class:2, fi:"leikki", forms:["en lek","leken","lekar","lekarna"]},
+    /* LUOKKA 5 (ei päätettä) */
+    {class:5, fi:"talo", forms:["ett hus","huset","hus","husen"]},
+    {class:5, fi:"pöytä", forms:["ett bord","bordet","bord","borden"]},
+    {class:5, fi:"lapsi", forms:["ett barn","barnet","barn","barnen"]},
+    {class:5, fi:"eläin", forms:["ett djur","djuret","djur","djuren"]},
+    {class:5, fi:"lasi", forms:["ett glas","glaset","glas","glasen"]},
+    {class:5, fi:"vuosi", forms:["ett år","året","år","åren"]},
+    {class:5, fi:"sana", forms:["ett ord","ordet","ord","orden"]},
+    {class:5, fi:"ongelma", forms:["ett problem","problemet","problem","problemen"]},
+    {class:5, fi:"esine", forms:["ett föremål","föremålet","föremål","föremålen"]},
+    {class:5, fi:"kirje", forms:["ett brev","brevet","brev","breven"]},
+    {class:5, fi:"ikkuna", forms:["ett fönster","fönstret","fönster","fönstren"]},
+    {class:5, fi:"numero", forms:["ett nummer","numret","nummer","numren"]},
+    {class:5, fi:"paperi", forms:["ett papper","pappret","papper","pappren"]},
+    {class:5, fi:"huone", forms:["ett rum","rummet","rum","rummen"]}
+];
 
-/* LUOKKA 3 */
-
-{class:3,fi:"vieras",forms:["en gäst","gästen","gäster","gästerna"]},
-{class:3,fi:"kaupunki",forms:["en stad","staden","städer","städerna"]},
-{class:3,fi:"käsi",forms:["en hand","handen","händer","händerna"]},
-{class:3,fi:"maa",forms:["ett land","landet","länder","länderna"]},
-{class:3,fi:"yö",forms:["en natt","natten","nätter","nätterna"]},
-{class:3,fi:"hammas",forms:["en tand","tanden","tänder","tänderna"]},
-{class:3,fi:"kirja",forms:["en bok","boken","böcker","böckerna"]},
-{class:3,fi:"veli",forms:["en bror","brodern","bröder","bröderna"]},
-{class:3,fi:"ranta",forms:["en strand","stranden","stränder","stränderna"]},
-{class:3,fi:"kauppa",forms:["en affär","affären","affärer","affärerna"]},
-{class:3, fi:"puhelin", forms:["en telefon","telefonen","telefoner","telefonerna"]},
-{class:3, fi:"asema", forms:["en station","stationen","stationer","stationerna"]},
-{class:3, fi:"banaani", forms:["en banan","bananen","bananer","bananerna"]},
-{class:3, fi:"appelsiini", forms:["en apelsin","apelsinen","apelsiner","apelsinerna"]},
-{class:3, fi:"sitruuna", forms:["en citron","citronen","citroner","citronerna"]},
-{class:3, fi:"minuutti", forms:["en minut","minuten","minuter","minuterna"]},
-{class:3, fi:"sekunti", forms:["en sekund","sekunden","sekunder","sekunderna"]},
-{class:3, fi:"teksti", forms:["en text","texten","texter","texterna"]},
-{class:3, fi:"kommentti", forms:["en kommentar","kommentaren","kommentarer","kommentarerna"]},
-{class:3, fi:"pankki", forms:["en bank","banken","banker","bankerna"]},
-{class:3, fi:"hotelli", forms:["ett hotell","hotellet","hoteller","hotellerna"]},
-{class:3, fi:"museo", forms:["ett museum","museet","museer","museerna"]},
-{class:3, fi:"raketti", forms:["en raket","raketen","raketer","raketerna"]},
-{class:3, fi:"paketti", forms:["ett paket","paketet","paketer","paketerna"]},
-{class:3, fi:"poliisi", forms:["en polis","polisen","poliser","poliserna"]},
-{class:3, fi:"insinööri", forms:["en ingenjör","ingenjören","ingenjörer","ingenjörerna"]},
-{class:3, fi:"tohtori", forms:["en doktor","doktorn","doktorer","doktorerna"]},
-{class:3, fi:"professori", forms:["en professor","professorn","professorer","professorerna"]},
-{class:3, fi:"moottori", forms:["en motor","motorn","motorer","motorerna"]},
-{class:3, fi:"traktori", forms:["en traktor","traktorn","traktorer","traktorerna"]},
-{class:3, fi:"vektori", forms:["en vektor","vektorn","vektorer","vektorerna"]},
-{class:3, fi:"reaktori", forms:["en reaktor","reaktorn","reaktorer","reaktorerna"]},
-{class:3, fi:"radiokanava", forms:["en kanal","kanalen","kanaler","kanalerna"]},
-{class:3, fi:"karakteri", forms:["en karaktär","karaktären","karaktärer","karaktärerna"]},
-{class:3, fi:"passi", forms:["ett pass","passet","passer","passerna"]},
-{class:3, fi:"protesti", forms:["en protest","protesten","protester","protesterna"]},
-{class:3, fi:"raportti", forms:["en rapport","rapporten","rapporter","rapporterna"]},
-{class:3, fi:"metodi", forms:["en metod","metoden","metoder","metoderna"]},
-{class:3, fi:"periodi", forms:["en period","perioden","perioder","perioderna"]},
-{class:3, fi:"symboli", forms:["en symbol","symbolen","symboler","symbolerna"]},
-{class:3, fi:"signaali", forms:["en signal","signalen","signaler","signalerna"]},
-{class:3, fi:"teoria", forms:["en teori","teorin","teorier","teorierna"]},
-{class:3, fi:"energia", forms:["en energi","energin","energier","energierna"]},
-{class:3, fi:"kopio", forms:["en kopia","kopian","kopior","kopiorna"]},
-{class:3, fi:"idea", forms:["en idé","idén","idéer","idéerna"]},
-{class:3, fi:"malli", forms:["en modell","modellen","modeller","modellerna"]},
-{class:3, fi:"kontrolli", forms:["en kontroll","kontrollen","kontroller","kontrollerna"]},
-
-/* LUOKKA 4 */
-
-{class:4, fi:"omena", forms:["ett äpple","äpplet","äpplen","äpplena"]},
-{class:4, fi:"sydän", forms:["ett hjärta","hjärtat","hjärtan","hjärtana"]},
-{class:4, fi:"korva (epäsään.)", forms:["ett öra","örat","öron","öronen"]},
-{class:4, fi:"silmä (epäsään.)", forms:["ett öga","ögat","ögon","ögonen"]},
-{class:4, fi:"polvi", forms:["ett knä","knät","knän","knäna"]},
-{class:4, fi:"kirje", forms:["ett brev","brevet","brev","breven"]},
-{class:4, fi:"mehiläinen", forms:["ett bi","biet","bin","bina"]},
-{class:4, fi:"siemen", forms:["ett frö","fröet","frön","fröna"]},
-{class:4,fi:"kasvot",forms:["ett ansikte","ansiktet","ansikten","ansiktena"]},
-{class:4,fi:"työ",forms:["ett arbete","arbetet","arbeten","arbetena"]},
-
-
-/* LUOKKA 5 */
-
-{class:5,fi:"talo",forms:["ett hus","huset","hus","husen"]},
-{class:5,fi:"lapsi",forms:["ett barn","barnet","barn","barnen"]},
-{class:5,fi:"eläin",forms:["ett djur","djuret","djur","djuren"]},
-{class:5,fi:"lasi",forms:["ett glas","glaset","glas","glasen"]},
-{class:5,fi:"vuosi",forms:["ett år","året","år","åren"]},
-{class:5,fi:"sana",forms:["ett ord","ordet","ord","orden"]},
-{class:5,fi:"ongelma",forms:["ett problem","problemet","problem","problemen"]},
-{class:5,fi:"esine",forms:["ett föremål","föremålet","föremål","föremålen"]},
-{class:5, fi:"kirje", forms:["ett brev","brevet","brev","breven"]},
-{class:5, fi:"ikkuna", forms:["ett fönster","fönstret","fönster","fönstren"]},
-{class:5, fi:"numero", forms:["ett nummer","numret","nummer","numren"]},
-{class:5, fi:"paperi", forms:["ett papper","pappret","papper","pappren"]},
-{class:5, fi:"huone", forms:["ett rum","rummet","rum","rummen"]},
-
+const formLabels = [
+    "Epämääräinen yksikkö",
+    "Määräinen yksikkö",
+    "Epämääräinen monikko",
+    "Määräinen monikko"
 ];
 
 let currentWords = [];
 let hintedCells = new Set();
+let checkedThisRound = false;
+let streak = 0;
+let practicedWords = 0;
 
 function shuffle(a){
-    return [...a].sort(()=>Math.random()-0.5);
+    return [...a].sort(() => Math.random() - 0.5);
+}
+
+function updateStatsUI(){
+    const streakBadge = document.getElementById("streakBadge");
+    const totalBadge = document.getElementById("totalBadge");
+    streakBadge.textContent = `🔥 Täydellisten sarjojen putki: ${streak}`;
+    totalBadge.textContent = `✓ Harjoiteltuja sanoja: ${practicedWords}`;
+
+    if(streak > 0){
+        streakBadge.classList.add("streak-active");
+    } else {
+        streakBadge.classList.remove("streak-active");
+    }
 }
 
 function generateExercise(){
-
     hintedCells.clear();
+    checkedThisRound = false;
 
-currentWords = [
-    shuffle(nouns.filter(n => n.class === 1))[0],
-    shuffle(nouns.filter(n => n.class === 2))[0],
-    shuffle(nouns.filter(n => n.class === 3))[0],
-    shuffle(nouns.filter(n => n.class === 4))[0],
-    shuffle(nouns.filter(n => n.class === 5))[0]
-];
-    const tbody=document.querySelector("#exerciseTable tbody");
-    tbody.innerHTML="";
+    currentWords = [
+        shuffle(nouns.filter(n => n.class === 1))[0],
+        shuffle(nouns.filter(n => n.class === 2))[0],
+        shuffle(nouns.filter(n => n.class === 3))[0],
+        shuffle(nouns.filter(n => n.class === 4))[0],
+        shuffle(nouns.filter(n => n.class === 5))[0]
+    ];
 
-    currentWords.forEach((word,row)=>{
+    const tbody = document.querySelector("#exerciseTable tbody");
+    tbody.innerHTML = "";
 
-        let tr=document.createElement("tr");
+    currentWords.forEach((word, row) => {
+        const tr = document.createElement("tr");
 
-        tr.innerHTML=`
-        <td>${word.fi}</td>
-        <td>${word.class}</td>
-        <td><input></td>
-        <td><input></td>
-        <td><input></td>
-        <td><input></td>
+        let cellsHtml = `
+            <td class="word-fi">${word.fi}</td>
+            <td class="class-cell"><span class="class-pill" title="Taivutusluokka ${word.class}">${word.class}</span></td>
         `;
 
+        for(let col = 0; col < 4; col++){
+            const enterHint = (row === 4 && col === 3) ? "done" : "next";
+            cellsHtml += `
+                <td data-label="${formLabels[col]}">
+                    <div class="input-wrap">
+                        <input type="text" enterkeyhint="${enterHint}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-row="${row}" data-col="${col}">
+                        <span class="correction-note" id="note-${row}-${col}"></span>
+                    </div>
+                </td>
+            `;
+        }
+
+        tr.innerHTML = cellsHtml;
         tbody.appendChild(tr);
     });
 
-    document.getElementById("result").textContent="";
+    const inputs = Array.from(document.querySelectorAll("#exerciseTable input"));
+    inputs.forEach((input, idx) => {
+        input.addEventListener("keydown", (e) => {
+            if(e.key === "Enter"){
+                e.preventDefault();
+                if(idx < inputs.length - 1){
+                    inputs[idx + 1].focus();
+                } else {
+                    input.blur();
+                    checkAnswers();
+                }
+            }
+        });
+    });
+
+    const res = document.getElementById("result");
+    res.textContent = "";
+    res.className = "";
+
+    if(inputs.length > 0 && window.innerWidth > 900){
+        inputs[0].focus();
+    }
 }
 
 function checkAnswers(){
+    let score = 0;
+    let max = 0;
+    let perfectRows = 0;
 
-    let score=0;
-    let max=0;
+    document.querySelectorAll("#exerciseTable tbody tr").forEach((tr, row) => {
+        const inputs = tr.querySelectorAll("input");
+        let rowAllCorrect = true;
 
-    document.querySelectorAll("#exerciseTable tbody tr").forEach((tr,row)=>{
-
-        const inputs=tr.querySelectorAll("input");
-
-        inputs.forEach((input,col)=>{
-
-            const key=`${row}-${col}`;
-            const answer=currentWords[row].forms[col];
-            const user=input.value.trim();
+        inputs.forEach((input, col) => {
+            const key = `${row}-${col}`;
+            const answer = currentWords[row].forms[col];
+            const user = input.value.trim().replace(/\s+/g, " ");
+            const note = document.getElementById(`note-${row}-${col}`);
 
             if(!hintedCells.has(key)){
                 max++;
+            } else {
+                rowAllCorrect = false;
             }
 
-            if(user===""){
-
-                input.value=answer;
-                input.style.background="#fff59d"; // keltainen
-
+            if(user === ""){
+                input.value = answer;
+                input.className = "hint";
+                note.textContent = "Täytetty automaattisesti";
+                note.className = "correction-note active hint-note";
                 hintedCells.add(key);
-
                 max--;
-
+                rowAllCorrect = false;
                 return;
             }
 
-            if(user.toLowerCase()===answer.toLowerCase()){
-
+            if(user.toLowerCase() === answer.toLowerCase()){
                 if(!hintedCells.has(key)){
                     score++;
                 }
-
-                input.className="correct";
-            }
-            else{
-
-                input.className="wrong";
-                input.title=`Oikea vastaus: ${answer}`;
+                input.className = "correct";
+                note.textContent = "";
+                note.className = "correction-note";
+            } else {
+                input.className = "wrong";
+                note.textContent = `Oikein: ${answer}`;
+                note.className = "correction-note active";
+                rowAllCorrect = false;
             }
         });
 
+        if(rowAllCorrect){
+            perfectRows++;
+        }
     });
 
-    document.getElementById("result").textContent=
-        `Pisteet: ${score} / ${max}`;
+    if(!checkedThisRound){
+        practicedWords += perfectRows;
+        if(max === 20 && score === 20){
+            streak++;
+        } else {
+            streak = 0;
+        }
+        checkedThisRound = true;
+        updateStatsUI();
+    }
+
+    const res = document.getElementById("result");
+    res.className = "visible";
+
+    if(max === 20 && score === 20){
+        res.classList.add("perfect");
+        res.textContent = `Täydellistä! 20 / 20 pistettä — kaikki viisi luokkaa virheettä! 🎉`;
+    } else {
+        res.textContent = `Pisteet: ${score} / ${max}`;
+    }
+
+    if(window.innerWidth <= 900){
+        res.scrollIntoView({behavior: "smooth", block: "nearest"});
+    }
 }
+
 function giveHint(){
+    let candidates = [];
 
-    let candidates=[];
-
-    document.querySelectorAll("#exerciseTable tbody tr").forEach((tr,row)=>{
-
-        tr.querySelectorAll("input").forEach((input,col)=>{
-
-            if(input.value.trim()===""){
-                candidates.push({row,col,input});
+    document.querySelectorAll("#exerciseTable tbody tr").forEach((tr, row) => {
+        tr.querySelectorAll("input").forEach((input, col) => {
+            if(input.value.trim() === ""){
+                candidates.push({row, col, input});
             }
         });
     });
 
-    if(candidates.length===0) return;
+    if(candidates.length === 0) return;
 
-    let choice=
-        candidates[Math.floor(Math.random()*candidates.length)];
-
-    choice.input.value=
-        currentWords[choice.row].forms[choice.col];
-
+    const choice = candidates[Math.floor(Math.random() * candidates.length)];
+    choice.input.value = currentWords[choice.row].forms[choice.col];
     choice.input.classList.add("hint");
 
+    const note = document.getElementById(`note-${choice.row}-${choice.col}`);
+    note.textContent = "Vihje käytetty";
+    note.className = "correction-note active hint-note";
+
     hintedCells.add(`${choice.row}-${choice.col}`);
+
+    if(window.innerWidth <= 900){
+        choice.input.scrollIntoView({behavior: "smooth", block: "center"});
+    }
 }
 
 generateExercise();
-
 </script>
 
 </body>
