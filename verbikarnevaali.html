@@ -928,11 +928,12 @@ function renderHandSVG(count, side) {
     const cuffColor = "#141414";
     const cuffStar = "#F4EFE6";
 
+    const thresholds = isLeft ? [1, 2, 3, 4] : [4, 3, 2, 1];
     const fingers = [
-        { x: 64,  yTop: 26,  w: 22, raised: count >= 1 },
-        { x: 90,  yTop: 16,  w: 22, raised: count >= 2 },
-        { x: 116, yTop: 24,  w: 22, raised: count >= 3 },
-        { x: 142, yTop: 42,  w: 20, raised: count >= 4 }
+        { x: 64,  yTop: 26,  w: 22, raised: count >= thresholds[0] },
+        { x: 90,  yTop: 16,  w: 22, raised: count >= thresholds[1] },
+        { x: 116, yTop: 24,  w: 22, raised: count >= thresholds[2] },
+        { x: 142, yTop: 42,  w: 20, raised: count >= thresholds[3] }
     ];
 
     let fingersMarkup = "";
@@ -1384,3 +1385,4 @@ openModal('guide');
 </script>
 </body>
 </html>
+```[cite: 1]
