@@ -7,15 +7,39 @@
 <title>Kielioppikurssi</title>
 
 <style>
-@keyframes pastelGradient {
+@keyframes wrappedBlobA {
     0% {
+        transform: translate(-8%, -6%) scale(1) rotate(0deg);
+    }
+    33% {
+        transform: translate(12%, 10%) scale(1.14) rotate(8deg);
+    }
+    66% {
+        transform: translate(-5%, 16%) scale(0.94) rotate(-6deg);
+    }
+    100% {
+        transform: translate(-8%, -6%) scale(1) rotate(0deg);
+    }
+}
+
+@keyframes wrappedBlobB {
+    0% {
+        transform: translate(10%, 8%) scale(1.06) rotate(0deg);
+    }
+    50% {
+        transform: translate(-14%, -10%) scale(1.18) rotate(-10deg);
+    }
+    100% {
+        transform: translate(10%, 8%) scale(1.06) rotate(0deg);
+    }
+}
+
+@keyframes wrappedBaseShift {
+    0%, 100% {
         background-position: 0% 50%;
     }
     50% {
         background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
     }
 }
 
@@ -24,6 +48,7 @@ html {
 }
 
 body {
+    position: relative;
     font-family:
         "Palatino Linotype",
         "Book Antiqua",
@@ -32,26 +57,52 @@ body {
 
     color: #23324d;
 
-    max-width: 1400px;
-    margin: 30px auto;
-    padding: 20px;
+    /* Teksti ja sisältö vähän keskemmälle, ei täysin keskitettynä */
+    max-width: 780px;
+    margin: 36px auto;
+    padding: 28px 28px 40px;
 
     min-height: 100vh;
+    overflow-x: hidden;
 
+    background: linear-gradient(
+        135deg,
+        #ffe4f0 0%,
+        #fff3c4 33%,
+        #dcf5ff 66%,
+        #ece2ff 100%
+    );
+    background-size: 220% 220%;
+    animation: wrappedBaseShift 16s ease-in-out infinite;
+}
+
+/* Elävä, "muljuileva" pastellitausta Spotify Wrapped -fiiliksellä */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    filter: blur(55px);
+    opacity: 0.9;
+    will-change: transform;
+}
+
+body::before {
     background:
-        linear-gradient(
-            -45deg,
-            #ffd6e7,
-            #fff0b8,
-            #d6f5ff,
-            #e8d8ff,
-            #d7ffd6
-        );
+        radial-gradient(circle at 18% 22%, rgba(255, 166, 206, 0.85) 0%, transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(164, 232, 255, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 52% 78%, rgba(210, 184, 255, 0.8) 0%, transparent 46%);
+    animation: wrappedBlobA 14s ease-in-out infinite;
+}
 
-    background-size: 600% 600%;
-
-    animation:
-        pastelGradient 8s ease-in-out infinite;
+body::after {
+    background:
+        radial-gradient(circle at 75% 75%, rgba(255, 226, 148, 0.85) 0%, transparent 44%),
+        radial-gradient(circle at 28% 68%, rgba(177, 250, 212, 0.78) 0%, transparent 42%),
+        radial-gradient(circle at 60% 18%, rgba(255, 194, 168, 0.72) 0%, transparent 38%);
+    animation: wrappedBlobB 18s ease-in-out infinite;
 }
 
 h1, h2, h3 {
@@ -113,8 +164,8 @@ a:hover {
     display: none;
     position: absolute;
     top: calc(100% + 10px);
-    left: 220px;
-    width: min(540px, calc(100vw - 48px));
+    left: 0;
+    width: min(540px, calc(100vw - 56px));
     max-height: 75vh;
     overflow-y: auto;
     z-index: 1000;
@@ -194,6 +245,11 @@ a:hover {
 }
 
 @media (max-width: 768px) {
+    body {
+        margin: 16px auto;
+        padding: 16px 18px 32px;
+    }
+
     .floating-vinkit-panel {
         left: 0;
         right: 0;
