@@ -1,0 +1,2431 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venäjän Verbimestari — Tehokas Taivutin</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans (selkeä tuki kyrillisille kirjaimille ja painomerkeille) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans', 'sans-serif'],
+            cyrillic: ['Noto Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ===================================================================== */
+    /* TEEMAMUUTTUJAT (CSS Custom Properties)                                */
+    /* ===================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-page: #f7f1e3;
+      --bg-surface: #fffdf8;
+      --bg-subtle: #efe5cf;
+      --bg-elevated: #faeed6;
+      --bg-code-box: #3b2618;
+      --text-primary: #2b1a10;
+      --text-secondary: #5c402c;
+      --text-muted: #826249;
+      --text-inverse: #fffdf8;
+      --border-color: #dec9a4;
+      --border-strong: #c6ab7c;
+      --accent-primary: #b45309;
+      --accent-primary-hover: #92400e;
+      --accent-soft: #fef0c7;
+      --accent-soft-text: #78350f;
+      --accent-ring: rgba(180, 83, 9, 0.25);
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --success-bar: #059669;
+      --danger-bg: #fff1f2;
+      --danger-border: #fda4af;
+      --danger-text: #9f1239;
+      --warning-bg: #fef3c7;
+      --warning-border: #fcd34d;
+      --warning-text: #92400e;
+      --shadow-card: 0 4px 18px -4px rgba(66, 40, 20, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-elevated: #172033;
+      --bg-code-box: #060a13;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #ffffff;
+      --border-color: #293548;
+      --border-strong: #3b4d6b;
+      --accent-primary: #3b82f6;
+      --accent-primary-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-soft-text: #93c5fd;
+      --accent-ring: rgba(59, 130, 246, 0.32);
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.4);
+      --success-text: #6ee7b7;
+      --success-bar: #10b981;
+      --danger-bg: rgba(244, 63, 94, 0.15);
+      --danger-border: rgba(251, 113, 133, 0.42);
+      --danger-text: #fda4af;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-border: rgba(251, 191, 36, 0.4);
+      --warning-text: #fcd34d;
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="forest"] {
+      --bg-page: #091811;
+      --bg-surface: #0f2419;
+      --bg-subtle: #173526;
+      --bg-elevated: #132d20;
+      --bg-code-box: #05100b;
+      --text-primary: #ecfdf5;
+      --text-secondary: #bbf7d0;
+      --text-muted: #86efac;
+      --text-inverse: #ffffff;
+      --border-color: #214834;
+      --border-strong: #2f6348;
+      --accent-primary: #15803d;
+      --accent-primary-hover: #166534;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --accent-soft-text: #86efac;
+      --accent-ring: rgba(34, 197, 94, 0.3);
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-border: rgba(52, 211, 153, 0.42);
+      --success-text: #a7f3d0;
+      --success-bar: #22c55e;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --danger-border: rgba(251, 113, 133, 0.42);
+      --danger-text: #fecdd3;
+      --warning-bg: rgba(234, 179, 8, 0.16);
+      --warning-border: rgba(250, 204, 21, 0.4);
+      --warning-text: #fef08a;
+      --shadow-card: 0 8px 24px -6px rgba(2, 12, 7, 0.55);
+    }
+
+    [data-theme="newyear"] {
+      --bg-page: #181014;
+      --bg-surface: #24151c;
+      --bg-subtle: #331d27;
+      --bg-elevated: #2b1821;
+      --bg-code-box: #12090d;
+      --text-primary: #fff7ed;
+      --text-secondary: #fde68a;
+      --text-muted: #f5c2c7;
+      --text-inverse: #fffdf9;
+      --border-color: #4d2937;
+      --border-strong: #72394d;
+      --accent-primary: #b91c1c;
+      --accent-primary-hover: #991b1b;
+      --accent-soft: rgba(21, 128, 61, 0.28);
+      --accent-soft-text: #86efac;
+      --accent-ring: rgba(220, 38, 38, 0.35);
+      --success-bg: rgba(21, 128, 61, 0.24);
+      --success-border: rgba(74, 222, 128, 0.48);
+      --success-text: #bbf7d0;
+      --success-bar: #16a34a;
+      --danger-bg: rgba(185, 28, 28, 0.28);
+      --danger-border: rgba(248, 113, 113, 0.5);
+      --danger-text: #fecaca;
+      --warning-bg: rgba(217, 119, 6, 0.24);
+      --warning-border: rgba(251, 191, 36, 0.48);
+      --warning-text: #fde68a;
+      --shadow-card: 0 8px 26px -6px rgba(10, 4, 7, 0.6);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .theme-elevated {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .theme-input {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .theme-btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--text-inverse);
+    }
+
+    .theme-btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .theme-accent-text {
+      color: var(--accent-primary);
+    }
+
+    [data-theme="dark"] .theme-accent-text,
+    [data-theme="forest"] .theme-accent-text {
+      color: var(--accent-soft-text);
+    }
+
+    [data-theme="newyear"] .theme-accent-text {
+      color: #fca5a5;
+    }
+
+    .theme-badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent-soft-text);
+      border-color: var(--border-strong);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-code-box {
+      background-color: var(--bg-code-box);
+      color: var(--text-inverse);
+    }
+
+    .theme-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .theme-danger {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .theme-warning {
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .cyrillic-text {
+      font-family: 'Noto Sans', 'Inter', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.97); opacity: 0.85; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: pop 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col" data-theme="light">
+
+  <!-- Yläpalkki -->
+  <header class="theme-surface border-b shrink-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl theme-btn-primary flex items-center justify-center font-bold text-base shadow-xs">
+          Гл
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+            Venäjän Verbimestari
+          </h1>
+          <div class="text-[11px] theme-text-muted" id="header-active-summary">
+            Taulukkotäyttö • Kaikki ryhmät
+          </div>
+        </div>
+      </div>
+
+      <!-- Teemavalitsin, Edistymispalkki & Toiminnot -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1 theme-subtle p-1 rounded-xl border text-xs" role="group" aria-label="Teeman valinta">
+          <button type="button" onclick="setTheme('light')" id="theme-btn-light" class="theme-switch-btn px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="Vaalea teema">☀️ Vaalea</button>
+          <button type="button" onclick="setTheme('dark')" id="theme-btn-dark" class="theme-switch-btn px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="Tumma teema">🌙 Tumma</button>
+          <button type="button" onclick="setTheme('forest')" id="theme-btn-forest" class="theme-switch-btn px-2 py-1 rounded-lg font-bold transition cursor-pointer" title="Metsäteema">🌲 Metsä</button>
+          <button type="button" onclick="setTheme('newyear')" id="theme-btn-newyear" class="theme-switch-btn px-2 py-1 rounded-lg font-bold transition cursor-pointer cyrillic-text" title="Новогодняя тема">🎄 Новый год</button>
+        </div>
+
+        <button type="button" onclick="openProgressModal()" class="flex items-center gap-2 theme-success px-3 py-1.5 rounded-xl border text-xs transition cursor-pointer" title="Avaa osaamisrekisteri">
+          <div class="flex flex-col text-left">
+            <span class="font-bold" id="header-mastery-text">Osattu: 0 / 0</span>
+            <div class="w-20 sm:w-24 h-1.5 rounded-full overflow-hidden mt-1 bg-black/15">
+              <div id="header-mastery-bar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--success-bar);"></div>
+            </div>
+          </div>
+          <span class="font-bold">📊</span>
+        </button>
+
+        <div class="hidden xl:flex items-center gap-2 theme-subtle px-2.5 py-1.5 rounded-xl border text-xs">
+          <span title="Nykyinen putki" class="font-bold">🔥 <span id="header-streak">0</span></span>
+          <span class="opacity-30">|</span>
+          <span title="Oikeat suoritukset" class="font-bold">✓ <span id="header-score">0</span>/<span id="header-total">0</span></span>
+        </div>
+
+        <button type="button" onclick="openSetupWizard(1)" class="flex items-center gap-1.5 theme-btn-primary font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow-2xs transition cursor-pointer">
+          <span>⚙️</span>
+          <span>Muokkaa harjoitusta</span>
+        </button>
+
+        <button type="button" onclick="toggleModal('guide-modal')" class="flex items-center gap-1 theme-subtle hover:opacity-90 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border transition cursor-pointer" title="Sääntöopas">
+          <span>📖</span>
+          <span class="hidden md:inline">Opas</span>
+        </button>
+
+        <a href="https://kielioppikurssi.github.io" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 theme-subtle hover:opacity-90 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border transition" title="Avaa Kielioppikurssi (kielioppikurssi.github.io)">
+          <span>🌐</span>
+          <span>Päävalikkoon</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pääsisältö -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col gap-2.5 min-h-0">
+
+    <!-- Kompakti tilapalkki & pikakytkimet -->
+    <div class="theme-surface rounded-2xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="quickSwitchMode('table')" id="pill-table" class="mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">📊 Taulukkotäyttö</button>
+        <button type="button" onclick="quickSwitchMode('basic')" id="pill-basic" class="mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">✍️ Perustaivutus</button>
+        <button type="button" onclick="quickSwitchMode('sprint')" id="pill-sprint" class="mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">⚡ 60s Pikajuoksu</button>
+        <button type="button" onclick="quickSwitchMode('trap')" id="pill-trap" class="mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">🎯 Aspekti-ansa</button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none theme-warning font-semibold px-2.5 py-1 rounded-xl border transition">
+          <input type="checkbox" id="only-unmastered-toggle" onchange="toggleOnlyUnmastered(this.checked)" class="rounded focus:ring-0">
+          <span>Vain ei-osatut</span>
+        </label>
+        <button type="button" onclick="openSetupWizard(3)" class="theme-text-secondary hover:opacity-80 font-semibold px-2.5 py-1 rounded-xl theme-subtle border transition cursor-pointer" id="active-tenses-badge">
+          Aikamuodot: Kaikki
+        </button>
+      </div>
+    </div>
+
+    <!-- Peliareena -->
+    <section id="game-arena" class="theme-surface rounded-3xl border p-4 sm:p-5 flex-1 flex flex-col justify-between overflow-y-auto min-h-0">
+      <!-- Renderöidään JavaScriptillä -->
+    </section>
+
+  </main>
+
+  <!-- Alatunniste -->
+  <footer class="max-w-6xl w-full mx-auto px-4 py-1 text-center text-[11px] theme-text-muted shrink-0">
+    Painomerkkejä ei tarvitse kirjoittaa (<span class="cyrillic-text">читаю</span> hyväksytään) ja <span class="cyrillic-text">е</span> kelpaa <span class="cyrillic-text">ё</span>:n tilalla. Taulukossa <strong>Enter</strong> siirtää seuraavaan ruutuun ja viimeisessä tarkistaa.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ALOITUSWIZARD MODAL (3-VAIHEINEN KUSTOMOINTI)                        -->
+  <!-- ===================================================================== -->
+  <div id="wizard-modal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="theme-surface rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border animate-pop overflow-hidden">
+      <div class="px-6 pt-5 pb-4 border-b theme-elevated" style="border-color: var(--border-color);">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider theme-badge-accent border px-2.5 py-1 rounded-lg" id="wizard-step-badge">Vaihe 1 / 3</span>
+          <button type="button" onclick="closeWizardModal()" class="theme-text-muted hover:opacity-80 p-1.5 rounded-xl theme-subtle border transition cursor-pointer" title="Sulje">✕</button>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold" id="wizard-title">Valitse harjoitusmoodi</h2>
+        <p class="text-xs sm:text-sm theme-text-secondary mt-0.5" id="wizard-subtitle">Mukauta harjoittelusi ryhmät ja aikamuodot.</p>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div id="wiz-prog-1" class="h-1.5 rounded-full transition-all" style="background-color: var(--accent-primary);"></div>
+          <div id="wiz-prog-2" class="h-1.5 rounded-full theme-subtle transition-all"></div>
+          <div id="wiz-prog-3" class="h-1.5 rounded-full theme-subtle transition-all"></div>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1" id="wizard-body"></div>
+
+      <div class="px-6 py-4 border-t theme-elevated flex items-center justify-between gap-3" style="border-color: var(--border-color);">
+        <button type="button" id="wizard-prev-btn" onclick="wizardPrev()" class="px-4 py-2.5 rounded-xl border theme-input font-bold text-sm transition cursor-pointer">
+          ← Edellinen
+        </button>
+        <div id="wizard-error" class="text-xs font-bold theme-danger px-2.5 py-1 rounded-lg border hidden">Valitse vähintään yksi vaihtoehto!</div>
+        <button type="button" id="wizard-next-btn" onclick="wizardNext()" class="px-6 py-2.5 rounded-xl theme-btn-primary font-bold text-sm shadow-xs transition cursor-pointer ml-auto">
+          Seuraava →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OSAAMISREKISTERI MODAL                                                -->
+  <!-- ===================================================================== -->
+  <div id="progress-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'progress-modal')">
+    <div class="theme-surface rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div>
+          <h2 class="text-xl font-extrabold">Oma edistyminen & osaamisrekisteri</h2>
+          <p class="text-xs theme-text-muted">Tallennetaan selaimesi paikalliseen muistiin (localStorage)</p>
+        </div>
+        <button type="button" onclick="toggleModal('progress-modal')" class="p-2 rounded-xl theme-subtle border cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5" id="progress-modal-body"></div>
+
+      <div class="px-6 py-3.5 border-t theme-elevated flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <button type="button" onclick="resetProgressData()" class="text-xs font-bold theme-danger px-3 py-2 rounded-xl border transition cursor-pointer">
+          🗑️ Nollaa tilastot
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="practiceOnlyUnmasteredFromModal()" class="theme-btn-primary font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-2xs transition cursor-pointer">
+            🎯 Harjoittele ei-osattuja
+          </button>
+          <button type="button" onclick="toggleModal('progress-modal')" class="theme-subtle border font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+            Sulje
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SÄÄNTÖOPAS MODAL                                                      -->
+  <!-- ===================================================================== -->
+  <div id="guide-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'guide-modal')">
+    <div class="theme-surface rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border animate-pop">
+      <div class="flex items-center justify-between border-b pb-4 mb-5" style="border-color: var(--border-color);">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Venäjän verbien pikaopas</h2>
+          <p class="text-sm theme-text-secondary">Suomalaisen opetuksen pääryhmät ja aikamuodot</p>
+        </div>
+        <button type="button" onclick="toggleModal('guide-modal')" class="p-2 rounded-xl theme-subtle border cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="theme-elevated border rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-extrabold theme-accent-text text-base">ket-jut -verbit (I konjugaatio)</h3>
+              <span class="text-xs font-bold theme-badge-accent border px-2 py-0.5 rounded-lg">-у/-ю, -ут/-ют</span>
+            </div>
+            <p class="text-xs theme-text-secondary mb-2">Esim. <em>читать, делать, знать, работать</em>. Päätteet: <strong>я</strong> -у/-ю, <strong>ты</strong> -ешь, <strong>он/она</strong> -ет, <strong>мы</strong> -ем, <strong>вы</strong> -ете, <strong>они</strong> -ут/-ют.</p>
+          </div>
+
+          <div class="theme-elevated border rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-extrabold theme-accent-text text-base">vit-jat -verbit (II konjugaatio)</h3>
+              <span class="text-xs font-bold theme-badge-accent border px-2 py-0.5 rounded-lg">-у/-ю, -ат/-ят</span>
+            </div>
+            <p class="text-xs theme-text-secondary mb-2">Esim. <em>говорить, любить, смотреть, видеть, слышать, спать</em>. Päätteet: <strong>я</strong> -у/-ю, <strong>ты</strong> -ишь, <strong>он/она</strong> -ит, <strong>мы</strong> -им, <strong>вы</strong> -ите, <strong>они</strong> -ат/-ят.</p>
+          </div>
+        </div>
+
+        <div class="theme-danger border rounded-2xl p-4">
+          <h3 class="font-extrabold text-base mb-1">Preteriti — sukutaivutus</h3>
+          <p class="text-xs"><strong>он</strong> -л (<em>чита́л</em>), <strong>она́</strong> -ла (<em>чита́ла</em>), <strong>оно́</strong> -ло (<em>чита́ло</em>), <strong>они́</strong> -ли (<em>чита́ли</em>).</p>
+        </div>
+
+        <div class="theme-elevated border rounded-2xl p-4">
+          <h3 class="font-extrabold text-base mb-2">Futuuri: НСВ vs. СВ</h3>
+          <p class="text-xs theme-text-secondary">
+            <strong>Imperfektiivinen (НСВ):</strong> liittofutuuri <em>бу́ду / бу́дешь / бу́дет / бу́дем / бу́дете / бу́дут + infinitiivi</em> (esim. <em>я бу́ду чита́ть</em>).<br/>
+            <strong>Perfektiivinen (СВ):</strong> yksinkertainen futuuri ilman apuverbiä <em>буду</em> (esim. <em>я прочита́ю, я куплю́</em>). Preesens koskee vain НСВ-verbejä.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 text-right">
+        <button type="button" onclick="toggleModal('guide-modal')" class="theme-btn-primary font-bold px-5 py-2 rounded-xl transition cursor-pointer">
+          Sulje opas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KIELIOPPIPERUSTA & VERBIPANKKI (32 SUOMESSA OPETETTAVAA VERBIÄ)
+    // =========================================================================
+    const PERSONS = ["я", "ты", "он/она", "мы", "вы", "они"];
+    const GENDERS = ["он", "она", "оно", "они"];
+
+    const PERSON_HINTS = {
+      "я": "minä",
+      "ты": "sinä",
+      "он/она": "hän",
+      "мы": "me",
+      "вы": "te",
+      "они": "he"
+    };
+
+    const GENDER_HINTS = {
+      "он": "mask.",
+      "она": "fem.",
+      "оно": "neutri",
+      "они": "monikko"
+    };
+
+    const TENSE_LABELS = {
+      present: "Preesens",
+      past: "Preteriti",
+      future: "Futuuri"
+    };
+
+    const BUDU_FORMS = {
+      "я": "бу́ду",
+      "ты": "бу́дешь",
+      "он/она": "бу́дет",
+      "мы": "бу́дем",
+      "вы": "бу́дете",
+      "они": "бу́дут"
+    };
+
+    const VERBS = [
+      // --- ket-jut -verbit (I konjugaatio, НСВ) ---
+      {
+        infinitive: "чита́ть",
+        meaning: "lukea",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (-ать -> -аю, -аешь, -ают).",
+        nonPast: { "я": "чита́ю", "ты": "чита́ешь", "он/она": "чита́ет", "мы": "чита́ем", "вы": "чита́ете", "они": "чита́ют" },
+        past: { "он": "чита́л", "она": "чита́ла", "оно": "чита́ло", "они": "чита́ли" }
+      },
+      {
+        infinitive: "де́лать",
+        meaning: "tehdä",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (де́лаю, де́лаешь, де́лают).",
+        nonPast: { "я": "де́лаю", "ты": "де́лаешь", "он/она": "де́лает", "мы": "де́лаем", "вы": "де́лаете", "они": "де́лают" },
+        past: { "он": "де́лал", "она": "де́лала", "оно": "де́лало", "они": "де́лали" }
+      },
+      {
+        infinitive: "знать",
+        meaning: "tietää, osata",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (зна́ю, зна́ешь, зна́ют).",
+        nonPast: { "я": "зна́ю", "ты": "зна́ешь", "он/она": "зна́ет", "мы": "зна́ем", "вы": "зна́ете", "они": "зна́ют" },
+        past: { "он": "знал", "она": "зна́ла", "оно": "зна́ло", "они": "зна́ли" }
+      },
+      {
+        infinitive: "рабо́тать",
+        meaning: "työskennellä",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (рабо́таю, рабо́таешь, рабо́тают).",
+        nonPast: { "я": "рабо́таю", "ты": "рабо́таешь", "он/она": "рабо́тает", "мы": "рабо́таем", "вы": "рабо́таете", "они": "рабо́тают" },
+        past: { "он": "рабо́тал", "она": "рабо́тала", "оно": "рабо́тало", "они": "рабо́тали" }
+      },
+      {
+        infinitive: "понима́ть",
+        meaning: "ymmärtää",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (понима́ю, понима́ешь, понима́ют).",
+        nonPast: { "я": "понима́ю", "ты": "понима́ешь", "он/она": "понима́ет", "мы": "понима́ем", "вы": "понима́ете", "они": "понима́ют" },
+        past: { "он": "понима́л", "она": "понима́ла", "оно": "понима́ло", "они": "понима́ли" }
+      },
+      {
+        infinitive: "игра́ть",
+        meaning: "pelata, soittaa",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (игра́ю, игра́ешь, игра́ют).",
+        nonPast: { "я": "игра́ю", "ты": "игра́ешь", "он/она": "игра́ет", "мы": "игра́ем", "вы": "игра́ете", "они": "игра́ют" },
+        past: { "он": "игра́л", "она": "игра́ла", "оно": "игра́ло", "они": "игра́ли" }
+      },
+      {
+        infinitive: "гуля́ть",
+        meaning: "ulkoilla, kävellä",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen -ять-verbi (гуля́ю, гуля́ешь, гуля́ют).",
+        nonPast: { "я": "гуля́ю", "ты": "гуля́ешь", "он/она": "гуля́ет", "мы": "гуля́ем", "вы": "гуля́ете", "они": "гуля́ют" },
+        past: { "он": "гуля́л", "она": "гуля́ла", "оно": "гуля́ло", "они": "гуля́ли" }
+      },
+      {
+        infinitive: "слу́шать",
+        meaning: "kuunnella",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (слу́шаю, слу́шаешь, слу́шают).",
+        nonPast: { "я": "слу́шаю", "ты": "слу́шаешь", "он/она": "слу́шает", "мы": "слу́шаем", "вы": "слу́шаете", "они": "слу́шают" },
+        past: { "он": "слу́шал", "она": "слу́шала", "оно": "слу́шало", "они": "слу́шали" }
+      },
+      {
+        infinitive: "ду́мать",
+        meaning: "ajatella, luulla",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (ду́маю, ду́маешь, ду́мают).",
+        nonPast: { "я": "ду́маю", "ты": "ду́маешь", "он/она": "ду́мает", "мы": "ду́маем", "вы": "ду́маете", "они": "ду́мают" },
+        past: { "он": "ду́мал", "она": "ду́мала", "оно": "ду́мало", "они": "ду́мали" }
+      },
+      {
+        infinitive: "изуча́ть",
+        meaning: "opiskella (ainetta/kieltä)",
+        category: "ket-jut",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen ket-jut -verbi (изуча́ю, изуча́ешь, изуча́ют).",
+        nonPast: { "я": "изуча́ю", "ты": "изуча́ешь", "он/она": "изуча́ет", "мы": "изуча́ем", "вы": "изуча́ете", "они": "изуча́ют" },
+        past: { "он": "изуча́л", "она": "изуча́ла", "оно": "изуча́ло", "они": "изуча́ли" }
+      },
+
+      // --- vit-jat -verbit (II konjugaatio, НСВ) ---
+      {
+        infinitive: "говори́ть",
+        meaning: "puhua, sanoa",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "Tyypillinen vit-jat -verbi (говорю́, говори́шь, говоря́т).",
+        nonPast: { "я": "говорю́", "ты": "говори́шь", "он/она": "говори́т", "мы": "говори́м", "вы": "говори́те", "они": "говоря́т" },
+        past: { "он": "говори́л", "она": "говори́ла", "оно": "говори́ло", "они": "говори́ли" }
+      },
+      {
+        infinitive: "люби́ть",
+        meaning: "rakastaa, pitää jostakin",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "vit-jat -verbi: я-muodossa б -> бл (люблю́), они-muodossa лю́бят.",
+        nonPast: { "я": "люблю́", "ты": "лю́бишь", "он/она": "лю́бит", "мы": "лю́бим", "вы": "лю́бите", "они": "лю́бят" },
+        past: { "он": "люби́л", "она": "люби́ла", "оно": "люби́ло", "они": "люби́ли" }
+      },
+      {
+        infinitive: "смотре́ть",
+        meaning: "katsoa",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "-еть-loppuinen vit-jat -verbi (смотрю́, смо́тришь, смо́трят).",
+        nonPast: { "я": "смотрю́", "ты": "смо́тришь", "он/она": "смо́трит", "мы": "смо́трим", "вы": "смо́трите", "они": "смо́трят" },
+        past: { "он": "смотре́л", "она": "смотре́ла", "оно": "смотре́ло", "они": "смотре́ли" }
+      },
+      {
+        infinitive: "ви́деть",
+        meaning: "nähdä",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "vit-jat -verbi: я-muodossa д -> ж (ви́жу), они-muodossa ви́дят.",
+        nonPast: { "я": "ви́жу", "ты": "ви́дишь", "он/она": "ви́дит", "мы": "ви́дим", "вы": "ви́дите", "они": "ви́дят" },
+        past: { "он": "ви́дел", "она": "ви́дела", "оно": "ви́дело", "они": "ви́дели" }
+      },
+      {
+        infinitive: "слы́шать",
+        meaning: "kuulla",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "-ать-loppuinen vit-jat -verbi (слы́шу, слы́шишь, слы́шат).",
+        nonPast: { "я": "слы́шу", "ты": "слы́шишь", "он/она": "слы́шит", "мы": "слы́шим", "вы": "слы́шите", "они": "слы́шат" },
+        past: { "он": "слы́шал", "она": "слы́шала", "оно": "слы́шало", "они": "слы́шали" }
+      },
+      {
+        infinitive: "спать",
+        meaning: "nukkua",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "vit-jat -verbi: п -> пл я-muodossa (сплю́, спишь, спят).",
+        nonPast: { "я": "сплю́", "ты": "спишь", "он/она": "спит", "мы": "спим", "вы": "спите", "они": "спят" },
+        past: { "он": "спал", "она": "спала́", "оно": "спало́", "они": "спали́" }
+      },
+      {
+        infinitive: "гото́вить",
+        meaning: "valmistaa, kokata",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "vit-jat -verbi: в -> вл я-muodossa (гото́влю, гото́вишь, гото́вят).",
+        nonPast: { "я": "гото́влю", "ты": "гото́вишь", "он/она": "гото́вит", "мы": "гото́вим", "вы": "гото́вите", "они": "гото́вят" },
+        past: { "он": "гото́вил", "она": "гото́вила", "оно": "гото́вило", "они": "гото́вили" }
+      },
+      {
+        infinitive: "звони́ть",
+        meaning: "soittaa (puhelimella)",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "Säännöllinen vit-jat -verbi (звоню́, звони́шь, звоня́т).",
+        nonPast: { "я": "звоню́", "ты": "звони́шь", "он/она": "звони́т", "мы": "звони́м", "вы": "звони́те", "они": "звоня́т" },
+        past: { "он": "звони́л", "она": "звони́ла", "оно": "звони́ло", "они": "звони́ли" }
+      },
+      {
+        infinitive: "учи́ть",
+        meaning: "opiskella, opettaa",
+        category: "vit-jat",
+        aspect: "НСВ",
+        ruleNote: "vit-jat -verbi (учу́, у́чишь, у́чат).",
+        nonPast: { "я": "учу́", "ты": "у́чишь", "он/она": "у́чит", "мы": "у́чим", "вы": "у́чите", "они": "у́чат" },
+        past: { "он": "учи́л", "она": "учи́ла", "оно": "учи́ло", "они": "учи́ли" }
+      },
+
+      // --- Tavalliset poikkeukset & perfektiiviset parit (СВ) ---
+      {
+        infinitive: "хоте́ть",
+        meaning: "haluta",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Sekataivutus: yksikössä ket-jut (хочу́, хо́чешь, хо́чет), monikossa vit-jat (хоти́м, хоти́те, хотя́т).",
+        nonPast: { "я": "хочу́", "ты": "хо́чешь", "он/она": "хо́чет", "мы": "хоти́м", "вы": "хоти́те", "они": "хотя́т" },
+        past: { "он": "хоте́л", "она": "хоте́ла", "оно": "хоте́ло", "они": "хоте́ли" }
+      },
+      {
+        infinitive: "мочь",
+        meaning: "voida, pystyä",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Poikkeus: могу́, мо́жешь, мо́жет, мо́жем, мо́жете, мо́гут; preteritissä мог, могла́, могло́, могли́.",
+        nonPast: { "я": "могу́", "ты": "мо́жешь", "он/она": "мо́жет", "мы": "мо́жем", "вы": "мо́жете", "они": "мо́гут" },
+        past: { "он": "мог", "она": "могла́", "оно": "могло́", "они": "могли́" }
+      },
+      {
+        infinitive: "есть",
+        meaning: "syödä",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Epäsäännöllinen: ем, ешь, ест, еди́м, еди́те, едя́т; preteritissä ел, е́ла, е́ло, е́ли.",
+        nonPast: { "я": "ем", "ты": "ешь", "он/она": "ест", "мы": "еди́м", "вы": "еди́те", "они": "едя́т" },
+        past: { "он": "ел", "она": "е́ла", "оно": "е́ло", "они": "е́ли" }
+      },
+      {
+        infinitive: "пить",
+        meaning: "juoda",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Vartalossa пь- (пью, пьёшь, пьёт, пьём, пьёте, пьют).",
+        nonPast: { "я": "пью", "ты": "пьёшь", "он/она": "пьёт", "мы": "пьём", "вы": "пьёте", "они": "пьют" },
+        past: { "он": "пил", "она": "пила́", "оно": "пи́ло", "они": "пили́" }
+      },
+      {
+        infinitive: "жить",
+        meaning: "asua, elää",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Vartalossa жив- (живу́, живёшь, живёт, живём, живёте, живу́т).",
+        nonPast: { "я": "живу́", "ты": "живёшь", "он/она": "живёт", "мы": "живём", "вы": "живёте", "они": "живу́т" },
+        past: { "он": "жил", "она": "жила́", "оно": "жи́ло", "они": "жили́" }
+      },
+      {
+        infinitive: "идти́",
+        meaning: "mennä (jalan, parhaillaan)",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Liikeverbi: иду́, идёшь, идёт, идём, идёте, иду́т; preteriti on poikkeuksellinen: шёл, шла, шло, шли.",
+        nonPast: { "я": "иду́", "ты": "идёшь", "он/она": "идёт", "мы": "идём", "вы": "идёте", "они": "иду́т" },
+        past: { "он": "шёл", "она": "шла", "оно": "шло", "они": "шли" }
+      },
+      {
+        infinitive: "писа́ть",
+        meaning: "kirjoittaa",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Konsonanttivaihtelu с -> ш (пишу́, пи́шешь, пи́шет, пи́шем, пи́шете, пи́шут).",
+        nonPast: { "я": "пишу́", "ты": "пи́шешь", "он/она": "пи́шет", "мы": "пи́шем", "вы": "пи́шете", "они": "пи́шут" },
+        past: { "он": "писа́л", "она": "писа́ла", "оно": "писа́ло", "они": "писа́ли" }
+      },
+      {
+        infinitive: "е́хать",
+        meaning: "matkustaa (ajoneuvolla)",
+        category: "poikkeus",
+        aspect: "НСВ",
+        ruleNote: "Vartalo ед- (е́ду, е́дешь, е́дет, е́дем, е́дете, е́дут).",
+        nonPast: { "я": "е́ду", "ты": "е́дешь", "он/она": "е́дет", "мы": "е́дем", "вы": "е́дете", "они": "е́дут" },
+        past: { "он": "е́хал", "она": "е́хала", "оно": "е́хало", "они": "е́хали" }
+      },
+      {
+        infinitive: "прочита́ть",
+        meaning: "lukea loppuun (СВ)",
+        category: "poikkeus",
+        aspect: "СВ",
+        ruleNote: "Perfektiivinen (СВ): yksinkertainen futuuri (прочита́ю, прочита́ешь, прочита́ют) — ei буду-verbiä!",
+        nonPast: { "я": "прочита́ю", "ты": "прочита́ешь", "он/она": "прочита́ет", "мы": "прочита́ем", "вы": "прочита́ете", "они": "прочита́ют" },
+        past: { "он": "прочита́л", "она": "прочита́ла", "оно": "прочита́ло", "они": "прочита́ли" }
+      },
+      {
+        infinitive: "сде́лать",
+        meaning: "tehdä valmiiksi (СВ)",
+        category: "poikkeus",
+        aspect: "СВ",
+        ruleNote: "Perfektiivinen (СВ): yksinkertainen futuuri (сде́лаю, сде́лаешь, сде́лают) — ei буду-verbiä!",
+        nonPast: { "я": "сде́лаю", "ты": "сде́лаешь", "он/она": "сде́лает", "мы": "сде́лаем", "вы": "сде́лаете", "они": "сде́лают" },
+        past: { "он": "сде́лал", "она": "сде́лала", "оно": "сде́лало", "они": "сде́лали" }
+      },
+      {
+        infinitive: "купи́ть",
+        meaning: "ostaa (kerran / СВ)",
+        category: "poikkeus",
+        aspect: "СВ",
+        ruleNote: "Perfektiivinen (СВ): п -> пл (куплю́, ку́пишь, ку́пят) — ei буду-verbiä!",
+        nonPast: { "я": "куплю́", "ты": "ку́пишь", "он/она": "ку́пит", "мы": "ку́пим", "вы": "ку́пите", "они": "ку́пят" },
+        past: { "он": "купи́л", "она": "купи́ла", "оно": "купи́ло", "они": "купи́ли" }
+      },
+      {
+        infinitive: "сказа́ть",
+        meaning: "sanoa (kerran / СВ)",
+        category: "poikkeus",
+        aspect: "СВ",
+        ruleNote: "Perfektiivinen (СВ): з -> ж (скажу́, ска́жешь, ска́жут) — ei буду-verbiä!",
+        nonPast: { "я": "скажу́", "ты": "ска́жешь", "он/она": "ска́жет", "мы": "ска́жем", "вы": "ска́жете", "они": "ска́жут" },
+        past: { "он": "сказа́л", "она": "сказа́ла", "оно": "сказа́ло", "они": "сказа́ли" }
+      },
+      {
+        infinitive: "написа́ть",
+        meaning: "kirjoittaa valmiiksi (СВ)",
+        category: "poikkeus",
+        aspect: "СВ",
+        ruleNote: "Perfektiivinen (СВ): с -> ш (напишу́, напи́шешь, напи́шут) — ei буду-verbiä!",
+        nonPast: { "я": "напишу́", "ты": "напи́шешь", "он/она": "напи́шет", "мы": "напи́шем", "вы": "напи́шете", "они": "напи́шут" },
+        past: { "он": "написа́л", "она": "написа́ла", "оно": "написа́ло", "они": "написа́ли" }
+      }
+    ];
+
+    const TRAP_SCENARIOS = [
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen futuurilause kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "Я бу́ду написа́ть письмо́.",
+        translation: "(Aion kirjoittaa kirjeen valmiiksi.)",
+        isCorrect: false,
+        correctFix: "Я напишу́ письмо́.",
+        explanation: "<strong>ANSA!</strong> <em>Написать</em> on <strong>perfektiivinen (СВ)</strong>. Perfektiivisen verbin kanssa ei koskaan käytetä apuverbiä <em>буду</em>! Oikea muoto on <span class='cyrillic-text font-bold'>Я напишу́ письмо́</span>."
+      },
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen lause kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "Мы бу́дем чита́ть эту кни́гу за́втра.",
+        translation: "(Me tulemme lukemaan tätä kirjaa huomenna.)",
+        isCorrect: true,
+        correctFix: "Мы бу́дем чита́ть эту кни́гу за́втра.",
+        explanation: "<strong>OIKEIN!</strong> <em>Читать</em> on <strong>imperfektiivinen (НСВ)</strong>, joten sen futuuri muodostetaan liittofutuurilla: <span class='cyrillic-text font-bold'>бу́дем + чита́ть</span> (infinitiivi)."
+      },
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen muoto kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "Они́ бу́дут чита́ют.",
+        translation: "(He tulevat lukemaan.)",
+        isCorrect: false,
+        correctFix: "Они́ бу́дут чита́ть.",
+        explanation: "<strong>ANSA!</strong> Apuverbin <em>быть</em> (бу́дут) jälkeen pääverbi on aina <strong>infinitiivissä</strong> (<span class='cyrillic-text font-bold'>чита́ть</span>), ei taivutettuna."
+      },
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen muoto kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "За́втра я куплю́ но́вый телефо́н.",
+        translation: "(Huomenna ostan uuden puhelimen.)",
+        isCorrect: true,
+        correctFix: "За́втра я куплю́ но́вый телефо́н.",
+        explanation: "<strong>OIKEIN!</strong> <em>Купить</em> on <strong>perfektiivinen (СВ)</strong>, joten sen futuuri on yksinkertainen (<span class='cyrillic-text font-bold'>куплю́</span>) ilman <em>буду</em>-verbiä."
+      },
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen muoto kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "Они́ говори́т по-ру́сски.",
+        translation: "(He puhuvat venäjää.)",
+        isCorrect: false,
+        correctFix: "Они́ говоря́т по-ру́сски.",
+        explanation: "<strong>ANSA!</strong> <em>Говорить</em> on <strong>vit-jat -verbi</strong>. Monikon 3. persoonassa (они́) pääte on <strong>-ят</strong> (<span class='cyrillic-text font-bold'>говоря́т</span>)."
+      },
+      {
+        type: "judge",
+        prompt: "Onko tämä venäjänkielinen preteritimuoto kieliopillisesti OIKEIN vai VÄÄRIN?",
+        statement: "Вчера́ она́ шёл домо́й.",
+        translation: "(Eilen hän [nainen] käveli kotiin.)",
+        isCorrect: false,
+        correctFix: "Вчера́ она́ шла домо́й.",
+        explanation: "<strong>ANSA!</strong> Preteritissä verbi taipuu suvun mukaan. Naisesta (<em>она́</em>) käytetään feminiinimuotoa <span class='cyrillic-text font-bold'>шла</span>."
+      },
+      {
+        type: "choose",
+        prompt: "Valitse oikea venäjänkielinen käännös:",
+        statement: "«Minä ostan (valmiiksi / kerran)»",
+        hint: "Verbi: купи́ть (СВ — perfektiivinen)",
+        options: ["я куплю́", "я бу́ду купи́ть", "я бу́ду куплю́", "я ку́плют"],
+        correctOption: "я куплю́",
+        explanation: "<em>Купить</em> on <strong>perfektiivinen (СВ)</strong>: futuuri on yksinkertainen (<span class='cyrillic-text font-bold'>я куплю́</span>), ei koskaan <em>буду</em>-apuverbiä."
+      },
+      {
+        type: "choose",
+        prompt: "Valitse oikea venäjänkielinen käännös:",
+        statement: "«Hän (nainen) tulee työskentelemään»",
+        hint: "Verbi: рабо́тать (НСВ — imperfektiivinen)",
+        options: ["она́ бу́дет рабо́тать", "она́ бу́дет рабо́тает", "она́ рабо́тать", "она́ рабо́тала"],
+        correctOption: "она́ бу́дет рабо́тать",
+        explanation: "<em>Работать</em> on <strong>imperfektiivinen (НСВ)</strong>: futuuri on liittofutuuri <span class='cyrillic-text font-bold'>она́ бу́дет рабо́тать</span>."
+      },
+      {
+        type: "choose",
+        prompt: "Valitse oikea venäjänkielinen käännös:",
+        statement: "«He katsovat (parhaillaan)»",
+        hint: "Verbi: смотре́ть (vit-jat -verbi, НСВ)",
+        options: ["они́ смо́трят", "они́ смо́трют", "они́ смотре́ют", "они́ смотре́т"],
+        correctOption: "они́ смо́трят",
+        explanation: "<em>Смотреть</em> kuuluu <strong>vit-jat -verbeihin</strong>, joten monikon 3. persoonassa pääte on <strong>-ят</strong> (<span class='cyrillic-text font-bold'>они́ смо́трят</span>)."
+      },
+      {
+        type: "choose",
+        prompt: "Valitse oikea venäjänkielinen käännös:",
+        statement: "«He haluavat»",
+        hint: "Verbi: хоте́ть (sekataivutus, НСВ)",
+        options: ["они́ хотя́т", "они́ хо́чут", "они́ хоте́ют", "они́ хо́тят"],
+        correctOption: "они́ хотя́т",
+        explanation: "<em>Хотеть</em> taipuu monikossa vit-jat-kaavalla: <span class='cyrillic-text font-bold'>они́ хотя́т</span>."
+      }
+    ];
+
+    // =========================================================================
+    // 2. SOVELLUKSEN TILA & LOCALSTORAGE-HALLINTA
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SETTINGS: "verbimestari_settings_v3",
+      MASTERY: "verbimestari_mastery_v3",
+      THEME: "verbimestari_theme_v3"
+    };
+
+    const VALID_THEMES = ["light", "dark", "forest", "newyear"];
+
+    let state = {
+      mode: "table", // 'table' | 'basic' | 'sprint' | 'trap'
+      basicSubmode: "type", // 'type' | 'choice'
+      categories: ["ket-jut", "vit-jat", "poikkeus"],
+      tenses: ["present", "past", "future"],
+      onlyUnmastered: false,
+      setupCompleted: false,
+      theme: "light",
+
+      streak: 0,
+      bestStreak: 0,
+      score: 0,
+      total: 0,
+      answered: false,
+      currentQuestion: null,
+
+      wizardStep: 1,
+      wizardDraft: {
+        mode: "table",
+        categories: ["ket-jut", "vit-jat", "poikkeus"],
+        tenses: ["present", "past", "future"]
+      },
+
+      sprintRunning: false,
+      sprintTimeLeft: 60,
+      sprintScore: 0,
+      sprintStreak: 0,
+      sprintBestStreak: 0,
+      sprintTimerId: null,
+      sprintMissed: [],
+
+      tableChecked: false
+    };
+
+    let masteryMap = {};
+
+    function stripStress(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function getItemKey(infinitive, tense) {
+      return `${stripStress(infinitive)}|${tense}`;
+    }
+
+    function setTheme(themeName) {
+      const selected = VALID_THEMES.includes(themeName) ? themeName : "light";
+      state.theme = selected;
+      document.body.setAttribute("data-theme", selected);
+
+      document.querySelectorAll(".theme-switch-btn").forEach(btn => {
+        btn.classList.remove("theme-btn-primary", "shadow-2xs");
+        btn.classList.add("theme-text-secondary");
+      });
+      const activeBtn = document.getElementById(`theme-btn-${selected}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("theme-text-secondary");
+        activeBtn.classList.add("theme-btn-primary", "shadow-2xs");
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, selected);
+      } catch (err) {
+        console.warn("Teeman tallennus epäonnistui:", err);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (savedTheme && VALID_THEMES.includes(savedTheme)) {
+          state.theme = savedTheme;
+        }
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings);
+          if (parsed && typeof parsed === "object") {
+            const validModes = ["table", "basic", "sprint", "trap"];
+            state.mode = validModes.includes(parsed.mode) ? parsed.mode : "table";
+            state.categories = Array.isArray(parsed.categories) && parsed.categories.length
+              ? parsed.categories
+              : ["ket-jut", "vit-jat", "poikkeus"];
+            state.tenses = Array.isArray(parsed.tenses) && parsed.tenses.length
+              ? parsed.tenses
+              : ["present", "past", "future"];
+            state.onlyUnmastered = Boolean(parsed.onlyUnmastered);
+            state.setupCompleted = Boolean(parsed.setupCompleted);
+          }
+        }
+        const rawMastery = localStorage.getItem(STORAGE_KEYS.MASTERY);
+        if (rawMastery) {
+          const parsedMastery = JSON.parse(rawMastery);
+          if (parsedMastery && typeof parsedMastery === "object") {
+            masteryMap = parsedMastery;
+          }
+        }
+      } catch (err) {
+        console.warn("LocalStorage-luku epäonnistui:", err);
+      }
+    }
+
+    function saveSettingsToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
+          mode: state.mode,
+          categories: state.categories,
+          tenses: state.tenses,
+          onlyUnmastered: state.onlyUnmastered,
+          setupCompleted: state.setupCompleted
+        }));
+      } catch (err) {
+        console.warn("Asetusten tallennus epäonnistui:", err);
+      }
+    }
+
+    function saveMasteryToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MASTERY, JSON.stringify(masteryMap));
+      } catch (err) {
+        console.warn("Osaamisrekisterin tallennus epäonnistui:", err);
+      }
+    }
+
+    function updateItemMastery(verb, tense, isSuccess) {
+      if (!verb || !tense) return;
+      const key = getItemKey(verb.infinitive, tense);
+      const prev = masteryMap[key] || { status: "unseen", attempts: 0, correct: 0 };
+      prev.attempts += 1;
+      if (isSuccess) {
+        prev.correct += 1;
+        prev.status = "mastered";
+      } else {
+        prev.status = "learning";
+      }
+      masteryMap[key] = prev;
+      saveMasteryToLocalStorage();
+      updateHeaderMasteryUI();
+    }
+
+    function getAllPossiblePairs() {
+      const pairs = [];
+      VERBS.forEach(verb => {
+        ["present", "past", "future"].forEach(tense => {
+          if (tense === "present" && verb.aspect === "СВ") return;
+          pairs.push({ verb, tense, key: getItemKey(verb.infinitive, tense) });
+        });
+      });
+      return pairs;
+    }
+
+    function updateHeaderMasteryUI() {
+      const allPairs = getAllPossiblePairs();
+      const masteredCount = allPairs.filter(p => masteryMap[p.key]?.status === "mastered").length;
+      const pct = allPairs.length ? Math.round((masteredCount / allPairs.length) * 100) : 0;
+
+      const textEl = document.getElementById("header-mastery-text");
+      const barEl = document.getElementById("header-mastery-bar");
+      if (textEl) textEl.textContent = `Osattu: ${masteredCount} / ${allPairs.length}`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      const modeNames = {
+        table: "Taulukkotäyttö",
+        basic: "Perustaivutus",
+        sprint: "60s Pikajuoksu",
+        trap: "Aspekti-ansa"
+      };
+      const catNames = {
+        "ket-jut": "ket-jut",
+        "vit-jat": "vit-jat",
+        "poikkeus": "poikkeukset"
+      };
+
+      const summaryEl = document.getElementById("header-active-summary");
+      if (summaryEl) {
+        const catsText = state.categories.length === 3
+          ? "Kaikki ryhmät"
+          : state.categories.map(c => catNames[c]).join(", ");
+        summaryEl.textContent = `${modeNames[state.mode]} • ${catsText}`;
+      }
+
+      const tensesBadge = document.getElementById("active-tenses-badge");
+      if (tensesBadge) {
+        const tText = state.tenses.length === 3
+          ? "Kaikki aikamuodot"
+          : state.tenses.map(t => TENSE_LABELS[t]).join(" + ");
+        tensesBadge.textContent = `Aikamuodot: ${tText} ✎`;
+      }
+
+      const unmasteredCb = document.getElementById("only-unmastered-toggle");
+      if (unmasteredCb) unmasteredCb.checked = state.onlyUnmastered;
+    }
+
+    function updateHeaderStats() {
+      const streakEl = document.getElementById("header-streak");
+      const scoreEl = document.getElementById("header-score");
+      const totalEl = document.getElementById("header-total");
+      if (streakEl) streakEl.textContent = state.streak;
+      if (scoreEl) scoreEl.textContent = state.score;
+      if (totalEl) totalEl.textContent = state.total;
+    }
+
+    function recordResult(isRight) {
+      state.total += 1;
+      if (isRight) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
+      }
+      updateHeaderStats();
+    }
+
+    // =========================================================================
+    // 3. ALOITUSWIZARD (3-VAIHEINEN POPUP)
+    // =========================================================================
+    function openSetupWizard(startStep = 1) {
+      state.wizardStep = startStep;
+      state.wizardDraft = {
+        mode: state.mode,
+        categories: [...state.categories],
+        tenses: [...state.tenses]
+      };
+      const modal = document.getElementById("wizard-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      renderWizardStep();
+    }
+
+    function closeWizardModal() {
+      const modal = document.getElementById("wizard-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (!state.setupCompleted) {
+        state.setupCompleted = true;
+        saveSettingsToLocalStorage();
+      }
+    }
+
+    function renderWizardStep() {
+      const step = state.wizardStep;
+      const badge = document.getElementById("wizard-step-badge");
+      const title = document.getElementById("wizard-title");
+      const subtitle = document.getElementById("wizard-subtitle");
+      const body = document.getElementById("wizard-body");
+      const prevBtn = document.getElementById("wizard-prev-btn");
+      const nextBtn = document.getElementById("wizard-next-btn");
+      const errEl = document.getElementById("wizard-error");
+      errEl.classList.add("hidden");
+
+      badge.textContent = `Vaihe ${step} / 3`;
+      [1, 2, 3].forEach(i => {
+        const bar = document.getElementById(`wiz-prog-${i}`);
+        if (bar) {
+          bar.style.backgroundColor = i <= step ? "var(--accent-primary)" : "var(--bg-subtle)";
+        }
+      });
+
+      prevBtn.style.visibility = step === 1 ? "hidden" : "visible";
+      nextBtn.textContent = step === 3 ? "Tallenna ja aloita 🚀" : "Seuraava →";
+
+      if (step === 1) {
+        title.textContent = "1. Valitse harjoitusmoodi";
+        subtitle.textContent = "Oletuksena on taulukkotäyttö, jossa täytät kaikki persoona- tai sukumuodot kerralla.";
+        const modes = [
+          {
+            id: "table",
+            icon: "📊",
+            tag: "OLETUS",
+            name: "Taulukkotäyttö",
+            desc: "Preesensissä ja futuurissa 6 persoonaa (я, ты, он/она, мы, вы, они), preteritissä 4 sukumuotoa (он, она, оно, они)."
+          },
+          {
+            id: "basic",
+            icon: "✍️",
+            tag: "YKSITTÄINEN",
+            name: "Perustaivutus",
+            desc: "Harjoittele yksi muoto kerrallaan kirjoittamalla tai monivalintana."
+          },
+          {
+            id: "sprint",
+            icon: "⚡",
+            tag: "60 SEK",
+            name: "60s Aikapikajuoksu",
+            desc: "Nopea aikahaaste, kombot ja lopuksi lista kertauttavista virheistä."
+          },
+          {
+            id: "trap",
+            icon: "🎯",
+            tag: "ANSA",
+            name: "Aspekti & Futuuri -ansa",
+            desc: "Tunnista kielioppiansat kuten буду + perfektiivinen verbi."
+          }
+        ];
+
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${modes.map(m => {
+              const selected = state.wizardDraft.mode === m.id;
+              return `
+                <button type="button" onclick="selectWizardMode('${m.id}')" class="p-4 rounded-2xl border-2 text-left transition cursor-pointer flex flex-col justify-between ${selected ? "theme-elevated" : "theme-surface opacity-90 hover:opacity-100"}" style="border-color: ${selected ? "var(--accent-primary)" : "var(--border-color)"};">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-2xl">${m.icon}</span>
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md theme-badge-accent border">${m.tag}</span>
+                    </div>
+                    <div class="font-extrabold text-base">${m.name}</div>
+                    <p class="text-xs theme-text-secondary mt-1 leading-relaxed">${m.desc}</p>
+                  </div>
+                  <div class="mt-3 text-xs font-bold ${selected ? "theme-accent-text" : "theme-text-muted"}">
+                    ${selected ? "✓ Valittu" : "Valitse moodi"}
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (step === 2) {
+        title.textContent = "2. Valitse verbiryhmät";
+        subtitle.textContent = "Suomalaisesta opetuksesta tutut ryhmät sekä tavalliset poikkeukset.";
+        const cats = [
+          {
+            id: "ket-jut",
+            name: "ket-jut -verbit (I konjugaatio)",
+            desc: "Säännölliset -ать/-ять-verbit (чита́ть, де́лать, знать, рабо́тать, понима́ть...)."
+          },
+          {
+            id: "vit-jat",
+            name: "vit-jat -verbit (II konjugaatio)",
+            desc: "Useimmat -ить-verbit sekä смотре́ть, ви́деть, слы́шать, спать, говори́ть, люби́ть..."
+          },
+          {
+            id: "poikkeus",
+            name: "Tavalliset poikkeukset & perfektiiviset (СВ)",
+            desc: "хоте́ть, мочь, есть, пить, жить, идти́, писа́ть, е́хать sekä прочита́ть, сде́лать, купи́ть, сказа́ть, написа́ть."
+          }
+        ];
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            ${cats.map(c => {
+              const checked = state.wizardDraft.categories.includes(c.id);
+              return `
+                <label class="block p-4 rounded-2xl border-2 cursor-pointer transition select-none ${checked ? "theme-elevated" : "theme-surface opacity-90 hover:opacity-100"}" style="border-color: ${checked ? "var(--accent-primary)" : "var(--border-color)"};">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWizardCategory('${c.id}')" class="mt-1 w-5 h-5 rounded focus:ring-0">
+                    <div>
+                      <div class="font-extrabold text-base">${c.name}</div>
+                      <p class="text-xs theme-text-secondary mt-1 cyrillic-text">${c.desc}</p>
+                    </div>
+                  </div>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (step === 3) {
+        title.textContent = "3. Valitse aikamuodot";
+        subtitle.textContent = "Selkeä erittely preesensin, preteritin ja futuurin välillä.";
+        const tenses = [
+          {
+            id: "present",
+            tag: "VAIN НСВ • 6 PERSOONAA",
+            name: "Preesens",
+            desc: "Koskee vain imperfektiivisiä verbejä. Esim.: я чита́ю, ты чита́ешь, они́ чита́ют."
+          },
+          {
+            id: "past",
+            tag: "SUKUTAIVUTUS • 4 MUOTOA",
+            name: "Preteriti",
+            desc: "Taipuu suvun ja luvun mukaan: он чита́л, она́ чита́ла, оно́ чита́ло, они́ чита́ли."
+          },
+          {
+            id: "future",
+            tag: "LIITTO (НСВ) & YKSINK. (СВ)",
+            name: "Futuuri",
+            desc: "НСВ: я бу́ду чита́ть (буду + perusmuoto). СВ: я прочита́ю / я куплю́ (yksinkertainen futuuri ilman буду-verbiä)."
+          }
+        ];
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            ${tenses.map(t => {
+              const checked = state.wizardDraft.tenses.includes(t.id);
+              return `
+                <label class="block p-4 rounded-2xl border-2 cursor-pointer transition select-none ${checked ? "theme-elevated" : "theme-surface opacity-90 hover:opacity-100"}" style="border-color: ${checked ? "var(--accent-primary)" : "var(--border-color)"};">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWizardTense('${t.id}')" class="mt-1 w-5 h-5 rounded focus:ring-0">
+                    <div class="flex-1">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-base">${t.name}</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md theme-badge-accent border">${t.tag}</span>
+                      </div>
+                      <p class="text-xs theme-text-secondary mt-1 cyrillic-text leading-relaxed">${t.desc}</p>
+                    </div>
+                  </div>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function selectWizardMode(modeId) {
+      state.wizardDraft.mode = modeId;
+      renderWizardStep();
+    }
+
+    function toggleWizardCategory(catId) {
+      const idx = state.wizardDraft.categories.indexOf(catId);
+      if (idx >= 0) state.wizardDraft.categories.splice(idx, 1);
+      else state.wizardDraft.categories.push(catId);
+      renderWizardStep();
+    }
+
+    function toggleWizardTense(tenseId) {
+      const idx = state.wizardDraft.tenses.indexOf(tenseId);
+      if (idx >= 0) state.wizardDraft.tenses.splice(idx, 1);
+      else state.wizardDraft.tenses.push(tenseId);
+      renderWizardStep();
+    }
+
+    function wizardPrev() {
+      if (state.wizardStep > 1) {
+        state.wizardStep -= 1;
+        renderWizardStep();
+      }
+    }
+
+    function wizardNext() {
+      const errEl = document.getElementById("wizard-error");
+      if (state.wizardStep === 2 && state.wizardDraft.categories.length === 0) {
+        errEl.textContent = "Valitse vähintään yksi verbiryhmä!";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (state.wizardStep === 3 && state.wizardDraft.tenses.length === 0) {
+        errEl.textContent = "Valitse vähintään yksi aikamuoto!";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      if (state.wizardStep < 3) {
+        state.wizardStep += 1;
+        renderWizardStep();
+      } else {
+        state.mode = state.wizardDraft.mode;
+        state.categories = [...state.wizardDraft.categories];
+        state.tenses = [...state.wizardDraft.tenses];
+        state.setupCompleted = true;
+        saveSettingsToLocalStorage();
+
+        const modal = document.getElementById("wizard-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+        applyModeUIAndStart();
+      }
+    }
+
+    // =========================================================================
+    // 4. KIELIOPPILOGIIKKA & SUODATUS
+    // =========================================================================
+    function isAnswerMatch(userInput, correctAnswer) {
+      if (!userInput) return false;
+      const cleanUser = stripStress(userInput).toLowerCase().replace(/\s+/g, " ");
+      const cleanCorrect = stripStress(correctAnswer).toLowerCase().replace(/\s+/g, " ");
+      if (cleanUser === cleanCorrect) return true;
+      return cleanUser.replace(/ё/g, "е") === cleanCorrect.replace(/ё/g, "е");
+    }
+
+    function getConjugatedForm(verb, tense, subject) {
+      if (tense === "present") return verb.nonPast[subject];
+      if (tense === "past") return verb.past[subject];
+      if (tense === "future") {
+        return verb.aspect === "НСВ"
+          ? `${BUDU_FORMS[subject]} ${verb.infinitive}`
+          : verb.nonPast[subject];
+      }
+      return "";
+    }
+
+    function getExplanation(verb, tense, subject, correctForm) {
+      const catLabel = verb.category === "ket-jut"
+        ? "ket-jut -verbi (I konj.)"
+        : verb.category === "vit-jat"
+          ? "vit-jat -verbi (II konj.)"
+          : "Poikkeus / erikoisverbi";
+
+      if (tense === "present") {
+        return `<strong>${verb.infinitive}</strong> (${catLabel}, ${verb.aspect}): Preesens (<strong>${subject}</strong>) → <span class="cyrillic-text font-bold">${correctForm}</span>. ${verb.ruleNote}`;
+      }
+      if (tense === "past") {
+        return `<strong>${verb.infinitive}</strong> (${verb.aspect}): Preteriti (<strong>${subject}</strong>, ${GENDER_HINTS[subject]}) → <span class="cyrillic-text font-bold">${correctForm}</span>. ${verb.ruleNote}`;
+      }
+      if (verb.aspect === "НСВ") {
+        return `<strong>Imperfektiivinen (НСВ)</strong> futuuri: liittofutuuri <span class="cyrillic-text font-bold">${BUDU_FORMS[subject]} + ${verb.infinitive}</span>.`;
+      }
+      return `<strong>Perfektiivinen (СВ)</strong> futuuri: yksinkertainen futuuri ilman <em>буду</em>-verbiä → <span class="cyrillic-text font-bold">${correctForm}</span>. ${verb.ruleNote}`;
+    }
+
+    function generateDistractors(verb, tense, subject, correctForm) {
+      const distractors = new Set();
+      const plainCorrect = stripStress(correctForm);
+
+      function addCandidate(cand) {
+        if (!cand) return;
+        if (stripStress(cand) !== plainCorrect) distractors.add(cand);
+      }
+
+      if (tense === "present" || (tense === "future" && verb.aspect === "СВ")) {
+        const stem = stripStress(verb.infinitive).replace(/(ать|ять|еть|ить|ть)$/, "");
+        if (subject === "они") {
+          addCandidate(stem + "ют");
+          addCandidate(stem + "ут");
+          addCandidate(stem + "ят");
+          addCandidate(stem + "ат");
+        } else if (subject === "он/она") {
+          addCandidate(stem + "ет");
+          addCandidate(stem + "ит");
+        } else if (subject === "ты") {
+          addCandidate(stem + "ешь");
+          addCandidate(stem + "ишь");
+        } else if (subject === "мы") {
+          addCandidate(stem + "ем");
+          addCandidate(stem + "им");
+        } else if (subject === "вы") {
+          addCandidate(stem + "ете");
+          addCandidate(stem + "ите");
+        } else if (subject === "я") {
+          addCandidate(stem + "ю");
+          addCandidate(stem + "у");
+        }
+        if (tense === "future" && verb.aspect === "СВ") {
+          addCandidate(`${BUDU_FORMS[subject]} ${verb.infinitive}`);
+        }
+        PERSONS.forEach(p => { if (p !== subject) addCandidate(verb.nonPast[p]); });
+      } else if (tense === "past") {
+        GENDERS.forEach(g => { if (g !== subject) addCandidate(verb.past[g]); });
+        const naivePast = stripStress(verb.infinitive).replace(/ть$|ти$|чь$/, "") + (
+          subject === "он" ? "л" : subject === "она" ? "ла" : subject === "оно" ? "ло" : "ли"
+        );
+        addCandidate(naivePast);
+      } else if (tense === "future" && verb.aspect === "НСВ") {
+        addCandidate(`${BUDU_FORMS[subject]} ${verb.nonPast[subject]}`);
+        addCandidate(verb.nonPast[subject]);
+        const otherPerson = PERSONS.find(p => p !== subject);
+        addCandidate(`${BUDU_FORMS[otherPerson]} ${verb.infinitive}`);
+      }
+
+      const arr = Array.from(distractors);
+      while (arr.length < 3) {
+        const randVerb = VERBS[Math.floor(Math.random() * VERBS.length)];
+        const fallback = randVerb.nonPast[PERSONS[Math.floor(Math.random() * PERSONS.length)]];
+        if (stripStress(fallback) !== plainCorrect && !arr.includes(fallback)) arr.push(fallback);
+      }
+
+      return [correctForm, ...arr.slice(0, 3)].sort(() => Math.random() - 0.5);
+    }
+
+    function getFilteredPool() {
+      const filteredVerbs = VERBS.filter(v => state.categories.includes(v.category));
+      let pool = [];
+
+      filteredVerbs.forEach(verb => {
+        state.tenses.forEach(tense => {
+          if (tense === "present" && verb.aspect === "СВ") return;
+          pool.push({ verb, tense });
+        });
+      });
+
+      if (state.onlyUnmastered) {
+        const unmasteredPool = pool.filter(item => {
+          const status = masteryMap[getItemKey(item.verb.infinitive, item.tense)]?.status;
+          return status !== "mastered";
+        });
+        if (unmasteredPool.length > 0) {
+          pool = unmasteredPool;
+        }
+      }
+
+      return pool;
+    }
+
+    // =========================================================================
+    // 5. MOODIN VAIHTO & KYSYMYSTEN GENEROINTI
+    // =========================================================================
+    function quickSwitchMode(newMode) {
+      state.mode = newMode;
+      saveSettingsToLocalStorage();
+      applyModeUIAndStart();
+    }
+
+    function toggleOnlyUnmastered(checked) {
+      state.onlyUnmastered = checked;
+      saveSettingsToLocalStorage();
+      updateHeaderMasteryUI();
+      if (state.mode !== "sprint" || !state.sprintRunning) {
+        nextQuestion();
+      }
+    }
+
+    function applyModeUIAndStart() {
+      if (state.sprintTimerId) {
+        clearInterval(state.sprintTimerId);
+        state.sprintTimerId = null;
+      }
+      state.sprintRunning = false;
+
+      document.querySelectorAll(".mode-pill").forEach(pill => {
+        pill.className = "mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer theme-text-secondary hover:opacity-80";
+      });
+      const activePill = document.getElementById(`pill-${state.mode}`);
+      if (activePill) {
+        activePill.className = "mode-pill px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer theme-btn-primary shadow-2xs";
+      }
+
+      updateHeaderMasteryUI();
+
+      if (state.mode === "sprint") {
+        renderSprintIntro();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function nextQuestion(forceItem = null) {
+      const pool = getFilteredPool();
+      const arena = document.getElementById("game-arena");
+
+      if (!forceItem && pool.length === 0) {
+        arena.innerHTML = `
+          <div class="text-center my-auto py-8">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-lg font-bold">Ei sopivia verbejä valituilla asetuksilla</h3>
+            <p class="text-xs sm:text-sm theme-text-secondary mt-1 mb-4">Huomaa, että perfektiivisillä verbeillä (СВ) ei ole preesensiä.</p>
+            <button type="button" onclick="openSetupWizard(2)" class="theme-btn-primary font-bold px-5 py-2.5 rounded-xl cursor-pointer">Muokkaa asetuksia</button>
+          </div>
+        `;
+        return;
+      }
+
+      state.answered = false;
+      state.tableChecked = false;
+
+      if (state.mode === "table") {
+        const item = forceItem || pool[Math.floor(Math.random() * pool.length)];
+        state.currentQuestion = { verb: item.verb, tense: item.tense };
+        renderTableQuestion();
+      } else if (state.mode === "basic") {
+        const item = forceItem || pool[Math.floor(Math.random() * pool.length)];
+        const subject = item.tense === "past"
+          ? GENDERS[Math.floor(Math.random() * GENDERS.length)]
+          : PERSONS[Math.floor(Math.random() * PERSONS.length)];
+        const correctForm = getConjugatedForm(item.verb, item.tense, subject);
+        const choices = generateDistractors(item.verb, item.tense, subject, correctForm);
+
+        state.currentQuestion = {
+          verb: item.verb,
+          tense: item.tense,
+          subject,
+          correctForm,
+          choices
+        };
+        renderBasicQuestion();
+      } else if (state.mode === "trap") {
+        const scenario = TRAP_SCENARIOS[Math.floor(Math.random() * TRAP_SCENARIOS.length)];
+        state.currentQuestion = scenario;
+        renderTrapQuestion();
+      }
+    }
+
+    function retryFailedVerb() {
+      if (!state.currentQuestion || !state.currentQuestion.verb) return;
+      nextQuestion({
+        verb: state.currentQuestion.verb,
+        tense: state.currentQuestion.tense
+      });
+    }
+
+    // =========================================================================
+    // 6. MERKKIBADGET & TAULUKKOTÄYTTÖ (OLETUSMOODI)
+    // =========================================================================
+    function getTenseBadge(tense) {
+      if (tense === "present") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-warning border">Preesens</span>`;
+      }
+      if (tense === "past") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-danger border">Preteriti</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-badge-accent border">Futuuri</span>`;
+    }
+
+    function getAspectBadge(aspect) {
+      if (aspect === "НСВ") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-badge-accent border">Imperfektiivinen (НСВ)</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-warning border">Perfektiivinen (СВ)</span>`;
+    }
+
+    function getCategoryBadge(cat) {
+      if (cat === "ket-jut") return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold theme-subtle border">ket-jut</span>`;
+      if (cat === "vit-jat") return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold theme-subtle border">vit-jat</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold theme-subtle border">Poikkeus / СВ</span>`;
+    }
+
+    function renderTableQuestion() {
+      const q = state.currentQuestion;
+      const arena = document.getElementById("game-arena");
+      const subjects = q.tense === "past" ? GENDERS : PERSONS;
+      const itemStatus = masteryMap[getItemKey(q.verb.infinitive, q.tense)]?.status;
+
+      const statusBadge = itemStatus === "mastered"
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-success border">✓ Osattu</span>`
+        : itemStatus === "learning"
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-warning border">↻ Kertauksessa</span>`
+          : "";
+
+      const gridColsClass = q.tense === "past"
+        ? "grid-cols-1 sm:grid-cols-2"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+
+      const rowsHtml = subjects.map((subj, idx) => {
+        const hint = q.tense === "past" ? GENDER_HINTS[subj] : PERSON_HINTS[subj];
+        const placeholder = (q.tense === "future" && q.verb.aspect === "НСВ")
+          ? "буду/будешь... + infinitiivi"
+          : "kirjoita muoto...";
+
+        return `
+          <div class="theme-elevated p-2.5 sm:p-3 rounded-2xl border flex flex-col justify-between transition" id="table-row-${idx}">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="cyrillic-text font-extrabold text-base sm:text-lg theme-accent-text">${subj}</span>
+                <span class="text-xs theme-text-muted">(${hint})</span>
+              </div>
+              <span id="table-icon-${idx}" class="text-sm font-bold"></span>
+            </div>
+            <input
+              id="table-input-${idx}"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              onkeydown="handleTableInputKeydown(event, ${idx}, ${subjects.length})"
+              placeholder="${placeholder}"
+              class="cyrillic-text w-full theme-input border rounded-xl px-3 py-1.5 sm:py-2 text-sm sm:text-base font-bold"
+            />
+            <div id="table-correction-${idx}" class="hidden mt-1 text-xs font-bold cyrillic-text"></div>
+          </div>
+        `;
+      }).join("");
+
+      arena.innerHTML = `
+        <div class="flex flex-col justify-between h-full animate-pop">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-color);">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${getAspectBadge(q.verb.aspect)}
+                ${getTenseBadge(q.tense)}
+                ${getCategoryBadge(q.verb.category)}
+                ${statusBadge}
+              </div>
+              <button type="button" onclick="nextQuestion()" class="text-xs font-semibold theme-text-secondary hover:opacity-80 px-2.5 py-1 rounded-lg theme-subtle border transition cursor-pointer">Ohita verbi ↻</button>
+            </div>
+
+            <div class="text-center my-2.5 sm:my-3">
+              <h2 class="cyrillic-text text-2xl sm:text-4xl font-extrabold tracking-tight">
+                ${q.verb.infinitive}
+                <span class="font-sans text-base sm:text-xl font-medium theme-text-secondary ml-2">— «${q.verb.meaning}»</span>
+              </h2>
+              <p class="text-xs theme-text-muted mt-0.5">
+                ${q.tense === "past"
+                  ? "Täytä preteritin 4 sukumuotoa (он, она, оно, они)."
+                  : q.tense === "future" && q.verb.aspect === "НСВ"
+                    ? "Täytä liittofutuuri kaikissa 6 persoonassa (буду + perusmuoto)."
+                    : "Täytä kaikki 6 persoonamuotoa."}
+              </p>
+            </div>
+          </div>
+
+          <form onsubmit="checkTableAnswers(event)" class="max-w-4xl mx-auto w-full my-auto">
+            <div class="grid ${gridColsClass} gap-2 sm:gap-2.5">
+              ${rowsHtml}
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
+              <div id="table-summary" class="text-xs sm:text-sm font-bold flex-1 min-w-[200px]"></div>
+              <div class="flex items-center gap-2 ml-auto">
+                <button id="table-retry-btn" type="button" onclick="retryFailedVerb()" class="hidden theme-warning border font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+                  ↻ Kertaa tämä verbi
+                </button>
+                <button id="table-check-btn" type="submit" class="theme-btn-primary font-bold text-sm px-6 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                  Tarkista taulukko ✓
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const firstInput = document.getElementById("table-input-0");
+      if (firstInput) firstInput.focus();
+    }
+
+    function handleTableInputKeydown(e, idx, totalFields) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (state.tableChecked) {
+          nextQuestion();
+          return;
+        }
+        if (idx < totalFields - 1) {
+          const nextInput = document.getElementById(`table-input-${idx + 1}`);
+          if (nextInput) nextInput.focus();
+        } else {
+          checkTableAnswers(e);
+        }
+      }
+    }
+
+    function checkTableAnswers(e) {
+      if (e) e.preventDefault();
+      if (state.tableChecked) {
+        nextQuestion();
+        return;
+      }
+
+      const q = state.currentQuestion;
+      const subjects = q.tense === "past" ? GENDERS : PERSONS;
+      let correctCount = 0;
+
+      subjects.forEach((subj, idx) => {
+        const input = document.getElementById(`table-input-${idx}`);
+        const row = document.getElementById(`table-row-${idx}`);
+        const icon = document.getElementById(`table-icon-${idx}`);
+        const corrEl = document.getElementById(`table-correction-${idx}`);
+        const expected = getConjugatedForm(q.verb, q.tense, subj);
+        const isOk = isAnswerMatch(input.value, expected);
+
+        input.disabled = true;
+        row.classList.remove("theme-elevated");
+
+        if (isOk) {
+          correctCount += 1;
+          row.classList.add("theme-success");
+          icon.textContent = "✓";
+        } else {
+          row.classList.add("theme-danger");
+          icon.textContent = "✕";
+          corrEl.classList.remove("hidden");
+          corrEl.innerHTML = `Oikein: <span class="underline">${expected}</span>`;
+        }
+      });
+
+      state.tableChecked = true;
+      const allRight = correctCount === subjects.length;
+
+      recordResult(allRight);
+      updateItemMastery(q.verb, q.tense, allRight);
+
+      const summary = document.getElementById("table-summary");
+      const retryBtn = document.getElementById("table-retry-btn");
+
+      if (allRight) {
+        summary.innerHTML = `<span class="theme-success px-2.5 py-1 rounded-lg border inline-block">🎉 Täydellistä! Kaikki ${correctCount}/${subjects.length} oikein — merkitty osatuksi!</span>`;
+        retryBtn.classList.add("hidden");
+      } else {
+        summary.innerHTML = `<span class="theme-danger px-2.5 py-1 rounded-lg border inline-block">Sait ${correctCount}/${subjects.length} oikein. <span class="font-normal block sm:inline">${q.verb.ruleNote}</span></span>`;
+        retryBtn.classList.remove("hidden");
+      }
+
+      const btn = document.getElementById("table-check-btn");
+      if (btn) {
+        btn.textContent = "Seuraava verbi →";
+        btn.focus();
+      }
+    }
+
+    // =========================================================================
+    // 7. PERUSTAIVUTUS ('basic')
+    // =========================================================================
+    function setBasicSubmode(sub) {
+      state.basicSubmode = sub;
+      renderBasicQuestion();
+    }
+
+    function renderBasicQuestion() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      const arena = document.getElementById("game-arena");
+      const subjectHint = q.tense === "past" ? GENDER_HINTS[q.subject] : PERSON_HINTS[q.subject];
+
+      const submodeToggle = `
+        <div class="inline-flex theme-subtle p-1 rounded-xl border">
+          <button type="button" onclick="setBasicSubmode('type')" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${state.basicSubmode === 'type' ? 'theme-btn-primary shadow-2xs' : 'theme-text-secondary'}">
+            ⌨️ Kirjoitus
+          </button>
+          <button type="button" onclick="setBasicSubmode('choice')" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${state.basicSubmode === 'choice' ? 'theme-btn-primary shadow-2xs' : 'theme-text-secondary'}">
+            🔘 Monivalinta
+          </button>
+        </div>
+      `;
+
+      let interactionHtml = "";
+      if (state.basicSubmode === "type") {
+        interactionHtml = `
+          <form onsubmit="handleBasicTypeSubmit(event)" class="max-w-xl mx-auto w-full mt-5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div class="flex items-center theme-input border-2 rounded-2xl px-4 py-3 flex-1 transition">
+                <span class="cyrillic-text font-bold text-lg sm:text-xl theme-accent-text mr-2.5 select-none">${q.subject}</span>
+                <input
+                  id="basic-answer-input"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="Kirjoita taivutettu muoto..."
+                  class="cyrillic-text w-full bg-transparent text-lg sm:text-xl font-bold focus:outline-none"
+                />
+              </div>
+              <button id="basic-submit-btn" type="submit" class="theme-btn-primary font-bold px-6 py-3.5 rounded-2xl shadow-xs transition cursor-pointer shrink-0">
+                Tarkista ↵
+              </button>
+            </div>
+          </form>
+        `;
+      } else {
+        interactionHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto w-full mt-5">
+            ${q.choices.map((choice, idx) => `
+              <button
+                type="button"
+                onclick="handleBasicChoice('${choice.replace(/'/g, "\\'")}', this)"
+                class="basic-choice-btn p-3.5 rounded-2xl border-2 theme-elevated hover:opacity-95 text-left transition flex items-center gap-3 cursor-pointer"
+              >
+                <span class="w-7 h-7 rounded-lg theme-subtle border text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span class="cyrillic-text text-lg font-bold"><span class="theme-text-muted font-medium mr-1.5">${q.subject}</span>${choice}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      arena.innerHTML = `
+        <div class="flex flex-col justify-between h-full animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${getAspectBadge(q.verb.aspect)}
+              ${getTenseBadge(q.tense)}
+              ${getCategoryBadge(q.verb.category)}
+            </div>
+            ${submodeToggle}
+          </div>
+
+          <div class="text-center my-auto py-4">
+            <div class="text-xs font-bold uppercase tracking-widest theme-text-muted mb-1">Perusmuoto</div>
+            <h2 class="cyrillic-text text-3xl sm:text-5xl font-extrabold tracking-tight">${q.verb.infinitive}</h2>
+            <p class="text-base sm:text-lg theme-text-secondary font-medium mt-1">«${q.verb.meaning}»</p>
+
+            <div class="mt-4 inline-flex items-center gap-3 theme-subtle px-5 py-2 rounded-2xl border">
+              <span class="text-xs font-bold uppercase tracking-wider theme-text-muted">Taivuta:</span>
+              <span class="cyrillic-text text-xl sm:text-2xl font-extrabold theme-accent-text">${q.subject}</span>
+              <span class="text-sm theme-text-secondary">(${subjectHint})</span>
+            </div>
+
+            ${interactionHtml}
+          </div>
+
+          <div id="basic-feedback-box" class="hidden max-w-2xl mx-auto w-full p-4 rounded-2xl border"></div>
+        </div>
+      `;
+
+      if (state.basicSubmode === "type") {
+        const input = document.getElementById("basic-answer-input");
+        if (input) input.focus();
+      }
+    }
+
+    function handleBasicTypeSubmit(e) {
+      e.preventDefault();
+      if (state.answered) {
+        nextQuestion();
+        return;
+      }
+      const input = document.getElementById("basic-answer-input");
+      const val = input.value.trim();
+      if (!val) {
+        input.parentElement.classList.add("animate-shake");
+        setTimeout(() => input.parentElement.classList.remove("animate-shake"), 400);
+        return;
+      }
+      evaluateBasicAnswer(val);
+    }
+
+    function handleBasicChoice(selected, btnEl) {
+      if (state.answered) return;
+      evaluateBasicAnswer(selected, btnEl);
+    }
+
+    function evaluateBasicAnswer(userVal, clickedBtn = null) {
+      state.answered = true;
+      const q = state.currentQuestion;
+      const correct = isAnswerMatch(userVal, q.correctForm);
+
+      recordResult(correct);
+      updateItemMastery(q.verb, q.tense, correct);
+
+      if (state.basicSubmode === "type") {
+        const input = document.getElementById("basic-answer-input");
+        const submitBtn = document.getElementById("basic-submit-btn");
+        input.disabled = true;
+        input.parentElement.classList.add(correct ? "theme-success" : "theme-danger");
+        if (submitBtn) {
+          submitBtn.textContent = "Seuraava →";
+          submitBtn.focus();
+        }
+      } else {
+        document.querySelectorAll(".basic-choice-btn").forEach(btn => {
+          btn.disabled = true;
+          const btnText = btn.querySelector(".cyrillic-text").textContent.replace(q.subject, "").trim();
+          if (isAnswerMatch(btnText, q.correctForm)) {
+            btn.classList.remove("theme-elevated");
+            btn.classList.add("theme-success");
+          } else if (btn === clickedBtn && !correct) {
+            btn.classList.remove("theme-elevated");
+            btn.classList.add("theme-danger", "animate-shake");
+          }
+        });
+      }
+
+      const fb = document.getElementById("basic-feedback-box");
+      fb.classList.remove("hidden");
+      fb.className = `max-w-2xl mx-auto w-full p-4 rounded-2xl border animate-pop ${correct ? "theme-success" : "theme-danger"}`;
+
+      const explanation = getExplanation(q.verb, q.tense, q.subject, q.correctForm);
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base flex flex-wrap items-center gap-2">
+              <span>${correct ? "✅ Oikein!" : "❌ Oikea muoto on:"}</span>
+              <span class="cyrillic-text text-base sm:text-lg px-2 py-0.5 rounded-lg theme-surface border">
+                ${q.subject} ${q.correctForm}
+              </span>
+            </div>
+            <p class="text-xs mt-1.5 leading-relaxed opacity-95">${explanation}</p>
+          </div>
+          <button type="button" onclick="nextQuestion()" class="theme-btn-primary font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shrink-0 cursor-pointer self-end sm:self-center">
+            Jatka →
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 60s AIKAPIKAJUOKSU ('sprint')
+    // =========================================================================
+    function renderSprintIntro() {
+      const arena = document.getElementById("game-arena");
+      arena.innerHTML = `
+        <div class="text-center max-w-lg mx-auto my-auto py-4 animate-pop">
+          <div class="w-14 h-14 rounded-2xl theme-warning border text-3xl flex items-center justify-center mx-auto mb-3 shadow-2xs">
+            ⚡
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">60 sekunnin Pikajuoksu</h2>
+          <p class="text-sm theme-text-secondary mt-2 leading-relaxed">
+            Valitse oikea verbimuoto mahdollisimman nopeasti. Kertyneet onnistumiset ja virheet päivittyvät osaamisrekisteriisi.
+          </p>
+          <button type="button" onclick="startSprint()" class="mt-6 theme-btn-primary font-extrabold text-base px-8 py-3.5 rounded-2xl shadow-sm transition cursor-pointer">
+            Aloita 60s haaste!
+          </button>
+        </div>
+      `;
+    }
+
+    function startSprint() {
+      const pool = getFilteredPool();
+      if (pool.length === 0) {
+        nextQuestion();
+        return;
+      }
+
+      state.sprintRunning = true;
+      state.sprintTimeLeft = 60;
+      state.sprintScore = 0;
+      state.sprintStreak = 0;
+      state.sprintBestStreak = 0;
+      state.sprintMissed = [];
+
+      nextSprintQuestion();
+
+      if (state.sprintTimerId) clearInterval(state.sprintTimerId);
+      state.sprintTimerId = setInterval(() => {
+        state.sprintTimeLeft -= 1;
+        const timerEl = document.getElementById("sprint-timer");
+        const barEl = document.getElementById("sprint-bar");
+        if (timerEl) timerEl.textContent = `${state.sprintTimeLeft}s`;
+        if (barEl) barEl.style.width = `${Math.max(0, (state.sprintTimeLeft / 60) * 100)}%`;
+
+        if (state.sprintTimeLeft <= 0) {
+          endSprint();
+        }
+      }, 1000);
+    }
+
+    function nextSprintQuestion() {
+      const pool = getFilteredPool();
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const subject = item.tense === "past"
+        ? GENDERS[Math.floor(Math.random() * GENDERS.length)]
+        : PERSONS[Math.floor(Math.random() * PERSONS.length)];
+      const correctForm = getConjugatedForm(item.verb, item.tense, subject);
+      const choices = generateDistractors(item.verb, item.tense, subject, correctForm);
+
+      state.currentQuestion = { verb: item.verb, tense: item.tense, subject, correctForm, choices };
+
+      const arena = document.getElementById("game-arena");
+      arena.innerHTML = `
+        <div class="flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between gap-4 mb-1.5">
+              <div class="flex items-center gap-3">
+                <span class="font-extrabold text-base sm:text-lg">Pisteet: <span class="theme-accent-text">${state.sprintScore}</span></span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold theme-warning border">🔥 ${state.sprintStreak}x</span>
+              </div>
+              <div id="sprint-timer" class="font-mono font-extrabold text-xl ${state.sprintTimeLeft <= 10 ? "theme-danger px-2 py-0.5 rounded-lg" : ""}">
+                ${state.sprintTimeLeft}s
+              </div>
+            </div>
+            <div class="w-full h-2 theme-subtle rounded-full overflow-hidden">
+              <div id="sprint-bar" class="h-full transition-all duration-1000 linear" style="width: ${(state.sprintTimeLeft / 60) * 100}%; background-color: var(--accent-primary);"></div>
+            </div>
+          </div>
+
+          <div class="text-center my-auto py-2">
+            <div class="flex justify-center gap-2 mb-2">
+              ${getAspectBadge(item.verb.aspect)}
+              ${getTenseBadge(item.tense)}
+            </div>
+            <h2 class="cyrillic-text text-3xl sm:text-4xl font-extrabold">${item.verb.infinitive}</h2>
+            <p class="text-sm theme-text-secondary mt-0.5">«${item.verb.meaning}»</p>
+
+            <div class="mt-3 inline-flex items-center gap-2 theme-subtle px-4 py-1.5 rounded-xl border">
+              <span class="cyrillic-text text-xl font-extrabold theme-accent-text">${subject}</span>
+              <span class="text-xs theme-text-secondary">(${item.tense === "past" ? GENDER_HINTS[subject] : PERSON_HINTS[subject]})</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto w-full mt-4">
+              ${choices.map(c => `
+                <button
+                  type="button"
+                  onclick="handleSprintAnswer('${c.replace(/'/g, "\\'")}', this)"
+                  class="p-3.5 rounded-2xl border-2 theme-elevated hover:opacity-95 text-center transition cursor-pointer"
+                >
+                  <span class="cyrillic-text text-lg font-bold"><span class="theme-text-muted font-normal mr-1.5">${subject}</span>${c}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div></div>
+        </div>
+      `;
+    }
+
+    function handleSprintAnswer(selected, btnEl) {
+      if (!state.sprintRunning) return;
+      const q = state.currentQuestion;
+      const isRight = isAnswerMatch(selected, q.correctForm);
+
+      recordResult(isRight);
+      updateItemMastery(q.verb, q.tense, isRight);
+
+      if (isRight) {
+        state.sprintStreak += 1;
+        if (state.sprintStreak > state.sprintBestStreak) state.sprintBestStreak = state.sprintStreak;
+        const bonus = Math.min(state.sprintStreak, 5);
+        state.sprintScore += 10 + bonus;
+        btnEl.classList.remove("theme-elevated");
+        btnEl.classList.add("theme-success");
+        setTimeout(() => { if (state.sprintRunning) nextSprintQuestion(); }, 160);
+      } else {
+        state.sprintStreak = 0;
+        state.sprintMissed.push({
+          infinitive: q.verb.infinitive,
+          subject: q.subject,
+          yourAnswer: selected,
+          correctForm: q.correctForm
+        });
+        btnEl.classList.remove("theme-elevated");
+        btnEl.classList.add("theme-danger", "animate-shake");
+        setTimeout(() => { if (state.sprintRunning) nextSprintQuestion(); }, 420);
+      }
+    }
+
+    function endSprint() {
+      if (state.sprintTimerId) {
+        clearInterval(state.sprintTimerId);
+        state.sprintTimerId = null;
+      }
+      state.sprintRunning = false;
+
+      const arena = document.getElementById("game-arena");
+      const missedHtml = state.sprintMissed.length > 0
+        ? `
+          <div class="mt-4 text-left theme-danger border rounded-2xl p-3.5 max-w-xl mx-auto max-h-40 overflow-y-auto">
+            <h4 class="font-bold text-xs mb-1.5">Kertaa nämä virheet (${state.sprintMissed.length} kpl):</h4>
+            <ul class="space-y-1 text-xs">
+              ${state.sprintMissed.map(m => `
+                <li class="theme-surface p-1.5 rounded-lg border flex flex-wrap justify-between gap-2">
+                  <span><strong>${m.infinitive}</strong> (${m.subject}): <span class="line-through opacity-75 cyrillic-text">${m.yourAnswer}</span></span>
+                  <span class="font-bold theme-accent-text cyrillic-text">→ ${m.subject} ${m.correctForm}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        `
+        : `<p class="mt-3 text-sm font-bold theme-success px-3 py-1.5 rounded-xl border inline-block">🎉 Ei yhtään virhettä kierroksella!</p>`;
+
+      arena.innerHTML = `
+        <div class="text-center my-auto py-4 animate-pop">
+          <div class="text-3xl mb-1">🏁</div>
+          <h2 class="text-2xl font-extrabold">Aika loppui!</h2>
+          <div class="flex justify-center gap-4 mt-3">
+            <div class="theme-elevated border px-5 py-2.5 rounded-2xl">
+              <div class="text-[11px] theme-text-muted font-bold uppercase">Pisteet</div>
+              <div class="text-2xl font-extrabold theme-accent-text">${state.sprintScore}</div>
+            </div>
+            <div class="theme-elevated border px-5 py-2.5 rounded-2xl">
+              <div class="text-[11px] theme-text-muted font-bold uppercase">Paras kombo</div>
+              <div class="text-2xl font-extrabold theme-accent-text">${state.sprintBestStreak}x</div>
+            </div>
+          </div>
+          ${missedHtml}
+          <button type="button" onclick="startSprint()" class="mt-5 theme-btn-primary font-bold px-6 py-2.5 rounded-2xl shadow-xs cursor-pointer">
+            Pelaa uudestaan ⚡
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ASPEKTI & FUTUURI -ANSA ('trap')
+    // =========================================================================
+    function renderTrapQuestion() {
+      const q = state.currentQuestion;
+      const arena = document.getElementById("game-arena");
+
+      let buttonsHtml = "";
+      if (q.type === "judge") {
+        buttonsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto mt-5">
+            <button type="button" onclick="handleTrapJudge(true, this)" class="trap-btn p-3.5 rounded-2xl border-2 theme-success font-extrabold text-base transition cursor-pointer flex items-center justify-center gap-2 hover:opacity-95">
+              <span>✅</span> Kieliopillisesti OIKEIN
+            </button>
+            <button type="button" onclick="handleTrapJudge(false, this)" class="trap-btn p-3.5 rounded-2xl border-2 theme-danger font-extrabold text-base transition cursor-pointer flex items-center justify-center gap-2 hover:opacity-95">
+              <span>🚨</span> ANSA / VÄÄRIN
+            </button>
+          </div>
+        `;
+      } else {
+        const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+        buttonsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto mt-5">
+            ${shuffled.map(opt => `
+              <button type="button" onclick="handleTrapChoose('${opt.replace(/'/g, "\\'")}', this)" class="trap-btn p-3.5 rounded-2xl border-2 theme-elevated hover:opacity-95 text-center transition cursor-pointer">
+                <span class="cyrillic-text text-lg font-bold">${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      arena.innerHTML = `
+        <div class="flex flex-col justify-between h-full animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-color);">
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold theme-danger border">🎯 Aspekti & Futuuri -ansa</span>
+            <span class="text-xs theme-text-muted font-medium">Varo буду + СВ -ansaa!</span>
+          </div>
+
+          <div class="text-center my-auto py-3 max-w-2xl mx-auto w-full">
+            <p class="text-sm font-semibold theme-text-secondary">${q.prompt}</p>
+            <div class="mt-2.5 p-4 sm:p-5 rounded-2xl theme-code-box shadow-xs">
+              <div class="cyrillic-text text-2xl sm:text-3xl font-extrabold tracking-wide">${q.statement}</div>
+              ${q.translation ? `<div class="text-xs sm:text-sm opacity-80 mt-1">${q.translation}</div>` : ""}
+              ${q.hint ? `<div class="inline-block mt-2 px-3 py-0.5 rounded-lg theme-warning border text-xs font-semibold">${q.hint}</div>` : ""}
+            </div>
+            ${buttonsHtml}
+          </div>
+
+          <div id="trap-feedback" class="hidden max-w-2xl mx-auto w-full p-4 rounded-2xl border"></div>
+        </div>
+      `;
+    }
+
+    function handleTrapJudge(userSaysCorrect, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.currentQuestion;
+      const isRight = userSaysCorrect === q.isCorrect;
+
+      recordResult(isRight);
+      document.querySelectorAll(".trap-btn").forEach(b => { b.disabled = true; });
+      if (btnEl) {
+        btnEl.classList.add(isRight ? "theme-success" : "theme-danger");
+      }
+
+      const fb = document.getElementById("trap-feedback");
+      fb.classList.remove("hidden");
+      fb.className = `max-w-2xl mx-auto w-full p-4 rounded-2xl border animate-pop ${isRight ? "theme-success" : "theme-danger"}`;
+
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base">
+              ${isRight ? "✅ Oikein tunnistettu!" : "❌ Astuit ansaan!"}
+              ${!q.isCorrect ? `<span class="block sm:inline sm:ml-2 text-xs sm:text-sm font-bold underline">Oikea muoto: <span class="cyrillic-text">${q.correctFix}</span></span>` : ""}
+            </div>
+            <p class="text-xs mt-1.5 leading-relaxed">${q.explanation}</p>
+          </div>
+          <button type="button" onclick="nextQuestion()" class="theme-btn-primary font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shrink-0 cursor-pointer self-end sm:self-center">
+            Seuraava →
+          </button>
+        </div>
+      `;
+    }
+
+    function handleTrapChoose(selected, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.currentQuestion;
+      const isRight = selected === q.correctOption;
+
+      recordResult(isRight);
+      document.querySelectorAll(".trap-btn").forEach(b => {
+        b.disabled = true;
+        const txt = b.textContent.trim();
+        if (txt === q.correctOption) {
+          b.classList.remove("theme-elevated");
+          b.classList.add("theme-success");
+        } else if (b === btnEl && !isRight) {
+          b.classList.remove("theme-elevated");
+          b.classList.add("theme-danger", "animate-shake");
+        }
+      });
+
+      const fb = document.getElementById("trap-feedback");
+      fb.classList.remove("hidden");
+      fb.className = `max-w-2xl mx-auto w-full p-4 rounded-2xl border animate-pop ${isRight ? "theme-success" : "theme-danger"}`;
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base">${isRight ? "✅ Täysin oikein!" : `❌ Oikea vastaus: <span class="cyrillic-text">${q.correctOption}</span>`}</div>
+            <p class="text-xs mt-1.5 leading-relaxed">${q.explanation}</p>
+          </div>
+          <button type="button" onclick="nextQuestion()" class="theme-btn-primary font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shrink-0 cursor-pointer self-end sm:self-center">
+            Seuraava →
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. OSAAMISREKISTERI-MODAL & MODAALIHALLINTA
+    // =========================================================================
+    function renderProgressModalContent() {
+      const body = document.getElementById("progress-modal-body");
+      const allPairs = getAllPossiblePairs();
+
+      const masteredList = [];
+      const learningList = [];
+      const unseenList = [];
+
+      allPairs.forEach(p => {
+        const entry = masteryMap[p.key];
+        if (entry?.status === "mastered") masteredList.push(p);
+        else if (entry?.status === "learning") learningList.push(p);
+        else unseenList.push(p);
+      });
+
+      body.innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3.5 rounded-2xl theme-success border">
+            <div class="text-2xl font-extrabold">${masteredList.length}</div>
+            <div class="text-xs font-bold">Osatut muodot</div>
+          </div>
+          <div class="p-3.5 rounded-2xl theme-danger border">
+            <div class="text-2xl font-extrabold">${learningList.length}</div>
+            <div class="text-xs font-bold">Ei osatut / kertauksessa</div>
+          </div>
+          <div class="p-3.5 rounded-2xl theme-subtle border">
+            <div class="text-2xl font-extrabold">${unseenList.length}</div>
+            <div class="text-xs font-bold theme-text-secondary">Vielä kokeilematta</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-extrabold mb-2">⚠️ Ei osatut / harjoiteltavat (${learningList.length})</h3>
+          ${learningList.length === 0
+            ? `<p class="text-xs theme-text-secondary theme-subtle p-3 rounded-xl border">Ei vielä virheellisiä merkintöjä.</p>`
+            : `<div class="flex flex-wrap gap-1.5">
+                ${learningList.map(p => `
+                  <button type="button" onclick="practiceSpecificPair('${p.verb.infinitive}', '${p.tense}')" class="px-2.5 py-1.5 rounded-xl theme-danger hover:opacity-90 border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                    <span class="cyrillic-text">${p.verb.infinitive}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded theme-surface border">${TENSE_LABELS[p.tense]}</span>
+                  </button>
+                `).join("")}
+              </div>`
+          }
+        </div>
+
+        <div>
+          <h3 class="text-sm font-extrabold mb-2">✅ Osatut (${masteredList.length})</h3>
+          ${masteredList.length === 0
+            ? `<p class="text-xs theme-text-secondary theme-subtle p-3 rounded-xl border">Et ole vielä merkinnyt yhtään taivutusta osatuksi.</p>`
+            : `<div class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1">
+                ${masteredList.map(p => `
+                  <span class="px-2.5 py-1 rounded-xl theme-success border text-xs font-bold flex items-center gap-1.5">
+                    <span class="cyrillic-text">${p.verb.infinitive}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded theme-surface border">${TENSE_LABELS[p.tense]}</span>
+                  </span>
+                `).join("")}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    function openProgressModal() {
+      renderProgressModalContent();
+      const modal = document.getElementById("progress-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function practiceSpecificPair(infinitive, tense) {
+      const verb = VERBS.find(v => v.infinitive === infinitive);
+      if (!verb) return;
+      toggleModal("progress-modal");
+      if (state.mode === "sprint" || state.mode === "trap") {
+        state.mode = "table";
+        saveSettingsToLocalStorage();
+        applyModeUIAndStart();
+      }
+      nextQuestion({ verb, tense });
+    }
+
+    function practiceOnlyUnmasteredFromModal() {
+      state.onlyUnmastered = true;
+      saveSettingsToLocalStorage();
+      updateHeaderMasteryUI();
+      toggleModal("progress-modal");
+      if (state.mode === "sprint") {
+        renderSprintIntro();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function resetProgressData() {
+      masteryMap = {};
+      state.score = 0;
+      state.total = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      saveMasteryToLocalStorage();
+      updateHeaderStats();
+      updateHeaderMasteryUI();
+      renderProgressModalContent();
+    }
+
+    function toggleModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      if (modal.classList.contains("hidden")) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        toggleModal(id);
+      }
+    }
+
+    // =========================================================================
+    // 11. KÄYNNISTYS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromLocalStorage();
+      setTheme(state.theme);
+      updateHeaderStats();
+      applyModeUIAndStart();
+
+      if (!state.setupCompleted) {
+        openSetupWizard(1);
+      }
+    });
+  </script>
+</body>
+</html>
