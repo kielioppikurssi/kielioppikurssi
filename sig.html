@@ -35,8 +35,6 @@ input{
     width:250px;
 }
 
-
-
 button{
     padding:10px 20px;
     font-size:18px;
@@ -47,6 +45,7 @@ button{
 #sentence{
     font-size:24px;
     margin:20px 0;
+    line-height:1.6;
 }
 
 #translation{
@@ -57,7 +56,7 @@ button{
 
 #hint{
     margin:15px 0;
-    font-style:bold;
+    font-weight:bold;
     font-size:25px;
     color:#444;
 }
@@ -99,6 +98,87 @@ button{
     background:#0055cc;
 }
 
+/* Kirjoituskentän ja väritaustan säiliö */
+.input-wrapper{
+    position:relative;
+    display:inline-block;
+    width:300px;
+    margin:0 8px;
+    vertical-align:baseline;
+}
+
+.input-backdrop,
+.inline-answer{
+    width:100%;
+    box-sizing:border-box;
+    font-size:24px;
+    font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;
+    padding:6px 4px;
+    margin:0;
+    text-align:center;
+    letter-spacing:0;
+    line-height:1.25;
+}
+
+.input-backdrop{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    color:transparent;
+    pointer-events:none;
+    white-space:pre;
+    overflow:hidden;
+    z-index:1;
+    border-bottom:3px solid transparent;
+}
+
+.inline-answer{
+    position:relative;
+    z-index:2;
+    border:none;
+    border-bottom:3px solid #000;
+    background:transparent;
+    color:#000;
+}
+
+.inline-answer:focus{
+    outline:none;
+    border-bottom:3px solid #0055cc;
+}
+
+/* Korostus taustakerroksessa: pidetään teksti näkymättömänä, vain taustaväri näkyy */
+.input-backdrop .hl-word{
+    color:transparent !important;
+    font-weight:bold;
+    border-radius:6px;
+    padding:1px 3px;
+}
+
+.controls-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:20px;
+}
+
+.toggle-label{
+    font-size:18px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    user-select:none;
+}
+
+.toggle-label input[type="checkbox"]{
+    width:20px;
+    height:20px;
+    margin:0;
+    cursor:pointer;
+}
+
 @media(max-width:700px){
 
     .home-button{
@@ -112,26 +192,14 @@ button{
         box-sizing:border-box;
     }
 
+    .input-wrapper{
+        width:100%;
+        margin:8px 0;
+    }
+
     #sentence{
         font-size:20px;
     }
-}
-
-.inline-answer{
-    width:220px;
-    font-size:24px;
-    border:none;
-    border-bottom:3px solid #000;
-    background:transparent;
-    text-align:center;
-    font-family:inherit;
-    margin:0 8px;
-}
-
-.inline-answer:focus{
-    outline:none;
-    border-bottom:3px solid #0055cc;
-
 }
 
 .pron-jag,
@@ -184,14 +252,24 @@ button{
 
 <div class="card">
 
-<label><strong>Valitse aikamuoto:</strong></label><br>
+<div class="controls-row">
+    <div>
+        <label><strong>Valitse aikamuoto:</strong></label><br>
+        <select id="tense" onchange="newTask()">
+            <option value="presens">Preesens</option>
+            <option value="preteritum">Imperfekti</option>
+            <option value="perfekt">Perfekti</option>
+            <option value="pluskvamperfekt">Pluskvamperfekti</option>
+        </select>
+    </div>
 
-<select id="tense" onchange="newTask()">
-<option value="presens">Preesens</option>
-<option value="preteritum">Imperfekti</option>
-<option value="perfekt">Perfekti</option>
-<option value="pluskvamperfekt">Pluskvamperfekti</option>
-</select>
+    <div>
+        <label class="toggle-label">
+            <input type="checkbox" id="liveColorToggle" checked onchange="updateBackdrop()">
+            <span>Lisäapu (värikoodaus) päällä</span>
+        </label>
+    </div>
+</div>
     
 <p id="instructions">
 Kirjoita annettu verbi oikeassa aikamuodossa ja sig-refleksiivipronomini tekijää vastaavassa muodossa. Apua saat <strong>Apu</strong>-napista.
@@ -238,152 +316,30 @@ const subjects=[
 ];
 
 const templates=[
-
-{
-verb:"tvätta",
-fi:"peseytyä",
-text:"___ ___ varje morgon."
-},
-
-{
-verb:"klä",
-fi:"pukea",
-text:"___ ___ snabbt."
-},
-
-{
-verb:"raka",
-fi:"ajaa parta",
-text:"___ ___ före jobbet."
-},
-
-{
-verb:"sätta",
-fi:"istuutua",
-text:"___ ___ på stolen."
-},
-
-{
-verb:"lägga",
-fi:"mennä nukkumaan",
-text:"___ ___ i sängen."
-},
-
-{
-verb:"känna",
-fi:"tuntea olonsa",
-text:"___ ___ nere."
-},
-
-{
-verb:"förbereda",
-fi:"valmistautua",
-text:"___ ___ inför provet."
-},
-
-{
-verb:"oroa",
-fi:"huolestua",
-text:"___ ___ för mycket."
-},
-
-{verb:"röra",
-fi:"liikkua",
-text:"___ ___ långsamt."
-},
-
-
-{
-verb:"skynda",
-fi:"kiirehtiä",
-text:"___ ___."
-},
-
-{
-verb:"gifta",
-fi:"mennä naimisiin",
-text:"___ ___!"
-},
-
-{
-verb:"bestämma",
-fi:"päättää",
-text:"___ ___ för att resa."
-},
-
-{
-verb:"duscha",
-fi:"käydä suihkussa",
-text:"___ ___ efter träningen."
-},
-
-{
-verb:"kamma",
-fi:"kammata",
-text:"___ ___ framför spegeln."
-},
-
-{
-verb:"sminka",
-fi:"meikata",
-text:"___ ___ på morgonen."
-},
-
-{
-verb:"presentera",
-fi:"esittäytyä",
-text:"___ ___ för gruppen."
-},
-
-{
-verb:"försvara",
-fi:"puolustautua",
-text:"___ ___ mot kritiken."
-},
-
-{
-verb:"bete",
-fi:"käyttäytyä",
-text:"___ ___ väl i skolan."
-},
-
-{
-verb:"lugna",
-fi:"rauhoittua",
-text:"___ ___ snabbt."
-},
-
-{
-verb:"anstränga",
-fi:"ponnistella",
-text:"___ ___ mycket."
-},
-
-{
-verb:"uttrycka",
-fi:"ilmaista",
-text:"___ ___ tydligt."
-},
-
-{
-verb:"koncentrera",
-fi:"keskittyä",
-text:"___ ___ på uppgiften."
-},
-
-{
-verb:"förbättra",
-fi:"parantua",
-text:"___ ___ varje dag."
-},
-
-{
-verb:"utveckla",
-fi:"kehittää",
-text:"___ ___ professionellt."
-},
-
-
+{verb:"tvätta", fi:"peseytyä", text:"___ ___ varje morgon."},
+{verb:"klä", fi:"pukea", text:"___ ___ snabbt."},
+{verb:"raka", fi:"ajaa parta", text:"___ ___ före jobbet."},
+{verb:"sätta", fi:"istuutua", text:"___ ___ på stolen."},
+{verb:"lägga", fi:"mennä nukkumaan", text:"___ ___ i sängen."},
+{verb:"känna", fi:"tuntea olonsa", text:"___ ___ nere."},
+{verb:"förbereda", fi:"valmistautua", text:"___ ___ inför provet."},
+{verb:"oroa", fi:"huolestua", text:"___ ___ för mycket."},
+{verb:"röra", fi:"liikkua", text:"___ ___ långsamt."},
+{verb:"skynda", fi:"kiirehtiä", text:"___ ___."},
+{verb:"gifta", fi:"mennä naimisiin", text:"___ ___!"},
+{verb:"bestämma", fi:"päättää", text:"___ ___ för att resa."},
+{verb:"duscha", fi:"käydä suihkussa", text:"___ ___ efter träningen."},
+{verb:"kamma", fi:"kammata", text:"___ ___ framför spegeln."},
+{verb:"sminka", fi:"meikata", text:"___ ___ på morgonen."},
+{verb:"presentera", fi:"esittäytyä", text:"___ ___ för gruppen."},
+{verb:"försvara", fi:"puolustautua", text:"___ ___ mot kritiken."},
+{verb:"bete", fi:"käyttäytyä", text:"___ ___ väl i skolan."},
+{verb:"lugna", fi:"rauhoittua", text:"___ ___ snabbt."},
+{verb:"anstränga", fi:"ponnistella", text:"___ ___ mycket."},
+{verb:"uttrycka", fi:"ilmaista", text:"___ ___ tydligt."},
+{verb:"koncentrera", fi:"keskittyä", text:"___ ___ på uppgiften."},
+{verb:"förbättra", fi:"parantua", text:"___ ___ varje dag."},
+{verb:"utveckla", fi:"kehittää", text:"___ ___ professionellt."}
 ];
 
 let current=null;
@@ -396,152 +352,30 @@ function conjugate(subject,verb,tense){
 const refl=reflexive[subject];
 
 let forms={
-
-tvätta:{
-presens:"tvättar",
-preteritum:"tvättade",
-supinum:"tvättat"
-},
-
-klä:{
-presens:"klär",
-preteritum:"klädde",
-supinum:"klätt"
-},
-
-raka:{
-presens:"rakar",
-preteritum:"rakade",
-supinum:"rakat"
-},
-
-sätta:{
-presens:"sätter",
-preteritum:"satte",
-supinum:"satt"
-},
-
-lägga:{
-presens:"lägger",
-preteritum:"lade",
-supinum:"lagt"
-},
-
-känna:{
-presens:"känner",
-preteritum:"kände",
-supinum:"känt"
-},
-
-förbereda:{
-presens:"förbereder",
-preteritum:"förberedde",
-supinum:"förberett"
-},
-
-oroa:{
-presens:"oroar",
-preteritum:"oroade",
-supinum:"oroat"
-},
-
-skynda:{
-presens:"skyndar",
-preteritum:"skyndade",
-supinum:"skyndat"
-},
-
-bestämma:{
-presens:"bestämmer",
-preteritum:"bestämde",
-supinum:"bestämt"
-},
-
-gifta:{
-presens:"gifter",
-preteritum:"gifte",
-supinum:"gift"
-},
-
-duscha:{
-presens:"duschar",
-preteritum:"duschade",
-supinum:"duschat"
-},
-
-röra:{
-presens:"rör",
-preteritum:"rörde",
-supinum:"rört"
-},
-
-kamma:{
-presens:"kammar",
-preteritum:"kammade",
-supinum:"kammat"
-},
-
-sminka:{
-presens:"sminkar",
-preteritum:"sminkade",
-supinum:"sminkat"
-},
-
-presentera:{
-presens:"presenterar",
-preteritum:"presenterade",
-supinum:"presenterat"
-},
-
-försvara:{
-presens:"försvarar",
-preteritum:"försvarade",
-supinum:"försvarat"
-},
-
-bete:{
-presens:"beter",
-preteritum:"betedde",
-supinum:"betett"
-},
-
-lugna:{
-presens:"lugnar",
-preteritum:"lugnade",
-supinum:"lugnat"
-},
-
-anstränga:{
-presens:"anstränger",
-preteritum:"ansträngde",
-supinum:"ansträngt"
-},
-
-uttrycka:{
-presens:"uttrycker",
-preteritum:"uttryckte",
-supinum:"uttryckt"
-},
-
-
-koncentrera:{
-presens:"koncentrerar",
-preteritum:"koncentrerade",
-supinum:"koncentrerat"
-},
-
-förbättra:{
-presens:"förbättrar",
-preteritum:"förbättrade",
-supinum:"förbättrat"
-},
-
-utveckla:{
-presens:"utvecklar",
-preteritum:"utvecklade",
-supinum:"utvecklat"
-},
-
+tvätta:{presens:"tvättar", preteritum:"tvättade", supinum:"tvättat"},
+klä:{presens:"klär", preteritum:"klädde", supinum:"klätt"},
+raka:{presens:"rakar", preteritum:"rakade", supinum:"rakat"},
+sätta:{presens:"sätter", preteritum:"satte", supinum:"satt"},
+lägga:{presens:"lägger", preteritum:"lade", supinum:"lagt"},
+känna:{presens:"känner", preteritum:"kände", supinum:"känt"},
+förbereda:{presens:"förbereder", preteritum:"förberedde", supinum:"förberett"},
+oroa:{presens:"oroar", preteritum:"oroade", supinum:"oroat"},
+skynda:{presens:"skyndar", preteritum:"skyndade", supinum:"skyndat"},
+bestämma:{presens:"bestämmer", preteritum:"bestämde", supinum:"bestämt"},
+gifta:{presens:"gifter", preteritum:"gifte", supinum:"gift"},
+duscha:{presens:"duschar", preteritum:"duschade", supinum:"duschat"},
+röra:{presens:"rör", preteritum:"rörde", supinum:"rört"},
+kamma:{presens:"kammar", preteritum:"kammade", supinum:"kammat"},
+sminka:{presens:"sminkar", preteritum:"sminkade", supinum:"sminkat"},
+presentera:{presens:"presenterar", preteritum:"presenterade", supinum:"presenterat"},
+försvara:{presens:"försvarar", preteritum:"försvarade", supinum:"försvarat"},
+bete:{presens:"beter", preteritum:"betedde", supinum:"betett"},
+lugna:{presens:"lugnar", preteritum:"lugnade", supinum:"lugnat"},
+anstränga:{presens:"anstränger", preteritum:"ansträngde", supinum:"ansträngt"},
+uttrycka:{presens:"uttrycker", preteritum:"uttryckte", supinum:"uttryckt"},
+koncentrera:{presens:"koncentrerar", preteritum:"koncentrerade", supinum:"koncentrerat"},
+förbättra:{presens:"förbättrar", preteritum:"förbättrade", supinum:"förbättrat"},
+utveckla:{presens:"utvecklar", preteritum:"utvecklade", supinum:"utvecklat"}
 };
 
 const f=forms[verb];
@@ -559,15 +393,6 @@ if(tense==="pluskvamperfekt")
 return `hade ${f.supinum} ${refl}`;
 }
 
-function tenseFinnish(t){
-
-if(t==="presens") return "Preesens";
-if(t==="preteritum") return "Imperfekti";
-if(t==="perfekt") return "Perfekti";
-return "Pluskvamperfekti";
-}
-
-
 const subjectClasses = {
     jag:"pron-jag",
     du:"pron-du",
@@ -577,6 +402,83 @@ const subjectClasses = {
     vi:"pron-vi",
     ni:"pron-ni"
 };
+
+function getPronounColorClass(word) {
+    const w = word.toLowerCase();
+    if (!w) return "";
+
+    const pronMap = [
+        { target: "mig", cls: "pron-mig" },
+        { target: "dig", cls: "pron-dig" },
+        { target: "sig", cls: "pron-sig" },
+        { target: "oss", cls: "pron-oss" },
+        { target: "er",  cls: "pron-er"  }
+    ];
+
+    for (const item of pronMap) {
+        if (item.target.startsWith(w)) {
+            return item.cls;
+        }
+    }
+    return "";
+}
+
+function escapeHtml(str) {
+    return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+function updateBackdrop() {
+    const input = document.getElementById("answer");
+    const backdrop = document.getElementById("answerBackdrop");
+    const toggle = document.getElementById("liveColorToggle");
+
+    if (!input || !backdrop) return;
+
+    const val = input.value;
+
+    if (!toggle || !toggle.checked) {
+        backdrop.innerHTML = escapeHtml(val);
+        return;
+    }
+
+    const tense = current ? current.tense : "presens";
+    const expectedPronounIndex = (tense === "perfekt" || tense === "pluskvamperfekt") ? 2 : 1;
+
+    const tokens = val.split(/(\s+)/);
+    let wordCounter = 0;
+
+    const html = tokens.map(token => {
+        if (/^\s+$/.test(token) || token === "") {
+            return escapeHtml(token);
+        }
+
+        const currentWordIndex = wordCounter;
+        wordCounter++;
+
+        if (currentWordIndex === expectedPronounIndex) {
+            const colorClass = getPronounColorClass(token);
+            if (colorClass) {
+                return `<span class="hl-word ${colorClass}">${escapeHtml(token)}</span>`;
+            }
+        }
+
+        return escapeHtml(token);
+    }).join("");
+
+    backdrop.innerHTML = html;
+    backdrop.scrollLeft = input.scrollLeft;
+}
+
+function syncScroll() {
+    const input = document.getElementById("answer");
+    const backdrop = document.getElementById("answerBackdrop");
+    if (input && backdrop) {
+        backdrop.scrollLeft = input.scrollLeft;
+    }
+}
 
 function newTask(){
 
@@ -607,7 +509,10 @@ document.getElementById("sentence").innerHTML =
 <span class="${subjectClasses[subject]}">
 ${displaySubject}
 </span>
-<input id="answer" class="inline-answer" autocomplete="off">
+<span class="input-wrapper">
+    <span id="answerBackdrop" class="input-backdrop" aria-hidden="true"></span>
+    <input id="answer" class="inline-answer" autocomplete="off" oninput="updateBackdrop()" onscroll="syncScroll()">
+</span>
 ${ending}
 `;
 
@@ -625,13 +530,14 @@ setTimeout(() => {
     document.getElementById("answer").focus();
 }, 10);
 
-
 }
+
 function checkAnswer(){
 
 const user =
 document.getElementById("answer").value
 .trim()
+.replace(/\s+/g, " ")
 .toLowerCase();
 
 const correct =
@@ -659,6 +565,7 @@ if(user === correct){
 
 waitingForNext = true;
 }
+
 document.addEventListener("keydown", function(e){
 
     if(e.key !== "Enter") return;
@@ -683,7 +590,7 @@ function toggleHelp(){
         popup.style.display === "block"
         ? "none"
         : "block";
-waitingForNext = false;
+    waitingForNext = false;
 
 };
 
@@ -706,56 +613,15 @@ width:90%;
 
 <h2>Refleksiivipronominit</h2>
 
-
-
 <p>
-
-<span class="pron-jag">Jag</span>
-→
-<span class="pron-mig">mig</span>
-
-<br><br>
-
-<span class="pron-du">Du</span>
-→
-<span class="pron-dig">dig</span>
-
-<br><br>
-
-<span class="pron-sig">Han</span>
-→
-<span class="pron-sig">sig</span>
-
-<br><br>
-
-<span class="pron-sig">Hon</span>
-→
-<span class="pron-sig">sig</span>
-
-<br><br>
-
-<span class="pron-sig">Hen</span>
-→
-<span class="pron-sig">sig</span>
-
-<br><br>
-
-<span class="pron-vi">Vi</span>
-→
-<span class="pron-oss">oss</span>
-
-<br><br>
-
-<span class="pron-ni">Ni</span>
-→
-<span class="pron-er">er</span>
-
-<br><br>
-
-<span class="pron-sig">De</span>
-→
-<span class="pron-sig">sig</span>
-
+<span class="pron-jag">Jag</span> → <span class="pron-mig">mig</span><br><br>
+<span class="pron-du">Du</span> → <span class="pron-dig">dig</span><br><br>
+<span class="pron-sig">Han</span> → <span class="pron-sig">sig</span><br><br>
+<span class="pron-sig">Hon</span> → <span class="pron-sig">sig</span><br><br>
+<span class="pron-sig">Hen</span> → <span class="pron-sig">sig</span><br><br>
+<span class="pron-vi">Vi</span> → <span class="pron-oss">oss</span><br><br>
+<span class="pron-ni">Ni</span> → <span class="pron-er">er</span><br><br>
+<span class="pron-sig">De</span> → <span class="pron-sig">sig</span>
 </p>
 <button onclick="toggleHelp()">Sulje</button>
 
