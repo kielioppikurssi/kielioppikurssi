@@ -95,13 +95,104 @@ h2 {
     font-size: 14px;
 }
 
-/* Tavoitteellisen opiskelun laatikko */
+/* Tavoitteellisen opiskelun laatikko & RUB14-paneeli */
 .goal-panel {
     background: #ffffff;
     border: 2px solid #0051ba;
     border-radius: 16px;
     padding: 18px;
     margin-top: 15px;
+}
+
+.rub14-panel {
+    background: #ffffff;
+    border: 2px solid #fecc00;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.rub14-range-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: #fefce8;
+    border: 1px solid #fde047;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.rub14-picker-list {
+    max-height: 330px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    margin-top: 10px;
+}
+
+.rub14-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    font-size: 14px;
+}
+
+.rub14-item:hover {
+    background: #f8fafc;
+}
+
+.rub14-item.selected {
+    background: #eff6ff;
+}
+
+.rub14-item.derived-verb {
+    padding-left: 30px;
+    background: #fcfcfd;
+}
+
+.rub14-item.derived-verb.selected {
+    background: #f0f7ff;
+}
+
+.rub14-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.rub14-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #0051ba;
+    cursor: pointer;
+}
+
+.rub14-sv {
+    font-weight: bold;
+    color: #002e66;
+    min-width: 190px;
+}
+
+.rub14-root-tag {
+    font-size: 11px;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+
+.rub14-fi {
+    color: #334155;
 }
 
 .goal-header {
@@ -194,6 +285,12 @@ h2 {
     border: 1px solid #cbd5e1;
 }
 
+.badge-rub14 {
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #facc15;
+}
+
 select {
     padding: 10px 14px;
     border-radius: 10px;
@@ -227,6 +324,12 @@ select {
 .btn:hover {
     background: #003366;
     transform: translateY(-2px);
+}
+
+.btn-sm {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 10px;
 }
 
 .btn-secondary {
@@ -404,7 +507,7 @@ input[type="text"]:focus {
     color: #fecc00;
 }
 
-/* Popup - Ei sumennusta, jotta taustalta voi luntata! */
+/* Popup */
 .popup {
     display: none;
     position: fixed;
@@ -492,6 +595,41 @@ input[type="text"]:focus {
             </select>
         </div>
 
+        <!-- RUB14-HARJOITTELU -->
+        <div class="rub14-panel">
+            <div class="goal-header" style="margin-bottom: 10px;">
+                <label class="goal-toggle" style="background: #fef9c3; border-color: #facc15;">
+                    <input type="checkbox" id="rub14Toggle" onchange="toggleRub14Mode()">
+                    📚 RUB14-sanakoeharjoittelu (valitse sanakokeen verbit)
+                </label>
+                <div>
+                    <span class="badge badge-rub14">Valittu sanakokeeseen: <span id="rub14SelectedCount">0</span> / <span id="rub14TotalCount">0</span></span>
+                </div>
+            </div>
+
+            <div id="rub14Controls" style="display: none;">
+                <div class="rub14-range-box">
+                    <label for="rub14Start" style="font-weight: bold; color: #002e66; font-size: 14px;">Väli sanakoelistalta:</label>
+                    <select id="rub14Start"></select>
+                    <span style="font-weight: bold; color: #475569;">–</span>
+                    <select id="rub14End"></select>
+                    <button type="button" class="btn btn-sm" onclick="selectRub14Range()">✅ Valitse väli</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="applyPresetRange('be', 'frysa')">Esim. be–frysa</button>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="selectAllRub14(true)">Valitse kaikki</button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="selectAllRub14(false)">Tyhjennä valinnat</button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleRub14Picker()">📋 Näytä / piilota lista</button>
+                    </div>
+                    <span style="font-size: 13px; color: #475569;">Aakkosjärjestys; etuliitteet tulevat vasta perusverbinsä jälkeen.</span>
+                </div>
+
+                <div id="rub14PickerList" class="rub14-picker-list"></div>
+            </div>
+        </div>
+
         <!-- TAVOITTEELLISEN OPISKELUN TILA -->
         <div class="goal-panel">
             <div class="goal-header">
@@ -544,7 +682,10 @@ input[type="text"]:focus {
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #eef2ff; padding-bottom: 8px; margin-bottom: 15px;">
             <h2 id="exerciseTitle" style="border: none; margin: 0; padding: 0;">Taivutusharjoitus</h2>
-            <span id="modeIndicator" class="badge badge-mastered">🎯 Tavoitetila aktiivinen</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span id="rub14Badge" class="badge badge-rub14" style="display: none;">📚 RUB14-sanakoe</span>
+                <span id="modeIndicator" class="badge badge-mastered">🎯 Tavoitetila aktiivinen</span>
+            </div>
         </div>
 
         <div class="settings-row">
@@ -774,9 +915,18 @@ const verbs = [
 ];
 
 const STORAGE_KEY = 'irreg_verb_progress_v1';
+const RUB14_SELECTED_KEY = 'rub14_selected_verbs_v1';
+const RUB14_ACTIVE_KEY = 'rub14_active_v1';
+
 let verbProgress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 let goalMode = localStorage.getItem('irreg_verb_goal_mode') !== 'false';
+let rub14Active = localStorage.getItem(RUB14_ACTIVE_KEY) === 'true';
+let rub14SelectedIds = JSON.parse(localStorage.getItem(RUB14_SELECTED_KEY) || '[]');
+
 document.getElementById('goalModeToggle').checked = goalMode;
+document.getElementById('rub14Toggle').checked = rub14Active;
+document.getElementById('rub14Controls').style.display = rub14Active ? 'block' : 'none';
+document.getElementById('rub14Badge').style.display = rub14Active ? 'inline-flex' : 'none';
 
 let totalScore = 0;
 let streak = 0;
@@ -789,13 +939,273 @@ let roundChecked = false;
 document.getElementById('bestStreak').textContent = bestStreak;
 
 function getVerbId(verb) {
-    // Käytetään muotojen yhdistelmää yksilöivänä avaimena (toimii myös "-, måste, måste, -" -verbeillä)
-    return `${verb.level}_${verb.forms.join('_')}`;
+    return `${verb.forms.join('_')}_${verb.fi}`;
+}
+
+function getSwedishHeadword(verb) {
+    const base = verb.forms[0] && verb.forms[0] !== '-' ? verb.forms[0] : verb.forms[1];
+    return base.trim().toLowerCase();
+}
+
+function getUniqueVerbs() {
+    const seen = new Set();
+    const unique = [];
+    for (const v of verbs) {
+        const key = `${v.forms.map(f => f.trim().toLowerCase()).join('|')}__${v.fi.trim().toLowerCase()}`;
+        if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(v);
+        }
+    }
+    return unique;
+}
+
+const KNOWN_ROOTS = [
+    "bära", "bjuda", "bryta", "dra", "fara", "finna", "finnas", "flyga", "flyta",
+    "frysa", "få", "ge", "gripa", "gråta", "gå", "göra", "ha", "heta", "hinna",
+    "hålla", "kliva", "knyta", "komma", "kunna", "le", "lida", "ligga", "ljuga",
+    "låta", "lägga", "måste", "njuta", "rida", "rinna", "riva", "se", "sitta",
+    "sjunga", "sjunka", "skina", "skjuta", "ska", "skriva", "skrika", "sluta",
+    "slå", "slåss", "sova", "spricka", "sprida", "springa", "sticka", "stiga",
+    "stjäla", "stryka", "stå", "suga", "svika", "svära", "säga", "sälja", "sätta",
+    "ta", "vara", "veta", "vika", "vilja", "vinna", "välja", "vänja", "äta",
+    "be", "binda", "bita", "bli", "brinna", "brista", "böra", "duga", "dyka",
+    "dö", "dölja", "falla", "försvinna"
+];
+
+function getRootVerbKey(verb) {
+    const head = getSwedishHeadword(verb);
+    const firstWord = head.split(/\s+/)[0];
+
+    if (KNOWN_ROOTS.includes(firstWord)) {
+        return firstWord;
+    }
+
+    let bestMatch = firstWord;
+    for (const root of KNOWN_ROOTS) {
+        if (firstWord.endsWith(root) && firstWord !== root && root.length > bestMatch.length) {
+            bestMatch = root;
+        }
+    }
+    return bestMatch;
+}
+
+function isPrefixedDerivative(verb) {
+    const head = getSwedishHeadword(verb);
+    const root = getRootVerbKey(verb);
+    const firstWord = head.split(/\s+/)[0];
+    return head !== root && firstWord !== root && firstWord.endsWith(root);
+}
+
+// 1) Järjestetään verbit ruotsalaisiin aakkosiin (be on ensimmäinen).
+// 2) Etuliitteelliset johdosverbit (angå, förutse jne.) otetaan pois omalta aakkospaikaltaan
+//    ja sijoitetaan heti kyseisen perusverbin (gå, se jne.) ja sen partikkelimuotojen perään.
+function getRub14OrderedVerbs() {
+    const alphaSorted = getUniqueVerbs().sort((a, b) => {
+        const cmp = getSwedishHeadword(a).localeCompare(getSwedishHeadword(b), 'sv');
+        return cmp !== 0 ? cmp : a.fi.localeCompare(b.fi, 'fi');
+    });
+
+    const derivativesByRoot = new Map();
+    const nonDerivedVerbs = [];
+
+    for (const v of alphaSorted) {
+        if (isPrefixedDerivative(v)) {
+            const root = getRootVerbKey(v);
+            if (!derivativesByRoot.has(root)) {
+                derivativesByRoot.set(root, []);
+            }
+            derivativesByRoot.get(root).push(v);
+        } else {
+            nonDerivedVerbs.push(v);
+        }
+    }
+
+    const result = [];
+    const insertedRoots = new Set();
+
+    for (let i = 0; i < nonDerivedVerbs.length; i++) {
+        const v = nonDerivedVerbs[i];
+        const root = getRootVerbKey(v);
+        result.push(v);
+
+        // Tarkistetaan onko seuraava nonDerivedVerb samaa perusverbiä (esim. "se" -> "se upp")
+        const nextVerb = nonDerivedVerbs[i + 1];
+        const nextSameRoot = nextVerb && getRootVerbKey(nextVerb) === root;
+
+        if (!nextSameRoot && !insertedRoots.has(root) && derivativesByRoot.has(root)) {
+            insertedRoots.add(root);
+            result.push(...derivativesByRoot.get(root));
+        }
+    }
+
+    for (const [, list] of derivativesByRoot.entries()) {
+        for (const v of list) {
+            if (!result.includes(v)) {
+                result.push(v);
+            }
+        }
+    }
+
+    return result;
+}
+
+function saveRub14Selection() {
+    localStorage.setItem(RUB14_SELECTED_KEY, JSON.stringify(rub14SelectedIds));
+    updateRub14CountUI();
+}
+
+function updateRub14CountUI() {
+    const allOrdered = getRub14OrderedVerbs();
+    const validIds = new Set(allOrdered.map(v => getVerbId(v)));
+    rub14SelectedIds = rub14SelectedIds.filter(id => validIds.has(id));
+    document.getElementById('rub14SelectedCount').textContent = rub14SelectedIds.length;
+    document.getElementById('rub14TotalCount').textContent = allOrdered.length;
+}
+
+function initRub14Picker() {
+    const allOrdered = getRub14OrderedVerbs();
+    const startSel = document.getElementById('rub14Start');
+    const endSel = document.getElementById('rub14End');
+
+    startSel.innerHTML = '';
+    endSel.innerHTML = '';
+
+    allOrdered.forEach((v, idx) => {
+        const key = getSwedishHeadword(v);
+        const root = getRootVerbKey(v);
+        const suffix = isPrefixedDerivative(v) ? ` [← ${root}]` : '';
+        const label = `${idx + 1}. ${key}${suffix} (${v.fi})`;
+
+        const opt1 = document.createElement('option');
+        opt1.value = idx;
+        opt1.textContent = label;
+        startSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = idx;
+        opt2.textContent = label;
+        endSel.appendChild(opt2);
+    });
+
+    const beIdx = allOrdered.findIndex(v => getSwedishHeadword(v) === 'be');
+    const frysaIdx = allOrdered.findIndex(v => getSwedishHeadword(v) === 'frysa');
+    if (beIdx !== -1) startSel.value = beIdx;
+    if (frysaIdx !== -1) endSel.value = frysaIdx;
+
+    renderRub14List();
+    updateRub14CountUI();
+}
+
+function renderRub14List() {
+    const allOrdered = getRub14OrderedVerbs();
+    const listEl = document.getElementById('rub14PickerList');
+    const selectedSet = new Set(rub14SelectedIds);
+
+    listEl.innerHTML = allOrdered.map((v, idx) => {
+        const id = getVerbId(v);
+        const checked = selectedSet.has(id);
+        const st = getVerbStatus(v);
+        const stIcon = st === 'mastered' ? '✅' : (st === 'struggling' ? '⚠️' : '⚪');
+        const root = getRootVerbKey(v);
+        const derived = isPrefixedDerivative(v);
+        const displaySv = v.forms.join(', ');
+
+        return `
+            <label class="rub14-item ${checked ? 'selected' : ''} ${derived ? 'derived-verb' : ''}">
+                <span class="rub14-item-left">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleRub14('${id.replace(/'/g, "\\'")}', this.checked)">
+                    <span style="color:#64748b; font-size:12px; min-width:30px;">${idx + 1}.</span>
+                    <span class="rub14-sv">${displaySv}</span>
+                    ${derived ? `<span class="rub14-root-tag">johdos: ${root}</span>` : ''}
+                    <span class="rub14-fi">${v.fi}</span>
+                </span>
+                <span>${stIcon}</span>
+            </label>
+        `;
+    }).join('');
+}
+
+function toggleSingleRub14(id, isChecked) {
+    if (isChecked) {
+        if (!rub14SelectedIds.includes(id)) rub14SelectedIds.push(id);
+    } else {
+        rub14SelectedIds = rub14SelectedIds.filter(item => item !== id);
+    }
+    saveRub14Selection();
+    renderRub14List();
+    if (rub14Active) {
+        updateProgressUI();
+        buildVerbList();
+        createMCQuiz();
+        nextRound();
+    }
+}
+
+function selectRub14Range() {
+    const allOrdered = getRub14OrderedVerbs();
+    let i1 = parseInt(document.getElementById('rub14Start').value, 10);
+    let i2 = parseInt(document.getElementById('rub14End').value, 10);
+    if (i1 > i2) {
+        const tmp = i1;
+        i1 = i2;
+        i2 = tmp;
+    }
+
+    const rangeIds = allOrdered.slice(i1, i2 + 1).map(v => getVerbId(v));
+    const merged = new Set([...rub14SelectedIds, ...rangeIds]);
+    rub14SelectedIds = [...merged];
+
+    saveRub14Selection();
+    renderRub14List();
+    if (rub14Active) {
+        updateProgressUI();
+        buildVerbList();
+        createMCQuiz();
+        nextRound();
+    }
+}
+
+function applyPresetRange(startWord, endWord) {
+    const allOrdered = getRub14OrderedVerbs();
+    const sIdx = allOrdered.findIndex(v => getSwedishHeadword(v) === startWord.toLowerCase());
+    const eIdx = allOrdered.findIndex(v => getSwedishHeadword(v) === endWord.toLowerCase());
+    if (sIdx !== -1 && eIdx !== -1) {
+        document.getElementById('rub14Start').value = Math.min(sIdx, eIdx);
+        document.getElementById('rub14End').value = Math.max(sIdx, eIdx);
+        selectRub14Range();
+    }
+}
+
+function selectAllRub14(selectAll) {
+    const allOrdered = getRub14OrderedVerbs();
+    rub14SelectedIds = selectAll ? allOrdered.map(v => getVerbId(v)) : [];
+    saveRub14Selection();
+    renderRub14List();
+    if (rub14Active) {
+        updateProgressUI();
+        buildVerbList();
+        createMCQuiz();
+        nextRound();
+    }
+}
+
+function toggleRub14Picker() {
+    const picker = document.getElementById('rub14PickerList');
+    picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleRub14Mode() {
+    rub14Active = document.getElementById('rub14Toggle').checked;
+    localStorage.setItem(RUB14_ACTIVE_KEY, rub14Active);
+    document.getElementById('rub14Controls').style.display = rub14Active ? 'block' : 'none';
+    document.getElementById('rub14Badge').style.display = rub14Active ? 'inline-flex' : 'none';
+    refreshAll();
 }
 
 function getVerbStatus(verb) {
     const id = getVerbId(verb);
-    return verbProgress[id]?.status || 'new'; // 'new' | 'struggling' | 'mastered'
+    return verbProgress[id]?.status || 'new';
 }
 
 function setVerbStatus(verb, status) {
@@ -809,6 +1219,7 @@ function setVerbStatus(verb, status) {
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(verbProgress));
     updateProgressUI();
+    renderRub14List();
 }
 
 function updateProgressUI() {
@@ -861,6 +1272,7 @@ function resetProgress() {
     verbProgress = {};
     localStorage.removeItem(STORAGE_KEY);
     updateProgressUI();
+    renderRub14List();
     buildVerbList();
     nextRound();
     showPopup("🔄 Edistyminen nollattu", "Kaikki verbit on palautettu alkutilaan. Onnea uuteen kierrokseen!");
@@ -869,7 +1281,6 @@ function resetProgress() {
 function speakVerb(formsArr) {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    // Suodatetaan pelkät viivat "-" pois ennen ääneen lukemista
     const cleanText = formsArr.filter(f => f !== "-").join(', ');
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = 'sv-SE';
@@ -924,6 +1335,10 @@ function shuffle(arr){
 }
 
 function getFilteredVerbs(){
+    if (rub14Active) {
+        const selectedSet = new Set(rub14SelectedIds);
+        return getRub14OrderedVerbs().filter(v => selectedSet.has(getVerbId(v)));
+    }
     const level = document.getElementById("verbLevel").value;
     if(level==="all"){
         return verbs;
@@ -936,7 +1351,6 @@ function selectVerbsForRound(available, count) {
         return shuffle(available).slice(0, count);
     }
 
-    // Tavoitteellinen opiskelu: priorisoidaan hankalat, sitten uudet, lopuksi kerrataan osattuja
     const struggling = shuffle(available.filter(v => getVerbStatus(v) === 'struggling'));
     const fresh = shuffle(available.filter(v => getVerbStatus(v) === 'new'));
     const mastered = shuffle(available.filter(v => getVerbStatus(v) === 'mastered'));
@@ -946,6 +1360,7 @@ function selectVerbsForRound(available, count) {
 }
 
 function refreshAll(){
+    updateRub14CountUI();
     updateProgressUI();
     buildVerbList();
     createMCQuiz();
@@ -963,9 +1378,19 @@ function nextRound(){
     ? `<tr><th>Suomi</th><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th></tr>`
     : `<tr><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th><th>Suomennos</th></tr>`;
 
-    currentSet = selectVerbsForRound(available, count);
     const tbody = document.getElementById("quizBody");
     tbody.innerHTML = "";
+
+    if (available.length === 0) {
+        currentSet = [];
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#991b1b; font-weight:bold;">
+            ${rub14Active ? "RUB14-sanakoelistalta ei ole valittu yhtään verbiä. Valitse verbejä yllä olevasta RUB14-paneelista!" : "Valitussa luokassa ei ole verbejä."}
+        </td></tr>`;
+        document.getElementById("feedback").textContent = "";
+        return;
+    }
+
+    currentSet = selectVerbsForRound(available, count);
 
     currentSet.forEach((verb,row)=>{
         let tr = document.createElement("tr");
@@ -1028,7 +1453,7 @@ function checkAnswers(){
 
     let points = 0;
     const mode = document.getElementById("exerciseMode").value;
-    const count = parseInt(document.getElementById("verbCount").value);
+    const count = currentSet.length;
     let roundWrongVerbs = [];
     let verbResults = new Array(currentSet.length).fill(true);
 
@@ -1064,7 +1489,6 @@ function checkAnswers(){
         }
     });
 
-    // Päivitetään kunkin verbin osaamistila localStorageen (vain kerran per kierros)
     if (!roundChecked) {
         currentSet.forEach((verb, idx) => {
             if (verbResults[idx]) {
@@ -1082,14 +1506,13 @@ function checkAnswers(){
 
     let maxPoints = mode==="sv-forms" ? count * 4 : count;
 
-    // Tarkistetaan onko koko valittu verbipaketti nyt osattu!
     const allNowMastered = available.length > 0 && available.every(v => getVerbStatus(v) === 'mastered');
     
     if(points === maxPoints){
         playSuccessSound();
         streak++;
         if (goalMode && allNowMastered) {
-            showPopup("🎓 Tavoite saavutettu! | Målet nått!", `Olet oppinut kaikki ${available.length} valitun tason verbiä! Mahtava suoritus!`);
+            showPopup("🎓 Tavoite saavutettu! | Målet nått!", `Olet oppinut kaikki ${available.length} valitun verbin pakettia! Mahtava suoritus!`);
         } else {
             showPopup("🏆 Täydellistä! | Perfekt!", `${points}/${maxPoints} pistettä. Verbit merkitty osatuiksi!`);
         }
@@ -1185,7 +1608,7 @@ function buildVerbList(){
     }else if(mode==="status"){
         sorted.sort((a,b)=> statusOrder[getVerbStatus(a)] - statusOrder[getVerbStatus(b)] || a.fi.localeCompare(b.fi,"fi"));
     }else{
-        sorted.sort((a,b)=> a.forms[0].localeCompare(b.forms[0],"sv"));
+        sorted.sort((a,b)=> getSwedishHeadword(a).localeCompare(getSwedishHeadword(b),"sv"));
     }
 
     const container = document.getElementById("verbList");
@@ -1220,19 +1643,21 @@ function createMCQuiz(){
     mcChecked = false;
     currentDirection = document.getElementById("mcDirection").value;
     const filtered = getFilteredVerbs().filter(v => v.forms[0] !== "-");
+    const distractorPool = getUniqueVerbs().filter(v => v.forms[0] !== "-");
     
-    if(filtered.length < 3){
-        box.innerHTML = "<p>Valitussa luokassa pitää olla vähintään 3 verbiä.</p>";
+    if(filtered.length === 0){
+        box.innerHTML = "<p>Valitse ensin vähintään yksi verbi harjoiteltavaksi.</p>";
         return;
     }
 
-    currentMC = selectVerbsForRound(filtered, 5);
+    currentMC = selectVerbsForRound(filtered, Math.min(5, filtered.length));
     let html = "";
 
     currentMC.forEach((verb,i)=>{
         const correct = currentDirection === "fi-sv" ? verb.forms[0] : verb.fi;
-        const wrong1 = shuffle(filtered.filter(v=>v!==verb))[0];
-        const wrong2 = shuffle(filtered.filter(v=>v!==verb))[1];
+        const pool = distractorPool.filter(v => v !== verb && (currentDirection === "fi-sv" ? v.forms[0] !== correct : v.fi !== correct));
+        const wrong1 = shuffle(pool)[0] || verb;
+        const wrong2 = shuffle(pool.filter(v => v !== wrong1))[0] || wrong1;
 
         const choices = shuffle([
             correct,
@@ -1273,7 +1698,7 @@ function closePopup(){
 }
 
 function checkMC(){
-    if(mcChecked) return;
+    if(mcChecked || currentMC.length === 0) return;
     mcChecked = true;
     let points = 0;
 
@@ -1294,7 +1719,6 @@ function checkMC(){
                 }else{
                     label.style.background = "#fee2e2";
                     label.style.borderColor = "#f87171";
-                    // Jos monivalinta menee väärin, merkitään verbi harjoiteltavaksi
                     setVerbStatus(verb, 'struggling');
                 }
             }
@@ -1304,11 +1728,12 @@ function checkMC(){
     buildVerbList();
     totalScore += points;
     document.getElementById("totalScore").textContent = totalScore;
-    document.getElementById("mcResult").textContent = `Monivalinnan tulos: ${points}/5 pistettä`;
-    if(points === 5) playSuccessSound();
+    document.getElementById("mcResult").textContent = `Monivalinnan tulos: ${points}/${currentMC.length} pistettä`;
+    if(points === currentMC.length) playSuccessSound();
     else playErrorSound();
 }
 
+initRub14Picker();
 refreshAll();
 </script>
 </body>
