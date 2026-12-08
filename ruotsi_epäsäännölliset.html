@@ -28,7 +28,7 @@ body {
     width: 100%;
     margin: 0 auto;
     position: relative;
-    padding-bottom: 60px;
+    padding-bottom: 70px;
 }
 
 .home-button {
@@ -95,6 +95,105 @@ h2 {
     font-size: 14px;
 }
 
+/* Tavoitteellisen opiskelun laatikko */
+.goal-panel {
+    background: #ffffff;
+    border: 2px solid #0051ba;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.goal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    color: #002e66;
+    font-size: 16px;
+    cursor: pointer;
+    background: #eff6ff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+}
+
+.goal-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: #0051ba;
+    cursor: pointer;
+}
+
+.progress-wrapper {
+    width: 100%;
+    height: 18px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+    border: 1px solid #cbd5e1;
+}
+
+.progress-mastered {
+    background: #22c55e;
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.progress-struggling {
+    background: #f59e0b;
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.goal-stats {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-mastered {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.badge-struggling {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.badge-new {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
 select {
     padding: 10px 14px;
     border-radius: 10px;
@@ -139,6 +238,35 @@ select {
 
 .btn-secondary:hover {
     background: #cbd5e1;
+}
+
+.btn-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    padding: 8px 14px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.btn-danger:hover {
+    background: #fecaca;
+}
+
+.audio-btn {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0051ba;
+    border-radius: 6px;
+    padding: 3px 7px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 6px;
+    transition: background 0.15s;
+}
+
+.audio-btn:hover {
+    background: #dbeafe;
 }
 
 /* Monivalinnat */
@@ -263,8 +391,9 @@ input[type="text"]:focus {
     padding: 12px 20px;
     display: flex;
     justify-content: center;
-    gap: 30px;
-    font-size: 16px;
+    gap: 25px;
+    flex-wrap: wrap;
+    font-size: 15px;
     font-weight: bold;
     z-index: 1000;
     border-top: 2px solid #fecc00;
@@ -362,6 +491,33 @@ input[type="text"]:focus {
                 <option value="all">Olen kovis ja osaan kaiken 🎅 kaikki verbit</option>
             </select>
         </div>
+
+        <!-- TAVOITTEELLISEN OPISKELUN TILA -->
+        <div class="goal-panel">
+            <div class="goal-header">
+                <label class="goal-toggle">
+                    <input type="checkbox" id="goalModeToggle" checked onchange="toggleGoalMode()">
+                    🎯 Tavoitteellisen opiskelun tila (painottaa uusia & hankalia verbejä)
+                </label>
+                <button class="btn btn-danger" onclick="resetProgress()">🗑️ Nollaa edistyminen (Reset)</button>
+            </div>
+
+            <div class="progress-wrapper" title="Vihreä: Osattu | Keltainen: Harjoiteltava | Harmaa: Uusi">
+                <div id="barMastered" class="progress-mastered" style="width: 0%;"></div>
+                <div id="barStruggling" class="progress-struggling" style="width: 0%;"></div>
+            </div>
+
+            <div class="goal-stats">
+                <div>
+                    <span class="badge badge-mastered">✅ Osattu: <span id="statMastered">0</span></span>
+                    <span class="badge badge-struggling">⚠️ Hankalat: <span id="statStruggling">0</span></span>
+                    <span class="badge badge-new">⚪ Uudet: <span id="statNew">0</span></span>
+                </div>
+                <div style="font-weight: bold; color: #0051ba;" id="goalSummaryText">
+                    Valmiusaste: 0 %
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Monivalinta-osio -->
@@ -386,17 +542,19 @@ input[type="text"]:focus {
 
     <!-- Taivutusharjoitus -->
     <div class="card">
-        <h2 id="exerciseTitle">Taivutusharjoitus</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #eef2ff; padding-bottom: 8px; margin-bottom: 15px;">
+            <h2 id="exerciseTitle" style="border: none; margin: 0; padding: 0;">Taivutusharjoitus</h2>
+            <span id="modeIndicator" class="badge badge-mastered">🎯 Tavoitetila aktiivinen</span>
+        </div>
+
         <div class="settings-row">
             <label for="exerciseMode">Harjoitustila:</label>
             <select id="exerciseMode" onchange="nextRound()">
                 <option value="sv-forms">Suomi → ruotsi (kaikki 4 muotoa)</option>
                 <option value="fi-meaning">Ruotsi → suomi (kirjoita suomennos)</option>
             </select>
-        </div>
 
-        <div class="settings-row">
-            <label for="verbCount">Verbejä taulukossa kerralla:</label>
+            <label for="verbCount" style="margin-left: auto;">Verbejä taulukossa:</label>
             <select id="verbCount" onchange="nextRound()">
                 <option value="1">1 verbi</option>
                 <option value="2">2 verbiä</option>
@@ -415,16 +573,17 @@ input[type="text"]:focus {
         <div class="controls-group">
             <button class="btn" onclick="checkAnswers()">Tarkista vastaukset</button>
             <button class="btn btn-secondary" onclick="nextRound()">Arvo uudet verbit</button>
-            <button class="btn btn-secondary" onclick="toggleCheatSheet()">📖 Verbilista</button>
+            <button class="btn btn-secondary" onclick="toggleCheatSheet()">📖 Verbilista & osaamistilanne</button>
         </div>
 
         <div id="feedback"></div>
 
         <div id="cheatSheet" style="display:none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3>Verbiluettelo</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                <h3>Verbiluettelo ja osaamistilanne</h3>
                 <select id="sortMode" onchange="buildVerbList()">
                     <option value="fi">Aakkosjärjestys: suomi</option>
+                    <option value="status">Järjestys: Hankalat ensin</option>
                     <option value="sv">Aakkosjärjestys: ruotsi</option>
                 </select>
             </div>
@@ -438,6 +597,7 @@ input[type="text"]:focus {
     <div>Pisteet: <span id="totalScore">0</span></div>
     <div>Putki: <span id="streak">0</span></div>
     <div>Ennätys: <span id="bestStreak">0</span></div>
+    <div>Tavoite: <span id="bottomGoalStat">0/0</span></div>
 </div>
 
 <!-- Popup -->
@@ -547,71 +707,76 @@ const verbs = [
     {level:1,fi:"totuttaa",forms:["vänja","vänjer","vande","vant"]},
     {level:1,fi:"syödä",forms:["äta","äter","åt","ätit"]},
     {level:2,fi:"tarjota",forms:["erbjuda","erbjuder","erbjöd","erbjudit"]},
-{level:2,fi:"kieltää",forms:["förbjuda","förbjuder","förbjöd","förbjudit"]},
-{level:2,fi:"keskeyttää",forms:["avbryta","avbryter","avbröt","avbrutit"]},
-{level:2,fi:"tarkoittaa",forms:["innebära","innebär","innebar","inneburit"]},
-{level:2,fi:"pettää",forms:["bedra","bedrar","bedrog","bedragit"]},
-{level:2,fi:"pitää parempana",forms:["föredra","föredrar","föredrog","föredrogit"]},
-{level:2,fi:"ilmestyä",forms:["dyka upp","dyker upp","dök upp","dykt upp"]},
-{level:2,fi:"kokea",forms:["erfara","erfar","erfor","erfarit"]},
-{level:2,fi:"oleskella",forms:["befinna sig","befinner sig","befann sig","befunnit sig"]},
-{level:2,fi:"keksiä",forms:["uppfinna","uppfinner","uppfann","uppfunnit"]},
-{level:2,fi:"luovuttaa",forms:["ge upp","ger upp","gav upp","givit upp"]},
-{level:2,fi:"myöntää",forms:["medge","medger","medgav","medgivit"]},
-{level:2,fi:"julkaista",forms:["utge","utger","utgav","utgivit"]},
-{level:2,fi:"käsittää",forms:["begripa","begriper","begrep","begripit"]},
-{level:2,fi:"koskea (asiaa)",forms:["angå","angår","angick","angått"]},
-{level:2,fi:"lähteä (liikenneväline)",forms:["avgå","avgår","avgick","avgått"]},
-{level:2,fi:"tehdä jotain kielteistä",forms:["begå","begår","begick","begått"]},
-{level:2,fi:"sisältyä",forms:["ingå","ingår","ingick","ingått"]},
-{level:2,fi:"olla käynnissä",forms:["pågå","pågår","pågick","pågått"]},
-{level:2,fi:"olla tekemisissä",forms:["umgås","umgås","umgicks","umgåtts"]},
-{level:2,fi:"olla tekemässä jotakin",forms:["hålla på","håller på","höll på","hållit på"]},
-{level:2,fi:"säilyttää",forms:["behålla","behåller","behöll","behållit"]},
-{level:2,fi:"suhtautua",forms:["förhålla sig","förhåller sig","förhöll sig","förhållit sig"]},
-{level:2,fi:"sisältää",forms:["innehålla","innehåller","innehöll","innehållit"]},
-{level:2,fi:"viihdyttää",forms:["underhålla","underhåller","underhöll","underhållit"]},
-{level:2,fi:"ilmetä",forms:["förekomma","förekommer","förekom","förekommit"]},
-{level:2,fi:"menehtyä",forms:["omkomma","omkommer","omkom","omkommit"]},
-{level:2,fi:"kuolla",forms:["avlida","avlider","avled","avlidit"]},
-{level:2,fi:"antaa anteeksi",forms:["förlåta","förlåter","förlät","förlåtit"]},
-{level:2,fi:"sallia",forms:["tillåta","tillåter","tillät","tillåtit"]},
-{level:2,fi:"mennä nukkumaan",forms:["lägga sig","lägger sig","lade sig","lagt sig"]},
-{level:2,fi:"suorittaa tutkinto",forms:["avlägga","avlägger","avlade","avlagt"]},
-{level:2,fi:"lisätä",forms:["tillägga","tillägger","tillade","tillagt"]},
-{level:2,fi:"purkaa",forms:["riva ner","river ner","rev ner","rivit ner"]},
-{level:2,fi:"näyttää joltakin",forms:["se ut","ser ut","såg ut","sett ut"]},
-{level:2,fi:"varoa",forms:["se upp","ser upp","såg upp","sett upp"]},
-{level:2,fi:"olla jotakin mieltä",forms:["anse","anser","ansåg","ansett"]},
-{level:2,fi:"aavistaa",forms:["förutse","förutser","förutsåg","förutsett"]},
-{level:2,fi:"tajuta",forms:["inse","inser","insåg","insett"]},
-{level:2,fi:"lykätä",forms:["skjuta upp","skjuter upp","sköt upp","skjutit upp"]},
-{level:2,fi:"kuvailla",forms:["beskriva","beskriver","beskrev","beskrivit"]},
-{level:2,fi:"ehdottaa",forms:["föreslå","föreslår","föreslog","föreslagit"]},
-{level:2,fi:"nukkua pommiin",forms:["försova sig","försover sig","försov sig","försovit sig"]},
-{level:2,fi:"luopua",forms:["avstå","avstår","avstod","avstått"]},
-{level:2,fi:"pysyä",forms:["bestå","består","bestod","bestått"]},
-{level:2,fi:"koostua jostakin",forms:["bestå av","består av","bestod av","bestått av"]},
-{level:2,fi:"ymmärtää",forms:["förstå","förstår","förstod","förstått"]},
-{level:2,fi:"väittää",forms:["påstå","påstår","påstod","påstått"]},
-{level:2,fi:"saada alkunsa",forms:["uppstå","uppstår","uppstod","uppstått"]},
-{level:2,fi:"sietää",forms:["utstå","utstår","utstod","utstått"]},
-{level:2,fi:"jäädä jäljelle",forms:["återstå","återstår","återstod","återstått"]},
-{level:2,fi:"istuutua",forms:["sätta sig","sätter sig","satte sig","satt sig"]},
-{level:2,fi:"asettua asumaan",forms:["bosätta sig","bosätter sig","bosatte sig","bosatt sig"]},
-{level:2,fi:"korvata",forms:["ersätta","ersätter","ersatte","ersatt"]},
-{level:2,fi:"jatkaa",forms:["fortsätta","fortsätter","fortsatte","fortsatt"]},
-{level:2,fi:"edellyttää",forms:["förutsätta","förutsätter","förutsatte","förutsatt"]},
-{level:2,fi:"työllistää",forms:["sysselsätta","sysselsätter","sysselsatte","sysselsatt"]},
-{level:2,fi:"kääntää",forms:["översätta","översätter","översatte","översatt"]},
-{level:2,fi:"olettaa",forms:["anta","antar","antog","antagit"]},
-{level:2,fi:"vähentyä",forms:["avta","avtar","avtog","avtagit"]},
-{level:2,fi:"osallistua",forms:["delta","deltar","deltog","deltagit"]},
-{level:2,fi:"lisääntyä",forms:["tillta","tilltar","tilltog","tilltagit"]},
-{level:2,fi:"poiketa",forms:["avvika","avviker","avvek","avvikit"]},
-{level:2,fi:"välttää",forms:["undvika","undviker","undvek","undvikit"]},
-{level:2,fi:"tottua",forms:["vänja sig","vänjer sig","vande sig","vant sig"]}
+    {level:2,fi:"kieltää",forms:["förbjuda","förbjuder","förbjöd","förbjudit"]},
+    {level:2,fi:"keskeyttää",forms:["avbryta","avbryter","avbröt","avbrutit"]},
+    {level:2,fi:"tarkoittaa",forms:["innebära","innebär","innebar","inneburit"]},
+    {level:2,fi:"pettää",forms:["bedra","bedrar","bedrog","bedragit"]},
+    {level:2,fi:"pitää parempana",forms:["föredra","föredrar","föredrog","föredrogit"]},
+    {level:2,fi:"ilmestyä",forms:["dyka upp","dyker upp","dök upp","dykt upp"]},
+    {level:2,fi:"kokea",forms:["erfara","erfar","erfor","erfarit"]},
+    {level:2,fi:"oleskella",forms:["befinna sig","befinner sig","befann sig","befunnit sig"]},
+    {level:2,fi:"keksiä",forms:["uppfinna","uppfinner","uppfann","uppfunnit"]},
+    {level:2,fi:"luovuttaa",forms:["ge upp","ger upp","gav upp","givit upp"]},
+    {level:2,fi:"myöntää",forms:["medge","medger","medgav","medgivit"]},
+    {level:2,fi:"julkaista",forms:["utge","utger","utgav","utgivit"]},
+    {level:2,fi:"käsittää",forms:["begripa","begriper","begrep","begripit"]},
+    {level:2,fi:"koskea (asiaa)",forms:["angå","angår","angick","angått"]},
+    {level:2,fi:"lähteä (liikenneväline)",forms:["avgå","avgår","avgick","avgått"]},
+    {level:2,fi:"tehdä jotain kielteistä",forms:["begå","begår","begick","begått"]},
+    {level:2,fi:"sisältyä",forms:["ingå","ingår","ingick","ingått"]},
+    {level:2,fi:"olla käynnissä",forms:["pågå","pågår","pågick","pågått"]},
+    {level:2,fi:"olla tekemisissä",forms:["umgås","umgås","umgicks","umgåtts"]},
+    {level:2,fi:"olla tekemässä jotakin",forms:["hålla på","håller på","höll på","hållit på"]},
+    {level:2,fi:"säilyttää",forms:["behålla","behåller","behöll","behållit"]},
+    {level:2,fi:"suhtautua",forms:["förhålla sig","förhåller sig","förhöll sig","förhållit sig"]},
+    {level:2,fi:"sisältää",forms:["innehålla","innehåller","innehöll","innehållit"]},
+    {level:2,fi:"viihdyttää",forms:["underhålla","underhåller","underhöll","underhållit"]},
+    {level:2,fi:"ilmetä",forms:["förekomma","förekommer","förekom","förekommit"]},
+    {level:2,fi:"menehtyä",forms:["omkomma","omkommer","omkom","omkommit"]},
+    {level:2,fi:"kuolla",forms:["avlida","avlider","avled","avlidit"]},
+    {level:2,fi:"antaa anteeksi",forms:["förlåta","förlåter","förlät","förlåtit"]},
+    {level:2,fi:"sallia",forms:["tillåta","tillåter","tillät","tillåtit"]},
+    {level:2,fi:"mennä nukkumaan",forms:["lägga sig","lägger sig","lade sig","lagt sig"]},
+    {level:2,fi:"suorittaa tutkinto",forms:["avlägga","avlägger","avlade","avlagt"]},
+    {level:2,fi:"lisätä",forms:["tillägga","tillägger","tillade","tillagt"]},
+    {level:2,fi:"purkaa",forms:["riva ner","river ner","rev ner","rivit ner"]},
+    {level:2,fi:"näyttää joltakin",forms:["se ut","ser ut","såg ut","sett ut"]},
+    {level:2,fi:"varoa",forms:["se upp","ser upp","såg upp","sett upp"]},
+    {level:2,fi:"olla jotakin mieltä",forms:["anse","anser","ansåg","ansett"]},
+    {level:2,fi:"aavistaa",forms:["förutse","förutser","förutsåg","förutsett"]},
+    {level:2,fi:"tajuta",forms:["inse","inser","insåg","insett"]},
+    {level:2,fi:"lykätä",forms:["skjuta upp","skjuter upp","sköt upp","skjutit upp"]},
+    {level:2,fi:"kuvailla",forms:["beskriva","beskriver","beskrev","beskrivit"]},
+    {level:2,fi:"ehdottaa",forms:["föreslå","föreslår","föreslog","föreslagit"]},
+    {level:2,fi:"nukkua pommiin",forms:["försova sig","försover sig","försov sig","försovit sig"]},
+    {level:2,fi:"luopua",forms:["avstå","avstår","avstod","avstått"]},
+    {level:2,fi:"pysyä",forms:["bestå","består","bestod","bestått"]},
+    {level:2,fi:"koostua jostakin",forms:["bestå av","består av","bestod av","bestått av"]},
+    {level:2,fi:"ymmärtää",forms:["förstå","förstår","förstod","förstått"]},
+    {level:2,fi:"väittää",forms:["påstå","påstår","påstod","påstått"]},
+    {level:2,fi:"saada alkunsa",forms:["uppstå","uppstår","uppstod","uppstått"]},
+    {level:2,fi:"sietää",forms:["utstå","utstår","utstod","utstått"]},
+    {level:2,fi:"jäädä jäljelle",forms:["återstå","återstår","återstod","återstått"]},
+    {level:2,fi:"istuutua",forms:["sätta sig","sätter sig","satte sig","satt sig"]},
+    {level:2,fi:"asettua asumaan",forms:["bosätta sig","bosätter sig","bosatte sig","bosatt sig"]},
+    {level:2,fi:"korvata",forms:["ersätta","ersätter","ersatte","ersatt"]},
+    {level:2,fi:"jatkaa",forms:["fortsätta","fortsätter","fortsatte","fortsatt"]},
+    {level:2,fi:"edellyttää",forms:["förutsätta","förutsätter","förutsatte","förutsatt"]},
+    {level:2,fi:"työllistää",forms:["sysselsätta","sysselsätter","sysselsatte","sysselsatt"]},
+    {level:2,fi:"kääntää",forms:["översätta","översätter","översatte","översatt"]},
+    {level:2,fi:"olettaa",forms:["anta","antar","antog","antagit"]},
+    {level:2,fi:"vähentyä",forms:["avta","avtar","avtog","avtagit"]},
+    {level:2,fi:"osallistua",forms:["delta","deltar","deltog","deltagit"]},
+    {level:2,fi:"lisääntyä",forms:["tillta","tilltar","tilltog","tilltagit"]},
+    {level:2,fi:"poiketa",forms:["avvika","avviker","avvek","avvikit"]},
+    {level:2,fi:"välttää",forms:["undvika","undviker","undvek","undvikit"]},
+    {level:2,fi:"tottua",forms:["vänja sig","vänjer sig","vande sig","vant sig"]}
 ];
+
+const STORAGE_KEY = 'irreg_verb_progress_v1';
+let verbProgress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let goalMode = localStorage.getItem('irreg_verb_goal_mode') !== 'false';
+document.getElementById('goalModeToggle').checked = goalMode;
 
 let totalScore = 0;
 let streak = 0;
@@ -619,8 +784,98 @@ let bestStreak = parseInt(localStorage.getItem('verb_best_streak') || '0');
 let mcChecked = false;
 let currentSet = [];
 let audioCtx = null;
+let roundChecked = false;
 
 document.getElementById('bestStreak').textContent = bestStreak;
+
+function getVerbId(verb) {
+    // Käytetään muotojen yhdistelmää yksilöivänä avaimena (toimii myös "-, måste, måste, -" -verbeillä)
+    return `${verb.level}_${verb.forms.join('_')}`;
+}
+
+function getVerbStatus(verb) {
+    const id = getVerbId(verb);
+    return verbProgress[id]?.status || 'new'; // 'new' | 'struggling' | 'mastered'
+}
+
+function setVerbStatus(verb, status) {
+    const id = getVerbId(verb);
+    const prev = verbProgress[id] || { attempts: 0, errors: 0 };
+    verbProgress[id] = {
+        status: status,
+        attempts: prev.attempts + 1,
+        errors: status === 'struggling' ? prev.errors + 1 : prev.errors,
+        updated: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(verbProgress));
+    updateProgressUI();
+}
+
+function updateProgressUI() {
+    const filtered = getFilteredVerbs();
+    let mastered = 0;
+    let struggling = 0;
+    let fresh = 0;
+
+    filtered.forEach(v => {
+        const st = getVerbStatus(v);
+        if (st === 'mastered') mastered++;
+        else if (st === 'struggling') struggling++;
+        else fresh++;
+    });
+
+    const total = filtered.length;
+    const pctMastered = total > 0 ? Math.round((mastered / total) * 100) : 0;
+    const pctStruggling = total > 0 ? Math.round((struggling / total) * 100) : 0;
+
+    document.getElementById('statMastered').textContent = mastered;
+    document.getElementById('statStruggling').textContent = struggling;
+    document.getElementById('statNew').textContent = fresh;
+    document.getElementById('goalSummaryText').textContent = `Valmiusaste: ${pctMastered} % (${mastered}/${total})`;
+    document.getElementById('bottomGoalStat').textContent = `${mastered}/${total}`;
+
+    document.getElementById('barMastered').style.width = `${pctMastered}%`;
+    document.getElementById('barStruggling').style.width = `${pctStruggling}%`;
+
+    const indicator = document.getElementById('modeIndicator');
+    if (goalMode) {
+        indicator.textContent = "🎯 Tavoitetila aktiivinen";
+        indicator.className = "badge badge-mastered";
+    } else {
+        indicator.textContent = "🎲 Vapaa arvonta";
+        indicator.className = "badge badge-new";
+    }
+}
+
+function toggleGoalMode() {
+    goalMode = document.getElementById('goalModeToggle').checked;
+    localStorage.setItem('irreg_verb_goal_mode', goalMode);
+    updateProgressUI();
+    nextRound();
+}
+
+function resetProgress() {
+    if (!confirm("Haluatko varmasti nollata kaiken opiskeluedistymisen (osatut ja hankalat verbit)?")) {
+        return;
+    }
+    verbProgress = {};
+    localStorage.removeItem(STORAGE_KEY);
+    updateProgressUI();
+    buildVerbList();
+    nextRound();
+    showPopup("🔄 Edistyminen nollattu", "Kaikki verbit on palautettu alkutilaan. Onnea uuteen kierrokseen!");
+}
+
+function speakVerb(formsArr) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    // Suodatetaan pelkät viivat "-" pois ennen ääneen lukemista
+    const cleanText = formsArr.filter(f => f !== "-").join(', ');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'sv-SE';
+    utterance.rate = 0.88;
+    window.speechSynthesis.speak(utterance);
+}
 
 function getAudioContext() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -676,36 +931,60 @@ function getFilteredVerbs(){
     return verbs.filter(v => String(v.level) === level);
 }
 
+function selectVerbsForRound(available, count) {
+    if (!goalMode) {
+        return shuffle(available).slice(0, count);
+    }
+
+    // Tavoitteellinen opiskelu: priorisoidaan hankalat, sitten uudet, lopuksi kerrataan osattuja
+    const struggling = shuffle(available.filter(v => getVerbStatus(v) === 'struggling'));
+    const fresh = shuffle(available.filter(v => getVerbStatus(v) === 'new'));
+    const mastered = shuffle(available.filter(v => getVerbStatus(v) === 'mastered'));
+
+    const pool = [...struggling, ...fresh, ...mastered];
+    return pool.slice(0, count);
+}
+
 function refreshAll(){
+    updateProgressUI();
     buildVerbList();
     createMCQuiz();
     nextRound();
 }
 
 function nextRound(){
+    roundChecked = false;
     const mode = document.getElementById("exerciseMode").value;
     const count = parseInt(document.getElementById("verbCount").value);
+    const available = getFilteredVerbs();
 
     document.getElementById("tableHead").innerHTML =
     mode==="sv-forms"
     ? `<tr><th>Suomi</th><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th></tr>`
     : `<tr><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th><th>Suomennos</th></tr>`;
 
-    currentSet = shuffle(getFilteredVerbs()).slice(0, count);
+    currentSet = selectVerbsForRound(available, count);
     const tbody = document.getElementById("quizBody");
     tbody.innerHTML = "";
 
     currentSet.forEach((verb,row)=>{
         let tr = document.createElement("tr");
         let html = "";
+        const st = getVerbStatus(verb);
+        const statusIcon = st === 'mastered' ? '✅' : (st === 'struggling' ? '⚠️' : '⚪');
+        const formsJson = JSON.stringify(verb.forms).replace(/"/g, '&quot;');
+
         if(mode==="sv-forms"){
-            html += `<td><b>${verb.fi}</b></td>`;
+            html += `<td>
+                <span title="Osaamistila">${statusIcon}</span> <b>${verb.fi}</b>
+                <button type="button" class="audio-btn" title="Kuuntele muodot ruotsiksi" onclick="speakVerb(${formsJson})">🔊</button>
+            </td>`;
             for(let i=0;i<4;i++){
                 html += `<td><input type="text" data-row="${row}" data-col="${i}" autocomplete="off" spellcheck="false"></td>`;
             }
         }else{
             html += `
-                <td>${verb.forms[0]}</td>
+                <td><span title="Osaamistila">${statusIcon}</span> ${verb.forms[0]} <button type="button" class="audio-btn" title="Kuuntele" onclick="speakVerb(${formsJson})">🔊</button></td>
                 <td>${verb.forms[1]}</td>
                 <td>${verb.forms[2]}</td>
                 <td>${verb.forms[3]}</td>
@@ -744,13 +1023,18 @@ const alternatives = {
 };
 
 function checkAnswers(){
+    const available = getFilteredVerbs();
+    if(available.length === 0 || currentSet.length === 0) return;
+
     let points = 0;
     const mode = document.getElementById("exerciseMode").value;
     const count = parseInt(document.getElementById("verbCount").value);
     let roundWrongVerbs = [];
+    let verbResults = new Array(currentSet.length).fill(true);
 
     document.querySelectorAll("#quizBody input").forEach((input, idx)=>{
         const row = Math.floor(idx / (mode==="sv-forms" ? 4 : 1));
+        if(!currentSet[row]) return;
         let correct = "";
         if(mode==="sv-forms"){
             const col = idx % 4;
@@ -770,23 +1054,45 @@ function checkAnswers(){
             input.className = "partial";
             points += 0.5;
             input.value = `${user} → ${correct}`;
+            verbResults[row] = false;
             if(!roundWrongVerbs.includes(currentSet[row])) roundWrongVerbs.push(currentSet[row]);
         }else{
             input.className = "wrong";
             input.value = correct;
+            verbResults[row] = false;
             if(!roundWrongVerbs.includes(currentSet[row])) roundWrongVerbs.push(currentSet[row]);
         }
     });
+
+    // Päivitetään kunkin verbin osaamistila localStorageen (vain kerran per kierros)
+    if (!roundChecked) {
+        currentSet.forEach((verb, idx) => {
+            if (verbResults[idx]) {
+                setVerbStatus(verb, 'mastered');
+            } else {
+                setVerbStatus(verb, 'struggling');
+            }
+        });
+        buildVerbList();
+        roundChecked = true;
+    }
 
     totalScore += points;
     document.getElementById("totalScore").textContent = totalScore;
 
     let maxPoints = mode==="sv-forms" ? count * 4 : count;
+
+    // Tarkistetaan onko koko valittu verbipaketti nyt osattu!
+    const allNowMastered = available.length > 0 && available.every(v => getVerbStatus(v) === 'mastered');
     
     if(points === maxPoints){
         playSuccessSound();
         streak++;
-        showPopup("🏆 Täydellistä! | Perfekt!", `${points}/${maxPoints} pistettä. Loistavaa työtä!`);
+        if (goalMode && allNowMastered) {
+            showPopup("🎓 Tavoite saavutettu! | Målet nått!", `Olet oppinut kaikki ${available.length} valitun tason verbiä! Mahtava suoritus!`);
+        } else {
+            showPopup("🏆 Täydellistä! | Perfekt!", `${points}/${maxPoints} pistettä. Verbit merkitty osatuiksi!`);
+        }
     } else {
         playErrorSound();
         streak = 0;
@@ -796,7 +1102,7 @@ function checkAnswers(){
             openBonusPopup(bonusVerb);
             return;
         } else {
-            showPopup("💪 Harjoitus tekee mestarin!", `Sait ${points}/${maxPoints} pistettä.`);
+            showPopup("💪 Harjoitus tekee mestarin!", `Sait ${points}/${maxPoints} pistettä. Hankalat verbit on tallennettu kertausta varten.`);
         }
     }
 
@@ -810,7 +1116,7 @@ function checkAnswers(){
 
 function openBonusPopup(verb) {
     document.getElementById("popupTitle").textContent = "🌟 Kertaushaaste (Bonusruutu)!";
-    document.getElementById("popupText").innerHTML = `Korjataanpas tämä verbi: <b>${verb.fi}</b>.<br>Kirjoita kaikki 4 muotoa oikein, niin saat <b>tuplapisteet</b>! (Ei rangaistusta väärästä).`;
+    document.getElementById("popupText").innerHTML = `Korjataanpas tämä hankala verbi: <b>${verb.fi}</b>.<br>Kirjoita kaikki 4 muotoa oikein, niin saat <b>tuplapisteet</b> ja verbi merkitään <b>osatuksi</b>!`;
     
     let html = `
         <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; text-align: left;">
@@ -846,15 +1152,18 @@ function checkBonusAnswer(verb) {
         playSuccessSound();
         totalScore += 4;
         document.getElementById("totalScore").textContent = totalScore;
+        setVerbStatus(verb, 'mastered');
+        buildVerbList();
+        const displayVerb = verb.forms[0] !== "-" ? verb.forms[0] : verb.forms[1];
         document.getElementById("popupTitle").textContent = "🎉 Mahtavaa! Oikein!";
-        document.getElementById("popupText").innerHTML = `Sait ansaitut tuplapisteet pottiin! Olet huikea oppija! 🚀`;
+        document.getElementById("popupText").innerHTML = `Sait ansaitut tuplapisteet ja verbi <b>${displayVerb}</b> on nyt merkitty ✅ osatuksi! 🚀`;
         document.getElementById("popupBody").innerHTML = "";
         document.getElementById("popupBtn").textContent = "Jatka";
         document.getElementById("popupBtn").onclick = closePopup;
     } else {
         playSuccessSound();
         document.getElementById("popupTitle").textContent = "👍 Melkein! Ei hätää";
-        document.getElementById("popupText").innerHTML = `Oikeat muodot olivat:<br><b>${verb.forms.join(', ')}</b>.<br>Jatketaan eteenpäin, opit kyllä! 💪`;
+        document.getElementById("popupText").innerHTML = `Oikeat muodot olivat:<br><b>${verb.forms.join(', ')}</b>.<br>Verbi pysyy ⚠️ harjoiteltavien listalla, joten saat sen pian uudestaan treeniin! 💪`;
         document.getElementById("popupBody").innerHTML = "";
         document.getElementById("popupBtn").textContent = "Jatka";
         document.getElementById("popupBtn").onclick = closePopup;
@@ -869,8 +1178,12 @@ function toggleCheatSheet(){
 function buildVerbList(){
     const mode = document.getElementById("sortMode").value;
     const sorted = [...getFilteredVerbs()];
+    const statusOrder = { 'struggling': 0, 'new': 1, 'mastered': 2 };
+
     if(mode==="fi"){
         sorted.sort((a,b)=> a.fi.localeCompare(b.fi,"fi"));
+    }else if(mode==="status"){
+        sorted.sort((a,b)=> statusOrder[getVerbStatus(a)] - statusOrder[getVerbStatus(b)] || a.fi.localeCompare(b.fi,"fi"));
     }else{
         sorted.sort((a,b)=> a.forms[0].localeCompare(b.forms[0],"sv"));
     }
@@ -878,8 +1191,23 @@ function buildVerbList(){
     const container = document.getElementById("verbList");
     container.innerHTML = `
         <table>
-            <tr><th>Suomi</th><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th></tr>
-            ${sorted.map(v=>`<tr><td><b>${v.fi}</b></td><td>${v.forms[0]}</td><td>${v.forms[1]}</td><td>${v.forms[2]}</td><td>${v.forms[3]}</td></tr>`).join("")}
+            <tr><th>Tila</th><th>Suomi</th><th>Infinitiivi</th><th>Preesens</th><th>Imperfekti</th><th>Supiini</th><th>Ääni</th></tr>
+            ${sorted.map(v=>{
+                const st = getVerbStatus(v);
+                const badge = st === 'mastered' 
+                    ? '<span class="badge badge-mastered">✅ Osattu</span>' 
+                    : (st === 'struggling' ? '<span class="badge badge-struggling">⚠️ Hankala</span>' : '<span class="badge badge-new">⚪ Uusi</span>');
+                const formsJson = JSON.stringify(v.forms).replace(/"/g, '&quot;');
+                return `<tr>
+                    <td>${badge}</td>
+                    <td><b>${v.fi}</b></td>
+                    <td>${v.forms[0]}</td>
+                    <td>${v.forms[1]}</td>
+                    <td>${v.forms[2]}</td>
+                    <td>${v.forms[3]}</td>
+                    <td><button type="button" class="audio-btn" onclick="speakVerb(${formsJson})">🔊</button></td>
+                </tr>`;
+            }).join("")}
         </table>
     `;
 }
@@ -898,13 +1226,13 @@ function createMCQuiz(){
         return;
     }
 
-    currentMC = shuffle(filtered).slice(0,5);
+    currentMC = selectVerbsForRound(filtered, 5);
     let html = "";
 
     currentMC.forEach((verb,i)=>{
         const correct = currentDirection === "fi-sv" ? verb.forms[0] : verb.fi;
-        const wrong1 = shuffle(getFilteredVerbs().filter(v=>v!==verb))[0];
-        const wrong2 = shuffle(getFilteredVerbs().filter(v=>v!==verb))[1];
+        const wrong1 = shuffle(filtered.filter(v=>v!==verb))[0];
+        const wrong2 = shuffle(filtered.filter(v=>v!==verb))[1];
 
         const choices = shuffle([
             correct,
@@ -966,11 +1294,14 @@ function checkMC(){
                 }else{
                     label.style.background = "#fee2e2";
                     label.style.borderColor = "#f87171";
+                    // Jos monivalinta menee väärin, merkitään verbi harjoiteltavaksi
+                    setVerbStatus(verb, 'struggling');
                 }
             }
         });
     });
 
+    buildVerbList();
     totalScore += points;
     document.getElementById("totalScore").textContent = totalScore;
     document.getElementById("mcResult").textContent = `Monivalinnan tulos: ${points}/5 pistettä`;
