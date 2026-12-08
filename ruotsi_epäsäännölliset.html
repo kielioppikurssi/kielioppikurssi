@@ -95,7 +95,6 @@ h2 {
     font-size: 14px;
 }
 
-/* Tavoitteellisen opiskelun laatikko & RUB14-paneeli */
 .goal-panel {
     background: #ffffff;
     border: 2px solid #0051ba;
@@ -372,7 +371,6 @@ select {
     background: #dbeafe;
 }
 
-/* Monivalinnat */
 .mc-question {
     background: #ffffff;
     padding: 14px 18px;
@@ -421,7 +419,6 @@ select {
     background: #e2e8f0;
 }
 
-/* Taulukot */
 .table-container {
     width: 100%;
     overflow-x: auto;
@@ -482,7 +479,6 @@ input[type="text"]:focus {
     color: #854d0e;
 }
 
-/* Tilastopalkki alhaalla */
 .stats-bar {
     position: fixed;
     bottom: 0;
@@ -507,7 +503,6 @@ input[type="text"]:focus {
     color: #fecc00;
 }
 
-/* Popup */
 .popup {
     display: none;
     position: fixed;
@@ -595,7 +590,6 @@ input[type="text"]:focus {
             </select>
         </div>
 
-        <!-- RUB14-HARJOITTELU -->
         <div class="rub14-panel">
             <div class="goal-header" style="margin-bottom: 10px;">
                 <label class="goal-toggle" style="background: #fef9c3; border-color: #facc15;">
@@ -630,7 +624,6 @@ input[type="text"]:focus {
             </div>
         </div>
 
-        <!-- TAVOITTEELLISEN OPISKELUN TILA -->
         <div class="goal-panel">
             <div class="goal-header">
                 <label class="goal-toggle">
@@ -658,7 +651,6 @@ input[type="text"]:focus {
         </div>
     </div>
 
-    <!-- Monivalinta-osio -->
     <div class="card">
         <h2>Monivalintatesti</h2>
         <div class="settings-row">
@@ -678,7 +670,6 @@ input[type="text"]:focus {
         <div id="mcResult" style="margin-top: 10px; font-weight: bold; color: #002e66;"></div>
     </div>
 
-    <!-- Taivutusharjoitus -->
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #eef2ff; padding-bottom: 8px; margin-bottom: 15px;">
             <h2 id="exerciseTitle" style="border: none; margin: 0; padding: 0;">Taivutusharjoitus</h2>
@@ -733,7 +724,6 @@ input[type="text"]:focus {
     </div>
 </div>
 
-<!-- Tilastopalkki alhaalla -->
 <div class="stats-bar">
     <div>Pisteet: <span id="totalScore">0</span></div>
     <div>Putki: <span id="streak">0</span></div>
@@ -741,7 +731,6 @@ input[type="text"]:focus {
     <div>Tavoite: <span id="bottomGoalStat">0/0</span></div>
 </div>
 
-<!-- Popup -->
 <div id="popup" class="popup">
     <div class="popup-content">
         <h2 id="popupTitle"></h2>
@@ -837,7 +826,6 @@ const verbs = [
     {level:1,fi:"sanoa",forms:["säga","säger","sade","sagt"]},
     {level:1,fi:"myydä",forms:["sälja","säljer","sålde","sålt"]},
     {level:1,fi:"asettaa istumaan",forms:["sätta","sätter","satte","satt"]},
-    {level:1,fi:"kääntää kieleltä",forms:["översätta","översätter","översatte","översatt"]},
     {level:1,fi:"ottaa",forms:["ta","tar","tog","tagit"]},
     {level:1,fi:"olla",forms:["vara","är","var","varit"]},
     {level:1,fi:"tietää",forms:["veta","vet","visste","vetat"]},
@@ -960,46 +948,81 @@ function getUniqueVerbs() {
     return unique;
 }
 
-const KNOWN_ROOTS = [
-    "bära", "bjuda", "bryta", "dra", "fara", "finna", "finnas", "flyga", "flyta",
-    "frysa", "få", "ge", "gripa", "gråta", "gå", "göra", "ha", "heta", "hinna",
-    "hålla", "kliva", "knyta", "komma", "kunna", "le", "lida", "ligga", "ljuga",
-    "låta", "lägga", "måste", "njuta", "rida", "rinna", "riva", "se", "sitta",
-    "sjunga", "sjunka", "skina", "skjuta", "ska", "skriva", "skrika", "sluta",
-    "slå", "slåss", "sova", "spricka", "sprida", "springa", "sticka", "stiga",
-    "stjäla", "stryka", "stå", "suga", "svika", "svära", "säga", "sälja", "sätta",
-    "ta", "vara", "veta", "vika", "vilja", "vinna", "välja", "vänja", "äta",
-    "be", "binda", "bita", "bli", "brinna", "brista", "böra", "duga", "dyka",
-    "dö", "dölja", "falla", "försvinna"
-];
+// Eksplisiittinen kartta: johdosverbin hakusana -> perusverbi
+const DERIVATIVE_TO_ROOT = {
+"avlida": "lida",
+    "erbjuda": "bjuda",
+    "förbjuda": "bjuda",
+    "avbryta": "bryta",
+    "bedra": "dra",
+    "bidra": "dra",
+    "föredra": "dra",
+    "innebära": "bära",
+    "erfara": "fara",
+    "uppfinna": "finna",
+    "medge": "ge",
+    "utge": "ge",
+    "begripa": "gripa",
+    "angå": "gå",
+    "avgå": "gå",
+    "begå": "gå",
+    "ingå": "gå",
+    "pågå": "gå",
+    "behålla": "hålla",
+    "innehålla": "hålla",
+    "underhålla": "hålla",
+    "förekomma": "komma",
+    "omkomma": "komma",
+    "förlåta": "låta",
+    "tillåta": "låta",
+    "avlägga": "lägga",
+    "tillägga": "lägga",
+    "anse": "se",
+    "förutse": "se",
+    "inse": "se",
+    "beskriva": "skriva",
+    "föreslå": "slå",
+    "försova sig": "sova",
+    "avstå": "stå",
+    "bestå": "stå",
+    "bestå av": "stå",
+    "förstå": "stå",
+    "påstå": "stå",
+    "uppstå": "stå",
+    "utstå": "stå",
+    "återstå": "stå",
+    "bosätta sig": "sätta",
+    "ersätta": "sätta",
+    "fortsätta": "sätta",
+    "förutsätta": "sätta",
+    "sysselsätta": "sätta",
+    "översätta": "sätta",
+    "anta": "ta",
+    "avta": "ta",
+    "delta": "ta",
+    "tillta": "ta",
+    "avvika": "vika",
+    "undvika": "vika",
+    "vänja sig": "vänja"
+};
 
 function getRootVerbKey(verb) {
     const head = getSwedishHeadword(verb);
-    const firstWord = head.split(/\s+/)[0];
-
-    if (KNOWN_ROOTS.includes(firstWord)) {
-        return firstWord;
+    if (DERIVATIVE_TO_ROOT[head]) {
+        return DERIVATIVE_TO_ROOT[head];
     }
-
-    let bestMatch = firstWord;
-    for (const root of KNOWN_ROOTS) {
-        if (firstWord.endsWith(root) && firstWord !== root && root.length > bestMatch.length) {
-            bestMatch = root;
-        }
-    }
-    return bestMatch;
+    return head.split(/\s+/)[0];
 }
 
 function isPrefixedDerivative(verb) {
     const head = getSwedishHeadword(verb);
-    const root = getRootVerbKey(verb);
-    const firstWord = head.split(/\s+/)[0];
-    return head !== root && firstWord !== root && firstWord.endsWith(root);
+    return Boolean(DERIVATIVE_TO_ROOT[head]);
 }
 
-// 1) Järjestetään verbit ruotsalaisiin aakkosiin (be on ensimmäinen).
-// 2) Etuliitteelliset johdosverbit (angå, förutse jne.) otetaan pois omalta aakkospaikaltaan
-//    ja sijoitetaan heti kyseisen perusverbin (gå, se jne.) ja sen partikkelimuotojen perään.
+// 1) Aakkostetaan uniikit verbit ruotsalaisessa aakkosjärjestyksessä (be on 1.).
+// 2) Etuliitteelliset johdosverbit otetaan pois omalta aakkospaikaltaan.
+// 3) Kun perusverbi (ja sen omat partikkelimuodot, kuten "se upp") tulee vastaan,
+//    sijoitetaan kyseisen perusverbin johdokset heti perään.
 function getRub14OrderedVerbs() {
     const alphaSorted = getUniqueVerbs().sort((a, b) => {
         const cmp = getSwedishHeadword(a).localeCompare(getSwedishHeadword(b), 'sv');
@@ -1007,7 +1030,7 @@ function getRub14OrderedVerbs() {
     });
 
     const derivativesByRoot = new Map();
-    const nonDerivedVerbs = [];
+    const baseAndParticleVerbs = [];
 
     for (const v of alphaSorted) {
         if (isPrefixedDerivative(v)) {
@@ -1017,23 +1040,22 @@ function getRub14OrderedVerbs() {
             }
             derivativesByRoot.get(root).push(v);
         } else {
-            nonDerivedVerbs.push(v);
+            baseAndParticleVerbs.push(v);
         }
     }
 
     const result = [];
     const insertedRoots = new Set();
 
-    for (let i = 0; i < nonDerivedVerbs.length; i++) {
-        const v = nonDerivedVerbs[i];
+    for (let i = 0; i < baseAndParticleVerbs.length; i++) {
+        const v = baseAndParticleVerbs[i];
         const root = getRootVerbKey(v);
         result.push(v);
 
-        // Tarkistetaan onko seuraava nonDerivedVerb samaa perusverbiä (esim. "se" -> "se upp")
-        const nextVerb = nonDerivedVerbs[i + 1];
-        const nextSameRoot = nextVerb && getRootVerbKey(nextVerb) === root;
+        const nextVerb = baseAndParticleVerbs[i + 1];
+        const nextHasSameRoot = nextVerb && getRootVerbKey(nextVerb) === root;
 
-        if (!nextSameRoot && !insertedRoots.has(root) && derivativesByRoot.has(root)) {
+        if (!nextHasSameRoot && !insertedRoots.has(root) && derivativesByRoot.has(root)) {
             insertedRoots.add(root);
             result.push(...derivativesByRoot.get(root));
         }
