@@ -1675,10 +1675,15 @@ function createMCQuiz(){
     mcChecked = false;
     currentDirection = document.getElementById("mcDirection").value;
     const filtered = getFilteredVerbs().filter(v => v.forms[0] !== "-");
-    const distractorPool = getUniqueVerbs().filter(v => v.forms[0] !== "-");
-    
+    const distractorPool = (rub14Active ? filtered : getUniqueVerbs()).filter(v => v.forms[0] !== "-");
+
     if(filtered.length === 0){
-        box.innerHTML = "<p>Valitse ensin vähintään yksi verbi harjoiteltavaksi.</p>";
+        box.innerHTML = `<p style="color:#991b1b; font-weight:bold;">${
+            rub14Active
+                ? "RUB14-sanakoelistalta ei ole valittu yhtään verbiä. Valitse verbejä yllä olevasta RUB14-paneelista!"
+                : "Valitse ensin vähintään yksi verbi harjoiteltavaksi."
+        }</p>`;
+        document.getElementById("mcResult").textContent = "";
         return;
     }
 
@@ -1687,15 +1692,21 @@ function createMCQuiz(){
 
     currentMC.forEach((verb,i)=>{
         const correct = currentDirection === "fi-sv" ? verb.forms[0] : verb.fi;
-        const pool = distractorPool.filter(v => v !== verb && (currentDirection === "fi-sv" ? v.forms[0] !== correct : v.fi !== correct));
-        const wrong1 = shuffle(pool)[0] || verb;
-        const wrong2 = shuffle(pool.filter(v => v !== wrong1))[0] || wrong1;
+        const pool = distractorPool.filter(v => {
+            const candidate = currentDirection === "fi-sv" ? v.forms[0] : v.fi;
+            return v !== verb && candidate !== correct;
+        });
 
-        const choices = shuffle([
-            correct,
-            currentDirection==="fi-sv" ? wrong1.forms[0] : wrong1.fi,
-            currentDirection==="fi-sv" ? wrong2.forms[0] : wrong2.fi
-        ]);
+        const wrongChoices = [];
+        for (const candidateVerb of shuffle(pool)) {
+            const candidateText = currentDirection === "fi-sv" ? candidateVerb.forms[0] : candidateVerb.fi;
+            if (!wrongChoices.includes(candidateText)) {
+                wrongChoices.push(candidateText);
+            }
+            if (wrongChoices.length === 2) break;
+        }
+
+        const choices = shuffle([correct, ...wrongChoices]);
 
         html += `
             <div class="mc-question">
@@ -1703,7 +1714,7 @@ function createMCQuiz(){
                 <div class="mc-options">
                     ${choices.map(choice => `
                         <label>
-                            <input type="radio" name="mc${i}" value="${choice}">
+                            <input type="radio" name="mc${i}" value="${choice.replace(/"/g, '&quot;')}">
                             ${choice}
                         </label>
                     `).join("")}
