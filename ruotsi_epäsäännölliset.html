@@ -1389,12 +1389,38 @@ function selectVerbsForRound(available, count) {
         return shuffle(available).slice(0, count);
     }
 
-    const struggling = shuffle(available.filter(v => getVerbStatus(v) === 'struggling'));
-    const fresh = shuffle(available.filter(v => getVerbStatus(v) === 'new'));
-    const mastered = shuffle(available.filter(v => getVerbStatus(v) === 'mastered'));
+    const weights = {
+        struggling: 5,
+        new: 2,
+        mastered: 1
+    };
 
-    const pool = [...struggling, ...fresh, ...mastered];
-    return pool.slice(0, count);
+    const pool = available.map(verb => ({
+        verb,
+        weight: weights[getVerbStatus(verb)] ?? 1
+    }));
+
+    const picked = [];
+    const targetCount = Math.min(count, pool.length);
+
+    while (picked.length < targetCount && pool.length > 0) {
+        const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+        let roll = Math.random() * totalWeight;
+        let chosenIndex = pool.length - 1;
+
+        for (let i = 0; i < pool.length; i++) {
+            roll -= pool[i].weight;
+            if (roll <= 0) {
+                chosenIndex = i;
+                break;
+            }
+        }
+
+        picked.push(pool[chosenIndex].verb);
+        pool.splice(chosenIndex, 1);
+    }
+
+    return picked;
 }
 
 function refreshAll(){
