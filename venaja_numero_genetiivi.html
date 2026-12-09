@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="fi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venäjän numerot &amp; genetiivitaivutus</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Puhdas, massiivinen kyrillinen typografia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: '#050508',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #050508;
+      color: #F8FAFC;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    /* Hitaasti hengittävä, enigmaattinen Spotify Wrapped -aurora */
+    .aurora-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #090912 0%, #050508 100%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.24;
+      mix-blend-mode: screen;
+      will-change: transform;
+      animation: breatheOrb 28s infinite alternate ease-in-out;
+    }
+
+    .orb-violet {
+      width: 60vw;
+      height: 60vw;
+      max-width: 820px;
+      max-height: 820px;
+      background: radial-gradient(circle, #6D28D9 0%, transparent 70%);
+      top: -20%;
+      left: -15%;
+    }
+
+    .orb-cyan {
+      width: 55vw;
+      height: 55vw;
+      max-width: 760px;
+      max-height: 760px;
+      background: radial-gradient(circle, #0891B2 0%, transparent 70%);
+      bottom: -22%;
+      right: -12%;
+      animation-duration: 33s;
+      animation-delay: -8s;
+    }
+
+    .orb-indigo {
+      width: 45vw;
+      height: 45vw;
+      max-width: 640px;
+      max-height: 640px;
+      background: radial-gradient(circle, #312E81 0%, transparent 70%);
+      top: 30%;
+      left: 35%;
+      opacity: 0.2;
+      animation-duration: 38s;
+      animation-delay: -14s;
+    }
+
+    @keyframes breatheOrb {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(5vw, -4vh) scale(1.12);
+      }
+      100% {
+        transform: translate(-4vw, 5vh) scale(0.95);
+      }
+    }
+
+    /* Hienovarainen filmirakeisuus */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.035;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Massiiviset fonttikoot */
+    .giant-rhythm-num {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3.6rem, 11.5vw, 10rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .giant-rhythm-word {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3.2rem, 11.5vw, 10.2rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    .giant-tier-word {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 5.5vw, 4.7rem);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+    }
+
+    .giant-tier-badge {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.7rem, 3.8vw, 3.1rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .giant-sentence {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.85rem, 4.8vw, 4.1rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    /* Näytösten (Act I, II, III) pehmeät siirtymät */
+    .act-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.75rem 2rem 5.75rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97) translateY(14px);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .act-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Act I: Rytminen pulssi ja päätteen vaihtuminen */
+    .rhythm-pulse {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      filter: blur(8px);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.95s ease,
+                  color 0.6s ease;
+    }
+
+    .rhythm-pulse.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .ending-glow {
+      display: inline-block;
+      transition: color 0.65s ease,
+                  text-shadow 0.75s ease,
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Act II: Kolmen ryhmän rytmikäs ilmestyminen */
+    .tier-row {
+      opacity: 0;
+      transform: translateY(24px);
+      filter: blur(6px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1s ease;
+    }
+
+    .tier-row.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .tier-ending-pop {
+      display: inline-block;
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tier-row.visible .tier-ending-pop {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Act III: Lauseiden hengittävä sisääntulo */
+    .sentence-block {
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(6px);
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1.05s ease;
+    }
+
+    .sentence-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Ylä- ja alapalkin hillitty näkyvyys */
+    .whisper-chrome {
+      opacity: 0.75;
+      transition: opacity 0.5s ease;
+    }
+
+    .whisper-chrome:hover,
+    .whisper-chrome:focus-within {
+      opacity: 1;
+    }
+
+    .footer-chrome {
+      opacity: 0.94;
+      transition: opacity 0.5s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen flex flex-col justify-between">
+
+  <!-- Hengittävä tausta -->
+  <div class="aurora-canvas" aria-hidden="true">
+    <div class="aurora-orb orb-violet"></div>
+    <div class="aurora-orb orb-cyan"></div>
+    <div class="aurora-orb orb-indigo"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Yläreuna: Kuiskaavan hiljainen sanalista sukutunnisteilla -->
+  <header class="relative z-20 w-full pt-5 sm:pt-7 px-4 sm:px-8 whisper-chrome">
+    <nav aria-label="A1–A2 substantiivit sukuryhmittäin" class="max-w-6xl mx-auto flex items-center justify-center">
+      <div id="noun-strip" class="flex items-center gap-3 sm:gap-6 overflow-x-auto no-scrollbar py-1 px-2">
+        <!-- Täytetään dynaamisesti -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Keskinäyttämö: 90% puhdasta tilaa ja jättimäistä typografiaa -->
+  <main id="stage-canvas" onclick="handleCanvasTap()" class="relative z-10 flex-1 w-full h-full flex items-center justify-center cursor-pointer">
+
+    <!-- ACT I: RYTMI (1 · 2–4 · 5+ vuorottelevat) -->
+    <section id="act-0" class="act-layer active" aria-label="Vaihe 1: Lukujen rytmi">
+      <div class="text-center max-w-6xl mx-auto flex flex-col items-center">
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-5 sm:mb-7 transition-opacity duration-700">
+          <p id="act0-meaning" class="font-grotesk text-sm sm:text-base tracking-[0.28em] uppercase text-white/45">
+            tunti
+          </p>
+          <span class="text-white/25 text-xs sm:text-sm" aria-hidden="true">•</span>
+          <span id="act0-gender" class="font-grotesk text-sm sm:text-lg font-bold tracking-[0.26em] uppercase px-4 py-1 rounded-full border text-cyan-400 border-cyan-400/40 bg-cyan-400/10">
+            MASKULIINI
+          </span>
+        </div>
+
+        <div id="rhythm-counter" class="rhythm-pulse giant-rhythm-num text-cyan-400 mb-3 sm:mb-5">
+          1
+        </div>
+
+        <div id="rhythm-phrase" class="rhythm-pulse giant-rhythm-word flex flex-wrap items-baseline justify-center gap-x-4 sm:gap-x-6">
+          <span id="rhythm-numeral" class="text-cyan-400">оди́н</span>
+          <span class="inline-flex items-baseline">
+            <span id="rhythm-stem" class="text-white">час</span>
+            <span id="rhythm-ending" class="ending-glow text-cyan-400"></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT II: LOPPU (1 / 2–4 / 5+ rinnakkain) -->
+    <section id="act-1" class="act-layer" aria-label="Vaihe 2: Päätteet ja muodot">
+      <div class="w-full max-w-5xl mx-auto flex flex-col">
+        <div class="flex items-center justify-between px-2 sm:px-6 mb-4 sm:mb-6">
+          <span id="act1-word-meta" class="font-grotesk text-xs sm:text-sm tracking-[0.26em] uppercase text-white/45">
+            час · tunti
+          </span>
+          <span id="act1-gender" class="font-grotesk text-xs sm:text-sm font-bold tracking-[0.24em] uppercase px-3.5 py-0.5 rounded-full border text-cyan-400 border-cyan-400/40 bg-cyan-400/10">
+            MASKULIINI
+          </span>
+        </div>
+        <div id="tiers-stack" class="w-full flex flex-col gap-4 sm:gap-6">
+          <!-- Täytetään dynaamisesti -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT III: LAUSEESSA (Esimerkkilauseet) -->
+    <section id="act-2" class="act-layer" aria-label="Vaihe 3: Esimerkkilauseet">
+      <div class="w-full max-w-5xl mx-auto flex flex-col items-center">
+        <div class="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <span id="act2-word-meta" class="font-grotesk text-xs sm:text-sm tracking-[0.26em] uppercase text-white/45">
+            час · tunti
+          </span>
+          <span class="text-white/25 text-xs sm:text-sm" aria-hidden="true">•</span>
+          <span id="act2-gender" class="font-grotesk text-xs sm:text-sm font-bold tracking-[0.24em] uppercase px-3.5 py-0.5 rounded-full border text-cyan-400 border-cyan-400/40 bg-cyan-400/10">
+            MASKULIINI
+          </span>
+        </div>
+        <div id="sentences-stack" class="w-full flex flex-col gap-9 sm:gap-12 text-center">
+          <!-- Täytetään dynaamisesti -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alareuna: Selkeä vaiheteksti ja huomaamattomat ohjaimet -->
+  <footer class="relative z-20 w-full pb-5 sm:pb-7 px-6 sm:px-10 flex items-center justify-between footer-chrome">
+    <!-- Vasen: Edellinen sana -->
+    <button onclick="prevNoun(event)" class="text-white/65 hover:text-white text-base sm:text-lg font-grotesk tracking-widest uppercase py-2 px-3 transition-colors" aria-label="Edellinen sana">
+      ←
+    </button>
+
+    <!-- Keski: Selkeä vaiheteksti + 3 hienovaraista pistettä -->
+    <div class="flex flex-col items-center gap-2.5">
+      <p id="whisper-cue" class="font-grotesk font-bold text-base sm:text-xl tracking-[0.22em] uppercase text-white/95 drop-shadow-[0_0_16px_rgba(255,255,255,0.22)] transition-all duration-700">
+        opettele päätteet
+      </p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="jumpToAct(0, event)" id="pip-0" class="w-8 h-[3px] rounded-full bg-white/90 transition-all duration-500" aria-label="Vaihe 1"></button>
+        <button onclick="jumpToAct(1, event)" id="pip-1" class="w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-500" aria-label="Vaihe 2"></button>
+        <button onclick="jumpToAct(2, event)" id="pip-2" class="w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-500" aria-label="Vaihe 3"></button>
+      </div>
+    </div>
+
+    <!-- Oikea: Tauko/Jatka & Seuraava sana -->
+    <div class="flex items-center gap-3">
+      <button id="pause-toggle" onclick="toggleFlow(event)" class="text-white/65 hover:text-white text-xs sm:text-sm font-grotesk tracking-widest uppercase py-2 px-2 transition-colors" title="Tauko / Jatka">
+        tauko
+      </button>
+      <button onclick="nextNoun(event)" class="text-white/65 hover:text-white text-base sm:text-lg font-grotesk tracking-widest uppercase py-2 px-3 transition-colors" aria-label="Seuraava sana">
+        →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Kuratoitu 10 loogisen A1–A2 substantiivin lista (painomerkein).
+     * Tiukka sukujärjestys: 6 maskuliinia -> 2 feminiiniä -> 2 neutriä.
+     */
+    const NOUNS = [
+      // --- MASKULIINIT (6) ---
+      {
+        baseWord: 'час',
+        meaning: 'tunti',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'час',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'час',
+            ending: 'а́',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'час',
+            ending: 'о́в',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'час', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'час', ending: 'а́', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'час', ending: 'о́в', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Я', type: 'rest' },
+              { text: 'жда́л', type: 'rest' },
+              { text: 'два', type: 'num', color: 'text-pink-400' },
+              { text: 'час', type: 'stem' },
+              { text: 'а́.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Odotin kaksi tuntia.'
+          },
+          {
+            parts: [
+              { text: 'Уро́к', type: 'rest' },
+              { text: 'идёт', type: 'rest' },
+              { text: 'пять', type: 'num', color: 'text-amber-400' },
+              { text: 'час', type: 'stem' },
+              { text: 'о́в.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Oppitunti kestää viisi tuntia.'
+          }
+        ]
+      },
+      {
+        baseWord: 'брат',
+        meaning: 'veli',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'брат',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'бра́т',
+            ending: 'а',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'бра́т',
+            ending: 'ьев',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'брат', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'бра́т', ending: 'а', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'бра́т', ending: 'ьев', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'У', type: 'rest' },
+              { text: 'меня́', type: 'rest' },
+              { text: 'два', type: 'num', color: 'text-pink-400' },
+              { text: 'бра́т', type: 'stem' },
+              { text: 'а.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Minulla on kaksi veljeä.'
+          },
+          {
+            parts: [
+              { text: 'В', type: 'rest' },
+              { text: 'семье́', type: 'rest' },
+              { text: 'пять', type: 'num', color: 'text-amber-400' },
+              { text: 'бра́т', type: 'stem' },
+              { text: 'ьев.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Perheessä on viisi veljestä.'
+          }
+        ]
+      },
+      {
+        baseWord: 'год',
+        meaning: 'vuosi',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'год',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'го́д',
+            ending: 'а',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: '',
+            ending: 'лет',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'год', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'го́д', ending: 'а', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: '', ending: 'лет', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Мы', type: 'rest' },
+              { text: 'жили́', type: 'rest' },
+              { text: 'три', type: 'num', color: 'text-pink-400' },
+              { text: 'го́д', type: 'stem' },
+              { text: 'а.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Asuimme kolme vuotta.'
+          },
+          {
+            parts: [
+              { text: 'Ему́', type: 'rest' },
+              { text: 'де́сять', type: 'num', color: 'text-amber-400' },
+              { text: '', type: 'stem' },
+              { text: 'лет.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Hän on kymmenen vuotta vanha.'
+          }
+        ]
+      },
+      {
+        baseWord: 'друг',
+        meaning: 'ystävä',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'друг',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'дру́г',
+            ending: 'а',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'друз',
+            ending: 'е́й',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'друг', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'дру́г', ending: 'а', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'друз', ending: 'е́й', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Пришли́', type: 'rest' },
+              { text: 'два', type: 'num', color: 'text-pink-400' },
+              { text: 'дру́г', type: 'stem' },
+              { text: 'а.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Kaksi ystävää ystävää.'
+          },
+          {
+            parts: [
+              { text: 'У', type: 'rest' },
+              { text: 'нас', type: 'rest' },
+              { text: 'пять', type: 'num', color: 'text-amber-400' },
+              { text: 'друз', type: 'stem' },
+              { text: 'е́й.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Meillä on viisi ystävää.'
+          }
+        ]
+      },
+      {
+        baseWord: 'день',
+        meaning: 'päivä',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'день',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'дн',
+            ending: 'я',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'дн',
+            ending: 'ей',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'день', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'дн', ending: 'я', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'дн', ending: 'ей', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Мы', type: 'rest' },
+              { text: 'бу́дем', type: 'rest' },
+              { text: 'здесь', type: 'rest' },
+              { text: 'четыре', type: 'num', color: 'text-pink-400' },
+              { text: 'дн', type: 'stem' },
+              { text: 'я.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Olemme täällä neljä päivää.'
+          },
+          {
+            parts: [
+              { text: 'Пое́здка', type: 'rest' },
+              { text: 'дли́тся', type: 'rest' },
+              { text: 'семь', type: 'num', color: 'text-amber-400' },
+              { text: 'дн', type: 'stem' },
+              { text: 'ей.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Matka kestää seitsemän päivää.'
+          }
+        ]
+      },
+      {
+        baseWord: 'рубль',
+        meaning: 'rupla',
+        gender: 'MASKULIINI',
+        genderShort: 'M',
+        genderBadgeClass: 'text-cyan-400 border-cyan-400/40 bg-cyan-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'оди́н',
+            stem: 'рубль',
+            ending: '',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'рубл',
+            ending: 'я́',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'рубл',
+            ending: 'е́й',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'оди́н', stem: 'рубль', ending: '', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'рубл', ending: 'я́', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'рубл', ending: 'е́й', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Э́то', type: 'rest' },
+              { text: 'сто́ит', type: 'rest' },
+              { text: 'три', type: 'num', color: 'text-pink-400' },
+              { text: 'рубл', type: 'stem' },
+              { text: 'я́.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Tämä maksaa kolme ruplaa.'
+          },
+          {
+            parts: [
+              { text: 'У', type: 'rest' },
+              { text: 'меня́', type: 'rest' },
+              { text: 'пятнадцать', type: 'num', color: 'text-amber-400' },
+              { text: 'рубл', type: 'stem' },
+              { text: 'е́й.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Minulla on 15 ruplaa.'
+          }
+        ]
+      },
+
+      // --- FEMINIINIT (2) ---
+      {
+        baseWord: 'сестра́',
+        meaning: 'sisko',
+        gender: 'FEMINIINI',
+        genderShort: 'F',
+        genderBadgeClass: 'text-pink-400 border-pink-400/40 bg-pink-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'одна́',
+            stem: 'сестр',
+            ending: 'а́',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'две',
+            stem: 'сестр',
+            ending: 'ы́',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'сест',
+            ending: 'ёр',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'одна́', stem: 'сестр', ending: 'а́', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'две', stem: 'сестр', ending: 'ы́', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'сест', ending: 'ёр', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'У', type: 'rest' },
+              { text: 'неё', type: 'rest' },
+              { text: 'две', type: 'num', color: 'text-pink-400' },
+              { text: 'сестр', type: 'stem' },
+              { text: 'ы́.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Hänellä on kaksi siskoa.'
+          },
+          {
+            parts: [
+              { text: 'Там', type: 'rest' },
+              { text: 'живу́т', type: 'rest' },
+              { text: 'пять', type: 'num', color: 'text-amber-400' },
+              { text: 'сест', type: 'stem' },
+              { text: 'ёр.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Siellä asuu viisi siskoa.'
+          }
+        ]
+      },
+      {
+        baseWord: 'мину́та',
+        meaning: 'minuutti',
+        gender: 'FEMINIINI',
+        genderShort: 'F',
+        genderBadgeClass: 'text-pink-400 border-pink-400/40 bg-pink-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'одна́',
+            stem: 'мину́т',
+            ending: 'а',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'две',
+            stem: 'мину́т',
+            ending: 'ы',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'мину́т',
+            ending: '',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'одна́', stem: 'мину́т', ending: 'а', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'две', stem: 'мину́т', ending: 'ы', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'мину́т', ending: '', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Подожди́', type: 'rest' },
+              { text: 'три', type: 'num', color: 'text-pink-400' },
+              { text: 'мину́т', type: 'stem' },
+              { text: 'ы.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Odota kolme minuuttia.'
+          },
+          {
+            parts: [
+              { text: 'До', type: 'rest' },
+              { text: 'по́езда', type: 'rest' },
+              { text: 'пять', type: 'num', color: 'text-amber-400' },
+              { text: 'мину́т', type: 'stem' },
+              { text: '.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Junaan on viisi minuuttia.'
+          }
+        ]
+      },
+
+      // --- NEUTRIT (2) ---
+      {
+        baseWord: 'окно́',
+        meaning: 'ikkuna',
+        gender: 'NEUTRI',
+        genderShort: 'N',
+        genderBadgeClass: 'text-violet-400 border-violet-400/40 bg-violet-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'одно́',
+            stem: 'окн',
+            ending: 'о́',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'окн',
+            ending: 'а́',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'о́к',
+            ending: 'он',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'одно́', stem: 'окн', ending: 'о́', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'окн', ending: 'а́', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'о́к', ending: 'он', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'В', type: 'rest' },
+              { text: 'ко́мнате', type: 'rest' },
+              { text: 'четыре', type: 'num', color: 'text-pink-400' },
+              { text: 'окн', type: 'stem' },
+              { text: 'а́.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Huoneessa on neljä ikkunaa.'
+          },
+          {
+            parts: [
+              { text: 'В', type: 'rest' },
+              { text: 'до́ме', type: 'rest' },
+              { text: 'десять', type: 'num', color: 'text-amber-400' },
+              { text: 'о́к', type: 'stem' },
+              { text: 'он.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Talossa on kymmenen ikkunaa.'
+          }
+        ]
+      },
+      {
+        baseWord: 'сло́во',
+        meaning: 'sana',
+        gender: 'NEUTRI',
+        genderShort: 'N',
+        genderBadgeClass: 'text-violet-400 border-violet-400/40 bg-violet-400/10',
+        rhythm: [
+          {
+            badge: '1',
+            numeral: 'одно́',
+            stem: 'сло́в',
+            ending: 'о',
+            color: 'text-cyan-400',
+            glow: '0 0 40px rgba(34, 211, 238, 0.35)'
+          },
+          {
+            badge: '2–4',
+            numeral: 'два',
+            stem: 'сло́в',
+            ending: 'а',
+            color: 'text-pink-400',
+            glow: '0 0 45px rgba(244, 114, 182, 0.45)'
+          },
+          {
+            badge: '5+',
+            numeral: 'пять',
+            stem: 'слов',
+            ending: '',
+            color: 'text-amber-400',
+            glow: '0 0 45px rgba(251, 191, 36, 0.45)'
+          }
+        ],
+        tiers: [
+          { badge: '1', numeral: 'одно́', stem: 'сло́в', ending: 'о', color: 'text-cyan-400' },
+          { badge: '2–4', numeral: 'два', stem: 'сло́в', ending: 'а', color: 'text-pink-400' },
+          { badge: '5+', numeral: 'пять', stem: 'слов', ending: '', color: 'text-amber-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Скажи́', type: 'rest' },
+              { text: 'два', type: 'num', color: 'text-pink-400' },
+              { text: 'сло́в', type: 'stem' },
+              { text: 'а.', type: 'end', color: 'text-pink-400' }
+            ],
+            fi: 'Sano kaksi sanaa.'
+          },
+          {
+            parts: [
+              { text: 'Я', type: 'rest' },
+              { text: 'зна́ю', type: 'rest' },
+              { text: 'двадцать', type: 'num', color: 'text-amber-400' },
+              { text: 'слов', type: 'stem' },
+              { text: '.', type: 'end', color: 'text-amber-400' }
+            ],
+            fi: 'Osaan 20 sanaa.'
+          }
+        ]
+      }
+    ];
+
+    const WHISPERS = [
+      'opettele päätteet',
+      '1 · 2–4 · 5+',
+      'lause-esimerkit'
+    ];
+
+    let nounIndex = 0;
+    let currentAct = 0; // 0 = Rytmi, 1 = Loppu, 2 = Lauseessa
+    let isFlowing = true;
+    let timers = [];
+    let sessionToken = 0; // Yksiselitteinen sukupolvilaskuri ajastinten suojaksi
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderNounStrip();
+        startNoun(0);
+      } catch (err) {
+        console.error('Alustusvirhe:', err);
+      }
+    });
+
+    // Näppäimistö: Nuolinäppäimet ja välilyönti
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        advanceManually();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentAct > 0) {
+          runAct(currentAct - 1);
+        } else {
+          startNoun((nounIndex - 1 + NOUNS.length) % NOUNS.length);
+        }
+      }
+    });
+
+    /**
+     * Peruuttaa kaikki aktiiviset ajastimet ja kasvattaa sukupolvitunnistetta
+     */
+    function invalidateTimers() {
+      sessionToken += 1;
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      return sessionToken;
+    }
+
+    /**
+     * Ajastaa suoritettavan funktion vain, jos sukupolvitunniste on edelleen voimassa
+     */
+    function scheduleGuarded(token, fn, delayMs) {
+      const id = setTimeout(() => {
+        if (token !== sessionToken) return;
+        try {
+          fn();
+        } catch (err) {
+          console.error('Ajastusvirhe:', err);
+        }
+      }, delayMs);
+      timers.push(id);
+      return id;
+    }
+
+    /**
+     * Yläpalkin hiljainen sanavalitsin sukuryhmämerkinnällä (M / F / N)
+     */
+    function renderNounStrip() {
+      const strip = document.getElementById('noun-strip');
+      if (!strip) return;
+      strip.innerHTML = '';
+
+      NOUNS.forEach((n, i) => {
+        const btn = document.createElement('button');
+        btn.id = `n-tab-${i}`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          startNoun(i);
+        };
+        btn.className = 'font-grotesk text-xs sm:text-sm tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white/35 hover:text-white/80 inline-flex items-baseline gap-1.5';
+        btn.innerHTML = `<span>${n.baseWord}</span><span class="text-[10px] sm:text-[11px] uppercase tracking-widest opacity-70">${n.genderShort}</span>`;
+        strip.appendChild(btn);
+      });
+    }
+
+    function updateNounStripActive() {
+      NOUNS.forEach((_, i) => {
+        const el = document.getElementById(`n-tab-${i}`);
+        if (!el) return;
+        if (i === nounIndex) {
+          el.className = 'font-grotesk text-xs sm:text-sm font-semibold tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white scale-105 inline-flex items-baseline gap-1.5';
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          el.className = 'font-grotesk text-xs sm:text-sm tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white/30 hover:text-white/75 inline-flex items-baseline gap-1.5';
+        }
+      });
+    }
+
+
+    function startNoun(index) {
+      invalidateTimers();
+      nounIndex = ((index % NOUNS.length) + NOUNS.length) % NOUNS.length;
+      updateNounStripActive();
+
+      const noun = NOUNS[nounIndex];
+
+      // Päivitä merkitys ja selkeä sukumerkintä kaikissa näytöksissä
+      document.getElementById('act0-meaning').textContent = noun.meaning;
+
+      const genderConfigs = [
+        document.getElementById('act0-gender'),
+        document.getElementById('act1-gender'),
+        document.getElementById('act2-gender')
+      ];
+      genderConfigs.forEach((el) => {
+        if (!el) return;
+        el.textContent = noun.gender;
+        el.className = `font-grotesk text-xs sm:text-base font-bold tracking-[0.26em] uppercase px-3.5 py-0.5 rounded-full border ${noun.genderBadgeClass}`;
+      });
+
+      const metaTexts = [
+        document.getElementById('act1-word-meta'),
+        document.getElementById('act2-word-meta')
+      ];
+      metaTexts.forEach((el) => {
+        if (el) el.textContent = `${noun.baseWord} · ${noun.meaning}`;
+      });
+
+      // Rakenna Act II & III valmiiksi ennen näytöksen avaamista
+      buildTiersDOM(noun);
+      buildSentencesDOM(noun);
+
+      runAct(0);
+    }
+
+    /**
+     * Suorittaa yhden näytöksen ja ajastaa seuraavan hitaasti ja meditatiivisesti
+     */
+    function runAct(actIdx) {
+      const token = invalidateTimers();
+      currentAct = actIdx;
+
+      // Päivitä näytösten näkyvyys ja alareunan indikaattorit
+      [0, 1, 2].forEach((i) => {
+        const layer = document.getElementById(`act-${i}`);
+        const pip = document.getElementById(`pip-${i}`);
+        if (!layer || !pip) return;
+        if (i === actIdx) {
+          layer.classList.add('active');
+          pip.className = 'w-8 h-[3px] rounded-full bg-white/90 transition-all duration-700';
+        } else {
+          layer.classList.remove('active');
+          pip.className = 'w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-700';
+        }
+      });
+
+      // Päivitä alareunan vaiheteksti
+      const whisperEl = document.getElementById('whisper-cue');
+      if (whisperEl) {
+        whisperEl.style.opacity = '0';
+        scheduleGuarded(token, () => {
+          whisperEl.textContent = WHISPERS[actIdx];
+          whisperEl.style.opacity = '1';
+        }, 300);
+      }
+
+      if (actIdx === 0) {
+        animateActZero(token);
+        if (isFlowing) {
+          // 3 lukua * ~2550 ms = ~7650 ms, annetaan rauhallinen ~8200 ms näytöskesto
+          scheduleGuarded(token, () => runAct(1), 8200);
+        }
+      } else if (actIdx === 1) {
+        animateActOne(token);
+        if (isFlowing) {
+          scheduleGuarded(token, () => runAct(2), 7800);
+        }
+      } else if (actIdx === 2) {
+        animateActTwo(token);
+        if (isFlowing) {
+          scheduleGuarded(token, () => startNoun(nounIndex + 1), 8600);
+        }
+      }
+    }
+
+    /**
+     * ACT I: Numerot 1, 2–4 ja 5+ vuorottelevat rauhallisessa rytmissä (~2550 ms / luku)
+     */
+    function animateActZero(token) {
+      const noun = NOUNS[nounIndex];
+      const counterEl = document.getElementById('rhythm-counter');
+      const phraseEl = document.getElementById('rhythm-phrase');
+      const numeralEl = document.getElementById('rhythm-numeral');
+      const stemEl = document.getElementById('rhythm-stem');
+      const endingEl = document.getElementById('rhythm-ending');
+
+      const allColorClasses = ['text-cyan-400', 'text-pink-400', 'text-amber-400'];
+
+      function showStep(step, stepToken) {
+        if (stepToken !== sessionToken || !step) return;
+        counterEl.classList.remove('active');
+        phraseEl.classList.remove('active');
+
+        scheduleGuarded(stepToken, () => {
+          counterEl.textContent = step.badge;
+          numeralEl.textContent = step.numeral;
+          stemEl.textContent = step.stem;
+          endingEl.textContent = step.ending;
+
+          counterEl.classList.remove(...allColorClasses);
+          numeralEl.classList.remove(...allColorClasses);
+          endingEl.classList.remove(...allColorClasses);
+
+          counterEl.classList.add(step.color);
+          numeralEl.classList.add(step.color);
+          endingEl.classList.add(step.color);
+          endingEl.style.textShadow = step.ending ? step.glow : 'none';
+
+          // Pakota reflow ja tuo elementit pehmeästi esiin
+          void counterEl.offsetWidth;
+          counterEl.classList.add('active');
+          phraseEl.classList.add('active');
+        }, 260);
+      }
+
+      showStep(noun.rhythm[0], token);
+      scheduleGuarded(token, () => showStep(noun.rhythm[1], token), 2550);
+      scheduleGuarded(token, () => showStep(noun.rhythm[2], token), 5100);
+    }
+
+    /**
+     * ACT II: 1 / 2–4 / 5+ rinnakkain
+     */
+    function buildTiersDOM(noun) {
+      const stack = document.getElementById('tiers-stack');
+      if (!stack) return;
+      stack.innerHTML = '';
+
+      noun.tiers.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = 'tier-row flex items-baseline justify-between border-b border-white/[0.08] pb-3 sm:pb-4 px-2 sm:px-6';
+        const stemHtml = t.stem ? `<span class="text-white">${t.stem}</span>` : '';
+        const endingHtml = t.ending ? `<span class="tier-ending-pop ${t.color}">${t.ending}</span>` : '';
+
+        row.innerHTML = `
+          <span class="giant-tier-badge ${t.color} opacity-95 drop-shadow-[0_0_18px_rgba(255,255,255,0.12)] min-w-[5.2rem] sm:min-w-[8rem] text-left">
+            ${t.badge}
+          </span>
+          <div class="giant-tier-word text-right flex items-baseline justify-end gap-x-3 sm:gap-x-5">
+            <span class="${t.color} opacity-95">${t.numeral}</span>
+            <span>${stemHtml}${endingHtml}</span>
+          </div>
+        `;
+        stack.appendChild(row);
+      });
+    }
+
+    function animateActOne(token) {
+      const rows = document.querySelectorAll('#tiers-stack .tier-row');
+      rows.forEach((r) => r.classList.remove('visible'));
+
+      rows.forEach((row, idx) => {
+        scheduleGuarded(token, () => {
+          row.classList.add('visible');
+        }, 450 + idx * 850);
+      });
+    }
+
+    /**
+     * ACT III: Esimerkkilauseet ja suomenkieliset käännökset
+     */
+    function buildSentencesDOM(noun) {
+      const stack = document.getElementById('sentences-stack');
+      if (!stack) return;
+      stack.innerHTML = '';
+
+      noun.sentences.forEach((s) => {
+        const block = document.createElement('div');
+        block.className = 'sentence-block flex flex-col items-center gap-3';
+
+        const lineHtml = s.parts
+          .map((p) => {
+            if (!p.text) return '';
+            if (p.type === 'num') {
+              return `<span class="${p.color} mr-3 sm:mr-4">${p.text}</span>`;
+            }
+            if (p.type === 'stem') {
+              return `<span class="text-white">${p.text}</span>`;
+            }
+            if (p.type === 'end') {
+              return `<span class="${p.color} mr-3 sm:mr-4">${p.text}</span>`;
+            }
+            return `<span class="text-white/90 mr-3 sm:mr-4">${p.text}</span>`;
+          })
+          .join('');
+
+        block.innerHTML = `
+          <div class="giant-sentence flex flex-wrap justify-center items-baseline">
+            ${lineHtml}
+          </div>
+          <p class="font-grotesk text-sm sm:text-lg text-white/45 tracking-wide">
+            ${s.fi}
+          </p>
+        `;
+
+        stack.appendChild(block);
+      });
+    }
+
+    function animateActTwo(token) {
+      const blocks = document.querySelectorAll('#sentences-stack .sentence-block');
+      blocks.forEach((b) => b.classList.remove('visible'));
+
+      blocks.forEach((block, idx) => {
+        scheduleGuarded(token, () => {
+          block.classList.add('visible');
+        }, 500 + idx * 2300);
+      });
+    }
+
+    /**
+     * Vuorovaikutus: Klikkaus vie halutessa eteenpäin, muuten virta kulkee itsekseen
+     */
+    function handleCanvasTap() {
+      advanceManually();
+    }
+
+    function advanceManually() {
+      if (currentAct < 2) {
+        runAct(currentAct + 1);
+      } else {
+        startNoun(nounIndex + 1);
+      }
+    }
+
+    function jumpToAct(actIdx, e) {
+      if (e) e.stopPropagation();
+      runAct(actIdx);
+    }
+
+    function nextNoun(e) {
+      if (e) e.stopPropagation();
+      startNoun(nounIndex + 1);
+    }
+
+    function prevNoun(e) {
+      if (e) e.stopPropagation();
+      startNoun(nounIndex - 1);
+    }
+
+    function toggleFlow(e) {
+      if (e) e.stopPropagation();
+      isFlowing = !isFlowing;
+      const btn = document.getElementById('pause-toggle');
+      if (btn) btn.textContent = isFlowing ? 'tauko' : 'jatka';
+
+      if (isFlowing) {
+        runAct(currentAct);
+      } else {
+        invalidateTimers();
+      }
+    }
+  </script>
+</body>
+</html>
