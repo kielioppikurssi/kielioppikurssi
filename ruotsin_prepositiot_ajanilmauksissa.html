@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepositiot ajanilmauksissa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        nordic: {
+                            blue: '#005293',
+                            blueDark: '#003d6e',
+                            blueLight: '#e6f0f8',
+                            yellow: '#fecb00',
+                            yellowLight: '#fff9db',
+                            slate: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Yläpalkki: Päävalikkoon-nappi ja otsikko -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Ylävasen Päävalikkoon-linkki -->
+            <a href="https://kielioppikurssi.github.io" target="_self"
+               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-nordic-blue hover:text-white text-slate-700 font-semibold text-sm transition-colors duration-150 border border-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Päävalikkoon</span>
+            </a>
+
+            <!-- Kurssitunniste -->
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-nordic-yellow text-slate-900 font-extrabold text-xs tracking-wide uppercase">Ruotsin prepositiot ajanilmauksissa</span>
+            </div>
+
+            <!-- Edistymispaneelin avaus / pikamittari -->
+            <button onclick="toggleProgressDrawer()"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-nordic-blueLight hover:bg-blue-100 text-nordic-blue font-semibold text-sm transition-colors">
+                <span>Osaaminen: <strong id="header-mastery-pct">0 %</strong></span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Kokonaisedistymispalkki -->
+        <div class="w-full bg-slate-100 h-1.5">
+            <div id="header-progress-bar" class="bg-nordic-blue h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Laajennettava Edistymispaneeli -->
+    <section id="progress-drawer" class="hidden bg-white border-b border-slate-200 shadow-inner">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Edistymisesi säännöittäin</h2>
+                    <p class="text-xs text-slate-500">Tulokset tallentuvat automaattisesti tähän selaimeen. Tavoitteena on vähintään 80 % hallinta jokaisessa säännössä.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="copyProgressReport()"
+                            class="px-3.5 py-2 rounded-xl bg-nordic-blue hover:bg-nordic-blueDark text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Kopioi edistymisraportti</span>
+                    </button>
+                    <button id="btn-reset-confirm" onclick="handleResetProgress()"
+                            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
+                        Nollaa edistyminen
+                    </button>
+                </div>
+            </div>
+
+            <!-- 8 säännön edistymiskortit -->
+            <div id="rule-mastery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Täytetään JavaScriptillä -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Ilmoituspalkki (kopiointi / virheet / tiedot, korvaa alert-ikkunat) -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Pääsisältö -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- Välilehtinavigaatio -->
+        <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-200/70 p-1.5 rounded-2xl mb-6" aria-label="Oppimisvaiheet">
+            <button onclick="switchTab('theory')" id="tab-btn-theory"
+                    class="tab-btn py-3 px-4 rounded-xl text-sm font-bold transition-all text-left sm:text-center flex items-center justify-between sm:justify-center gap-2 bg-white text-nordic-blue shadow-sm">
+                <span>1. Sääntökortit (Teoria)</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-nordic-blue font-semibold">8 sääntöä</span>
+            </button>
+            <button onclick="switchTab('guided')" id="tab-btn-guided"
+                    class="tab-btn py-3 px-4 rounded-xl text-sm font-bold transition-all text-left sm:text-center flex items-center justify-between sm:justify-center gap-2 text-slate-600 hover:text-slate-900">
+                <span>2. Sääntöjen päättelytehtävä</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">2 vaihetta</span>
+            </button>
+            <button onclick="switchTab('practice')" id="tab-btn-practice"
+                    class="tab-btn py-3 px-4 rounded-xl text-sm font-bold transition-all text-left sm:text-center flex items-center justify-between sm:justify-center gap-2 text-slate-600 hover:text-slate-900">
+                <span>3. Soveltava harjoittelu</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">Tehtäväpankki</span>
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- VÄLILEHTI 1: SÄÄNTÖKORTIT (TEORIA)                                     -->
+        <!-- ===================================================================== -->
+        <section id="view-theory" class="space-y-4">
+            <div class="bg-nordic-blueLight/70 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-nordic-blueDark">Miten ajanilmaukset rakentuvat ruotsissa?</h2>
+                    <p class="text-sm text-slate-700 mt-1">Tutustu alla oleviin 8 sääntöön. Kiinnitä huomiota siihen, milloin substantiivi on <strong>epämääräisessä muodossa</strong>, milloin <strong>määräisessä muodossa</strong> ja milloin tapahtuu muita muutoksia, esim. pääte <strong>-s</strong>.</p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="expandAllCards(true)" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-semibold text-nordic-blue hover:bg-blue-50">Avaa kaikki</button>
+                    <button onclick="expandAllCards(false)" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sulje kaikki</button>
+                </div>
+            </div>
+
+            <!-- Sääntökorttien säilö -->
+            <div id="theory-cards-container" class="space-y-3">
+                <!-- Generoidaan JS:llä -->
+            </div>
+
+            <div class="pt-4 flex justify-end">
+                <button onclick="switchTab('guided')"
+                        class="px-5 py-3 rounded-xl bg-nordic-blue hover:bg-nordic-blueDark text-white font-bold text-sm shadow-sm transition-colors inline-flex items-center gap-2">
+                    <span>Siirry vaiheeseen 2: Säännön päättely</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VÄLILEHTI 2: SÄÄNNÖN PÄÄTTELY (OHJATTU 2-VAIHEINEN HARJOITUS)           -->
+        <!-- ===================================================================== -->
+        <section id="view-guided" class="hidden space-y-5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-nordic-blue">Ohjattu päättely</span>
+                        <h2 class="text-lg font-bold text-slate-900">Tunnista ensin sääntö, muodosta sitten ilmaus</h2>
+                    </div>
+                    <span id="guided-streak-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Putki: 0 oikein</span>
+                </div>
+
+                <!-- Tehtävänanto -->
+                <div class="my-6 text-center bg-slate-50 border border-slate-200/80 rounded-2xl p-6">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Käännä ja taivuta ruotsiksi:</p>
+                    <p id="guided-prompt-fi" class="text-2xl sm:text-3xl font-extrabold text-slate-900">viime tiistaina</p>
+                </div>
+
+                <!-- Vaihe A: Valitse sääntöryhmä -->
+                <div id="guided-step-1" class="space-y-3">
+                    <p class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-nordic-blue text-white text-xs flex items-center justify-center font-bold">1</span>
+                        <span>Mihin sääntöryhmään tämä ilmaus kuuluu?</span>
+                    </p>
+                    <div id="guided-rule-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Nappivaihtoehdot luodaan JS:llä -->
+                    </div>
+                    <div id="guided-step1-feedback" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+                </div>
+
+                <!-- Vaihe B: Kaavan näyttö ja kirjoitus -->
+                <div id="guided-step-2" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4">
+                    <div class="bg-nordic-yellowLight border border-amber-300 rounded-xl p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-900">Muistisääntö & Kaava:</p>
+                        <p id="guided-formula-text" class="text-base font-bold text-slate-900 mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label for="guided-input" class="block text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-nordic-blue text-white text-xs flex items-center justify-center font-bold">2</span>
+                            <span>Kirjoita ruotsinkielinen ilmaus kaavan mukaan:</span>
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="guided-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                   placeholder="Kirjoita vastaus tähän..."
+                                   class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-nordic-blue focus:outline-none text-base font-semibold text-slate-900">
+                            <button onclick="checkGuidedAnswer()" id="guided-check-btn"
+                                    class="px-6 py-3 rounded-xl bg-nordic-blue hover:bg-nordic-blueDark text-white font-bold text-sm transition-colors">
+                                Tarkista
+                            </button>
+                        </div>
+                        <!-- Erikoismerkkipainikkeet (å, ä, ö) -->
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="text-xs text-slate-500">Erikoismerkit:</span>
+                            <button type="button" onclick="insertChar('guided-input', 'å')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">å</button>
+                            <button type="button" onclick="insertChar('guided-input', 'ä')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">ä</button>
+                            <button type="button" onclick="insertChar('guided-input', 'ö')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">ö</button>
+                        </div>
+                    </div>
+
+                    <div id="guided-step2-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+
+                    <div id="guided-next-wrap" class="hidden flex justify-end pt-2">
+                        <button onclick="nextGuidedQuestion()"
+                                class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors inline-flex items-center gap-2">
+                            <span>Seuraava päättelytehtävä</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VÄLILEHTI 3: SOVELTAVA HARJOITTELU (DYNAAMINEN TEHTÄVÄPANKKI)          -->
+        <!-- ===================================================================== -->
+        <section id="view-practice" class="hidden space-y-5">
+            <!-- Suodatin- ja tehtävätyyppipalkki -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <label for="practice-filter" class="text-xs font-bold uppercase tracking-wider text-slate-500">Aihealue:</label>
+                    <select id="practice-filter" onchange="generatePracticeTask()"
+                            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 focus:border-nordic-blue focus:outline-none">
+                        <option value="all">Kaikki 8 sääntöä (sekoitus)</option>
+                        <option value="weakest">Painota heikoimpia sääntöjäni</option>
+                        <option value="1">Sääntö 1: Mennyt aika (-s)</option>
+                        <option value="2">Sääntö 2: Tuleva aika (i / på)</option>
+                        <option value="3">Sääntö 3: Nykyhetki / yleinen (på + määr.)</option>
+                        <option value="4">Sääntö 4: Toisto / -isin (på/om + mon. määr.)</option>
+                        <option value="5">Sääntö 5: Kuukaudet (i + pienellä)</option>
+                        <option value="6">Sääntö 6: Sanonnat, för...sedan, om/efter</option>
+                        <option value="7">Sääntö 7: Ilman prepositiota</option>
+                        <option value="8">Sääntö 8: Kysymyssanat (kesto & useus)</option>
+                    </select>
+                </div>
+
+                <!-- Tehtävätyypin valinta -->
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="setPracticeMode('mixed')" id="mode-btn-mixed"
+                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-nordic-blue shadow-sm">Sekoitus</button>
+                    <button onclick="setPracticeMode('gap')" id="mode-btn-gap"
+                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Aukkotehtävät</button>
+                    <button onclick="setPracticeMode('mc')" id="mode-btn-mc"
+                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Prepositiopeli</button>
+                </div>
+            </div>
+
+            <!-- Aktiivinen tehtäväkortti -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <span id="practice-rule-badge" class="px-3 py-1 rounded-lg bg-blue-50 text-nordic-blue text-xs font-bold">Sääntö 1</span>
+                    <span id="practice-session-score" class="text-xs font-semibold text-slate-500">Istunnon pisteet: 0 / 0</span>
+                </div>
+
+                <!-- Lausekonteksti -->
+                <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 sm:p-6 mb-6">
+                    <p id="practice-instruction" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Täydennä lauseeseen oikea ajan ilmaus:</p>
+                    <p id="practice-sentence" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+                        Vi träffades på caféet <span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded">_______</span>.
+                    </p>
+                    <p id="practice-translation" class="text-sm text-slate-600 mt-2.5 italic">
+                        Kirjoita: <strong class="not-italic text-slate-800">viime lauantaina</strong>
+                    </p>
+                </div>
+
+                <!-- Aukkotehtävän syöttökenttä -->
+                <div id="practice-gap-area" class="space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="practice-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                               placeholder="Kirjoita puuttuva ilmaus..."
+                               class="flex-1 px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-nordic-blue focus:outline-none text-base font-semibold text-slate-900">
+                        <button onclick="checkPracticeGap()" id="practice-submit-btn"
+                                class="px-6 py-3.5 rounded-xl bg-nordic-blue hover:bg-nordic-blueDark text-white font-bold text-sm transition-colors">
+                            Tarkista vastaus
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">Erikoismerkit:</span>
+                            <button type="button" onclick="insertChar('practice-input', 'å')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">å</button>
+                            <button type="button" onclick="insertChar('practice-input', 'ä')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">ä</button>
+                            <button type="button" onclick="insertChar('practice-input', 'ö')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">ö</button>
+                        </div>
+                        <button type="button" onclick="showPracticeHint()" id="practice-hint-btn" class="text-xs font-semibold text-nordic-blue hover:underline">
+                            Tarvitsetko kaavavihjeen?
+                        </button>
+                    </div>
+                    <div id="practice-hint-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium"></div>
+                </div>
+
+                <!-- Monivalintapelin painikkeet -->
+                <div id="practice-mc-area" class="hidden">
+                    <p class="text-xs font-semibold text-slate-500 mb-2.5">Valitse oikea prepositio (– tarkoittaa ilman prepositiota):</p>
+                    <div id="practice-mc-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- Täytetään JS:llä -->
+                    </div>
+                </div>
+
+                <!-- Palautelaatikko -->
+                <div id="practice-feedback" class="hidden mt-5 p-4 rounded-xl text-sm"></div>
+
+                <!-- Seuraava tehtävä -painike -->
+                <div id="practice-next-wrap" class="hidden mt-5 flex justify-end">
+                    <button onclick="generatePracticeTask()" id="practice-next-btn"
+                            class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors inline-flex items-center gap-2">
+                        <span>Seuraava tehtävä</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alatunniste -->
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>RUB19 – Ruotsin kielen ajanilmaukset • Interaktiivinen harjoitusmateriaali</span>
+            <span>Edistyminen tallentuu automaattisesti selaimen muistiin</span>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: SÄÄNTÖPANKKI, GENERAATTORI JA LOCALSTORAGE-SEURANTA            -->
+    <!-- ========================================================================= -->
+    <script>
+        // -------------------------------------------------------------------------
+        // 1. OBFUSKOITU TEORIAPANKKI (8 SÄÄNTÖRYHMÄÄ)
+        // -------------------------------------------------------------------------
+        const RULES_DATA = [
+            {
+                id: 1,
+                shortTitle: "Mennyt aika (-s)",
+                title: "1) Mennyt aika: viikonpäivät ja vuodenajat",
+                formula: "i + yksikön epämääräinen muoto + -s",
+                summary: "Kun puhutaan viimeksi kuluneesta viikonpäivästä tai vuodenajasta, eteen tulee prepositio i ja sanan loppuun pääte -s.",
+                examples: [
+                    { sv: "i tisdags", fi: "viime tiistaina", note: "tisdag -> i tisdags" },
+                    { sv: "i lördags", fi: "viime lauantaina", note: "lördag -> i lördags" },
+                    { sv: "i våras", fi: "viime keväänä", note: "vår -> i våras" },
+                    { sv: "i höstas", fi: "viime syksynä", note: "höst -> i höstas" }
+                ],
+                tip: "Huomaa vokaalimuutos: sommar -> i somras, vinter -> i vintras (e katoaa ennen -as-päätettä!)."
+            },
+            {
+                id: 2,
+                shortTitle: "Tuleva aika (i / på)",
+                title: "2) Tuleva aika: vuorokaudenajat, vuodenajat ja viikonpäivät",
+                formula: "Vuorokauden- & vuodenajat: i + perusmuoto | Viikonpäivät: på + perusmuoto",
+                summary: "Tulevasta ajasta käytetään aina substantiivin epämääräistä muotoa. Vuorokauden- ja vuodenaikojen kanssa prepositio on i, mutta viikonpäivien kanssa på.",
+                examples: [
+                    { sv: "i vinter", fi: "tänä (tulevana) talvena", note: "vuodenaika -> i" },
+                    { sv: "i natt", fi: "tänä (tulevana) yönä", note: "vuorokaudenaika -> i" },
+                    { sv: "på onsdag", fi: "ensi keskiviikkona", note: "viikonpäivä -> på" },
+                    { sv: "på fredag", fi: "ensi perjantaina", note: "viikonpäivä -> på" }
+                ],
+                tip: "Muista että aika kuluu nopeasti, tuleva aika on LYHYT: på fredag__"
+            },
+            {
+                id: 3,
+                shortTitle: "Nykyhetki / yleinen (på)",
+                title: "3) Nykyhetki ja yleinen aika",
+                formula: "på + yksikön määräinen muoto (-en / -et)",
+                summary: "Kun tarkoitetaan yleisesti jotakin vuorokaudenaikaa, vuodenaikaa tai tiettyä viikonpäivää (ei erityisesti viime tai ensi), käytetään prepositiota på + <strong>yksikön määräistä muotoa.</strong>",
+                examples: [
+                    { sv: "på eftermiddagen", fi: "iltapäivällä", note: "eftermiddag -> eftermiddagen" },
+                    { sv: "på hösten", fi: "syksyllä", note: "höst -> hösten" },
+                    { sv: "på lördagen", fi: "lauantaina", note: "lördag -> lördagen" },
+                    { sv: "på natten", fi: "yöllä", note: "natt -> natten" }
+                ],
+                tip: "Suomen -lla/-llä-pääte (kesällä, aamulla) vastaa usein ruotsin på + määräinen muoto -rakennetta."
+            },
+            {
+                id: 4,
+                shortTitle: "Toisto / -isin (på/om)",
+                title: "4) Toistuva aika (-isin)",
+                formula: "på tai om + monikon määräinen muoto (-arna / -erna / -orna)",
+                summary: "Kun tekeminen toistuu säännöllisesti (suomeksi pääte -isin), prepositio on <strong>på</strong> tai <strong>om</strong> ja substantiivi on <strong>monikon määräisessä muodossa.</strong>",
+                examples: [
+                    { sv: "på/om nätterna", fi: "öisin", note: "en natt -> nätter -> nätterna" },
+                    { sv: "på/om tisdagarna", fi: "tiistaisin", note: "tisdag -> tisdagar -> tisdagarna" },
+                    { sv: "på/om somrarna", fi: "kesäisin", note: "sommar -> somrar -> somrarna" },
+                    { sv: "på/om morgnarna", fi: "aamuisin", note: "morgon -> morgnar -> morgnarna" }
+                ],
+                tip: "Sekä på että om ovat täysin oikein! Muista myös epäsäännölliset monikot: natt -> nätterna, morgon -> morgnarna."
+            },
+            {
+                id: 5,
+                shortTitle: "Kuukaudet (i + pienellä)",
+                title: "5) Kuukaudet",
+                formula: "i + kuukauden nimi pienellä alkukirjaimella",
+                summary: "Kuukausissa on aina prepositio i ja perusmuoto – riippumatta siitä, puhutaanko menneestä, nykyisestä vai tulevasta ajasta.",
+                examples: [
+                    { sv: "i januari", fi: "tammikuussa", note: "pieni alkukirjain!" },
+                    { sv: "i maj", fi: "ensi toukokuussa / toukokuussa", note: "ei -s-päätettä menneessäkään" },
+                    { sv: "i november", fi: "viime marraskuussa", note: "aina pelkkä i + perusmuoto" }
+                ],
+                tip: "Varo englannin vaikutusta! Ruotsissa kuukaudet (ja viikonpäivät) kirjoitetaan aina pienellä alkukirjaimella."
+            },
+            {
+                id: 6,
+                shortTitle: "Sanonnat & om/efter",
+                title: "6) Vakiintuneet sanonnat, för...sedan sekä om vs. efter",
+                formula: "i-sanonnat | för + aika + sedan | Om (tuleva) vs. Efter (mennyt)",
+                summary: "Osa ajanilmauksista on kiinteitä sanontoja. Huomaa erityisesti kaksiosainen 'för ... sedan' (sitten) sekä ero sanojen 'om' ja 'efter' välillä.",
+                examples: [
+                    { sv: "i dag / i går / i förrgår", fi: "tänään / eilen / toissapäivänä", note: "kirjoitetaan erikseen" },
+                    { sv: "i morgon / i övermorgon", fi: "huomenna / ylihuomenna", note: "i morse = tänä aamuna, i fjol = viime vuonna" },
+                    { sv: "för tre veckor sedan", fi: "kolme viikkoa sitten", note: "kaksiosainen prepositio" },
+                    { sv: "Om två dagar åker vi.", fi: "Kahden päivän kuluttua lähdemme.", note: "tuleva aika -> Om" },
+                    { sv: "Efter två dagar åkte vi hem.", fi: "Kahden päivän kuluttua lähdimme kotiin.", note: "mennyt aika -> Efter" },
+                    { sv: "på sistone / på 2000-talet", fi: "viime aikoina / 2000-luvulla", note: "muita tärkeitä sanontoja" },
+                    { sv: "vid sextiden / i slutet av året", fi: "kuuden aikoihin / vuoden lopussa", note: "i början av (alussa), i mitten av (puolivälissä)" }
+                ],
+                tip: "Suomen 'kuluttua' kääntyy kahdella tavalla: jos asia on vielä edessäpäin -> Om; jos kerrotaan menneestä tapahtumasta -> Efter."
+            },
+            {
+                id: 7,
+                shortTitle: "Ilman prepositiota",
+                title: "7) Ajanilmaukset ilman prepositiota",
+                formula: "Ei prepositiota (–)",
+                summary: "Vuosiluvut sekä sanat denna/den här, samma, varje, förra, nästa ja följande esiintyvät ilman prepositiota.",
+                examples: [
+                    { sv: "år 2025 / året 2026", fi: "vuonna 2025 / vuosi 2026", note: "ei i-prepositiota!" },
+                    { sv: "denna vecka / den här veckan", fi: "tällä viikolla", note: "denna + epämäär. / den här + määr." },
+                    { sv: "samma kväll / varje dag", fi: "samana iltana / joka päivä", note: "ei prepositiota" },
+                    { sv: "förra veckan / nästa månad", fi: "viime viikolla / ensi kuussa", note: "förra + määr. / nästa + epämäär." },
+                    { sv: "följande dag", fi: "seuraavana päivänä", note: "ei prepositiota" }
+                ],
+                tip: "Älä koskaan laita prepositiota sanojen nästa, förra, varje tai samma eteen!"
+            },
+            {
+                id: 8,
+                shortTitle: "Kysymyssanat (kesto & useus)",
+                title: "8) Ajanilmaukset kysymyssanojen avulla",
+                formula: "Kauan: i | Pitkäksi ajaksi: för/på | Pitkässä ajassa: på | Pitkään aikaan: på | Usein: i / om",
+                summary: "Keston ja toistuvuuden prepositio riippuu siitä, mihin kysymykseen ilmaus vastaa.",
+                examples: [
+                    { sv: "i fyra månader", fi: "Kuinka kauan? (neljä kuukautta)", note: "kesto -> i (vrt. engl. for)" },
+                    { sv: "för/på tre dagar", fi: "Kuinka pitkäksi ajaksi? (kolmeksi päiväksi)", note: "suunniteltu kesto -> för tai på" },
+                    { sv: "på tjugo minuter", fi: "Kuinka pitkässä ajassa? (kahdessakymmenessä minuutissa)", note: "suoritusaika -> på" },
+                    { sv: "på två månader", fi: "Kuinka pitkään aikaan? (kahteen kuukauteen)", note: "" },
+                    { sv: "tre gånger i veckan / i timmen / i månaden", fi: "Kuinka usein? (tunnissa / viikossa / kuukaudessa)", note: "lyhyet aikayksiköt -> i + määr." },
+                    { sv: "två gånger om året / om dagen / om dygnet", fi: "Kuinka usein? (vuodessa / päivässä / vuorokaudessa)", note: "poikkeukset -> om + määr." }
+                ],
+                tip: "Muista 'Kuinka usein?' -poikkeukset: i timmen, i veckan, i månaden, MUTTA om dagen, om dygnet, om året!"
+            }
+        ];
+
+        // -------------------------------------------------------------------------
+        // 2. LAAJA SANAPANKKI DYNAAMISEEN GENEROINTIIN
+        // -------------------------------------------------------------------------
+        const LEXICON = {
+            weekdays: [
+                { base: "måndag", fiBase: "maanantai", fiOn: "maanantaina", fiPl: "maanantaisin", def: "måndagen", plDef: "måndagarna" },
+                { base: "tisdag", fiBase: "tiistai", fiOn: "tiistaina", fiPl: "tiistaisin", def: "tisdagen", plDef: "tisdagarna" },
+                { base: "onsdag", fiBase: "keskiviikko", fiOn: "keskiviikkona", fiPl: "keskiviikkoisin", def: "onsdagen", plDef: "onsdagarna" },
+                { base: "torsdag", fiBase: "torstai", fiOn: "torstaina", fiPl: "torstaisin", def: "torsdagen", plDef: "torsdagarna" },
+                { base: "fredag", fiBase: "perjantai", fiOn: "perjantaina", fiPl: "perjantaisin", def: "fredagen", plDef: "fredagarna" },
+                { base: "lördag", fiBase: "lauantai", fiOn: "lauantaina", fiPl: "lauantaisin", def: "lördagen", plDef: "lördagarna" },
+                { base: "söndag", fiBase: "sunnuntai", fiOn: "sunnuntaina", fiPl: "sunnuntaisin", def: "söndagen", plDef: "söndagarna" }
+            ],
+            seasons: [
+                { base: "vår", fiOn: "keväällä", fiLast: "viime keväänä", fiThis: "tänä keväänä", fiPl: "keväisin", past: "i våras", def: "våren", plDef: "vårarna" },
+                { base: "sommar", fiOn: "kesällä", fiLast: "viime kesänä", fiThis: "tänä kesänä", fiPl: "kesäisin", past: "i somras", def: "sommaren", plDef: "somrarna" },
+                { base: "höst", fiOn: "syksyllä", fiLast: "viime syksynä", fiThis: "tänä syksynä", fiPl: "syksyisin", past: "i höstas", def: "hösten", plDef: "höstarna" },
+                { base: "vinter", fiOn: "talvella", fiLast: "viime talvena", fiThis: "tänä talvena", fiPl: "talvisin", past: "i vintras", def: "vintern", plDef: "vintrarna" }
+            ],
+            timesOfDay: [
+                { base: "morgon", fiGeneral: "aamulla", fiFuture: "tänä (tulevana) aamuna", fiPl: "aamuisin", def: "morgonen", plDef: "morgnarna", allowFuture: false },
+                { base: "förmiddag", fiGeneral: "aamupäivällä", fiFuture: "tänä aamupäivänä", fiPl: "aamupäivisin", def: "förmiddagen", plDef: "förmiddagarna", allowFuture: true },
+                { base: "eftermiddag", fiGeneral: "iltapäivällä", fiFuture: "tänä iltapäivänä", fiPl: "iltapäivisin", def: "eftermiddagen", plDef: "eftermiddagarna", allowFuture: true },
+                { base: "kväll", fiGeneral: "illalla", fiFuture: "tänä iltana", fiPl: "iltaisin", def: "kvällen", plDef: "kvällarna", allowFuture: true },
+                { base: "natt", fiGeneral: "yöllä", fiFuture: "tänä yönä", fiPl: "öisin", def: "natten", plDef: "nätterna", allowFuture: true }
+            ],
+            months: [
+                { base: "januari", fi: "tammikuussa" },
+                { base: "februari", fi: "helmikuussa" },
+                { base: "mars", fi: "maaliskuussa" },
+                { base: "april", fi: "huhtikuussa" },
+                { base: "maj", fi: "toukokuussa" },
+                { base: "juni", fi: "kesäkuussa" },
+                { base: "juli", fi: "heinäkuussa" },
+                { base: "augusti", fi: "elokuussa" },
+                { base: "september", fi: "syyskuussa" },
+                { base: "oktober", fi: "lokakuussa" },
+                { base: "november", fi: "marraskuussa" },
+                { base: "december", fi: "joulukuussa" }
+            ]
+        };
+
+        // -------------------------------------------------------------------------
+        // 3. LOCALSTORAGE-EDISTYMISEN HALLINTA
+        // -------------------------------------------------------------------------
+        const STORAGE_KEY = "rub19_prepositiot_progress_v1";
+
+        function getDefaultProgress() {
+            const rules = {};
+            for (let i = 1; i <= 8; i++) {
+                rules[i] = { attempts: 0, correct: 0 };
+            }
+            return {
+                rules,
+                totalAttempts: 0,
+                totalCorrect: 0,
+                lastUpdated: new Date().toISOString()
+            };
+        }
+
+        let userProgress = loadProgress();
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultProgress();
+                const parsed = JSON.parse(raw);
+                if (!parsed.rules) return getDefaultProgress();
+                for (let i = 1; i <= 8; i++) {
+                    if (!parsed.rules[i]) parsed.rules[i] = { attempts: 0, correct: 0 };
+                }
+                return parsed;
+            } catch (e) {
+                console.warn("Virhe edistymisen latauksessa:", e);
+                return getDefaultProgress();
+            }
+        }
+
+        function saveProgress() {
+            try {
+                userProgress.lastUpdated = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+            } catch (e) {
+                console.warn("Virhe edistymisen tallennuksessa:", e);
+            }
+            updateProgressUI();
+        }
+
+        function recordAttempt(ruleId, isCorrect) {
+            if (!userProgress.rules[ruleId]) {
+                userProgress.rules[ruleId] = { attempts: 0, correct: 0 };
+            }
+            userProgress.rules[ruleId].attempts += 1;
+            userProgress.totalAttempts += 1;
+            if (isCorrect) {
+                userProgress.rules[ruleId].correct += 1;
+                userProgress.totalCorrect += 1;
+            }
+            saveProgress();
+        }
+
+        function getRuleMasteryPct(ruleId) {
+            const stat = userProgress.rules[ruleId];
+            if (!stat || stat.attempts === 0) return 0;
+            const rawAccuracy = stat.correct / stat.attempts;
+            const confidenceFactor = Math.min(1, stat.attempts / 3);
+            return Math.round(rawAccuracy * confidenceFactor * 100);
+        }
+
+        function getOverallMasteryPct() {
+            let sum = 0;
+            for (let i = 1; i <= 8; i++) {
+                sum += getRuleMasteryPct(i);
+            }
+            return Math.round(sum / 8);
+        }
+
+        function updateProgressUI() {
+            const overall = getOverallMasteryPct();
+            document.getElementById("header-mastery-pct").textContent = `${overall} %`;
+            document.getElementById("header-progress-bar").style.width = `${overall}%`;
+
+            const grid = document.getElementById("rule-mastery-grid");
+            if (!grid) return;
+
+            grid.innerHTML = RULES_DATA.map(rule => {
+                const stat = userProgress.rules[rule.id];
+                const pct = getRuleMasteryPct(rule.id);
+                const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 40 ? "bg-nordic-blue" : "bg-amber-400";
+                const badgeBg = pct >= 80 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-700 border-slate-200";
+
+                return `
+                    <div class="p-3 rounded-xl border ${badgeBg} flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold truncate">Sääntö ${rule.id}: ${rule.shortTitle}</span>
+                            <span class="text-xs font-extrabold">${pct} %</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 mb-1.5">
+                            <div class="${barColor} h-1.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="text-[11px] text-slate-500">${stat.correct} / ${stat.attempts} oikein</span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function toggleProgressDrawer() {
+            const drawer = document.getElementById("progress-drawer");
+            drawer.classList.toggle("hidden");
+            updateProgressUI();
+        }
+
+        let resetConfirmPending = false;
+        let resetTimer = null;
+
+        function handleResetProgress() {
+            const btn = document.getElementById("btn-reset-confirm");
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                btn.textContent = "Vahvista nollaus klikkaamalla uudelleen";
+                btn.classList.replace("bg-rose-50", "bg-rose-600");
+                btn.classList.replace("text-rose-700", "text-white");
+                resetTimer = setTimeout(() => {
+                    resetConfirmPending = false;
+                    btn.textContent = "Nollaa edistyminen";
+                    btn.classList.replace("bg-rose-600", "bg-rose-50");
+                    btn.classList.replace("text-white", "text-rose-700");
+                }, 4000);
+            } else {
+                clearTimeout(resetTimer);
+                resetConfirmPending = false;
+                userProgress = getDefaultProgress();
+                saveProgress();
+                btn.textContent = "Nollaa edistyminen";
+                btn.classList.replace("bg-rose-600", "bg-rose-50");
+                btn.classList.replace("text-white", "text-rose-700");
+                showToast("Edistyminen on nollattu.");
+            }
+        }
+
+        function copyProgressReport() {
+            const overall = getOverallMasteryPct();
+            const lines = [
+                `RUB19 – Prepositiot ajanilmauksissa (Edistymisraportti)`,
+                `Päivämäärä: ${new Date().toLocaleDateString('fi-FI')}`,
+                `Kokonaisosaaminen: ${overall} % (${userProgress.totalCorrect}/${userProgress.totalAttempts} tehtävää oikein)`,
+                `----------------------------------------`
+            ];
+            RULES_DATA.forEach(r => {
+                const s = userProgress.rules[r.id];
+                lines.push(`Sääntö ${r.id} (${r.shortTitle}): ${getRuleMasteryPct(r.id)} % (${s.correct}/${s.attempts})`);
+            });
+
+            const text = lines.join("\n");
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Edistymisraportti kopioitu leikepöydälle!");
+            } catch (err) {
+                showToast("Kopiointi epäonnistui. Yritä uudelleen.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById("toast-banner");
+            document.getElementById("toast-message").textContent = msg;
+            banner.classList.remove("hidden");
+            setTimeout(() => {
+                banner.classList.add("hidden");
+            }, 3500);
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. VÄLILEHDET JA SÄÄNTÖKORTTIEN PIIRTÄMINEN
+        // -------------------------------------------------------------------------
+        function switchTab(tabName) {
+            ["theory", "guided", "practice"].forEach(name => {
+                const view = document.getElementById(`view-${name}`);
+                const btn = document.getElementById(`tab-btn-${name}`);
+                if (name === tabName) {
+                    view.classList.remove("hidden");
+                    btn.classList.add("bg-white", "text-nordic-blue", "shadow-sm");
+                    btn.classList.remove("text-slate-600");
+                } else {
+                    view.classList.add("hidden");
+                    btn.classList.remove("bg-white", "text-nordic-blue", "shadow-sm");
+                    btn.classList.add("text-slate-600");
+                }
+            });
+
+            if (tabName === "guided" && !currentGuidedTask) {
+                nextGuidedQuestion();
+            }
+            if (tabName === "practice" && !currentPracticeTask) {
+                generatePracticeTask();
+            }
+        }
+
+        function renderTheoryCards() {
+            const container = document.getElementById("theory-cards-container");
+            container.innerHTML = RULES_DATA.map((rule, idx) => `
+                <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm transition-all">
+                    <button type="button" onclick="toggleTheoryCard(${rule.id})"
+                            class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50/80 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-nordic-blue text-white font-extrabold text-sm flex items-center justify-center shrink-0">${rule.id}</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">${rule.title}</h3>
+                                <p class="text-xs font-semibold text-nordic-blue mt-0.5">${rule.formula}</p>
+                            </div>
+                        </div>
+                        <svg id="chevron-rule-${rule.id}" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400 transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <div id="body-rule-${rule.id}" class="theory-card-body ${idx === 0 ? '' : 'hidden'} px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                        <p class="text-sm text-slate-700 leading-relaxed">${rule.summary}</p>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-2.5 px-3.5 font-bold">Ruotsiksi</th>
+                                        <th class="py-2.5 px-3.5 font-bold">Suomeksi</th>
+                                        <th class="py-2.5 px-3.5 font-bold hidden sm:table-cell">Huomiot</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${rule.examples.map(ex => `
+                                        <tr class="hover:bg-blue-50/30">
+                                            <td class="py-2.5 px-3.5 font-bold text-nordic-blueDark">${ex.sv}</td>
+                                            <td class="py-2.5 px-3.5 text-slate-800">${ex.fi}</td>
+                                            <td class="py-2.5 px-3.5 text-xs text-slate-500 hidden sm:table-cell">${ex.note}</td>
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-nordic-yellowLight/80 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
+                            <span class="text-amber-600 font-extrabold text-sm">!</span>
+                            <p class="text-xs sm:text-sm text-slate-800"><strong>Sudenkuoppavinkki:</strong> ${rule.tip}</p>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function toggleTheoryCard(ruleId) {
+            const body = document.getElementById(`body-rule-${ruleId}`);
+            const chev = document.getElementById(`chevron-rule-${ruleId}`);
+            body.classList.toggle("hidden");
+            chev.classList.toggle("rotate-180");
+        }
+
+        function expandAllCards(expand) {
+            RULES_DATA.forEach(rule => {
+                const body = document.getElementById(`body-rule-${rule.id}`);
+                const chev = document.getElementById(`chevron-rule-${rule.id}`);
+                if (expand) {
+                    body.classList.remove("hidden");
+                    chev.classList.add("rotate-180");
+                } else {
+                    body.classList.add("hidden");
+                    chev.classList.remove("rotate-180");
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. DYNAAMINEN TEHTÄVÄGENERAATTORI (SOVELTAVA SÄÄNTÖJEN KÄYTTÖ)
+        // -------------------------------------------------------------------------
+        function randItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Luo uuden dynaamisen tehtävän valitulle säännölle (1–8)
+        function createDynamicTaskForRule(ruleId) {
+            switch (ruleId) {
+                case 1: { // Mennyt aika (-s)
+                    if (Math.random() < 0.65) {
+                        const d = randItem(LEXICON.weekdays);
+                        return {
+                            ruleId: 1,
+                            fiPhrase: `viime ${d.fiOn}`,
+                            sentence: `Vi spelade padel tillsammans _______.`,
+                            accepted: [`i ${d.base}s`],
+                            displayAnswer: `i ${d.base}s`,
+                            prep: "i",
+                            explanation: `Mennyt viikonpäivä: prepositio i + perusmuoto + -s → i ${d.base}s.`
+                        };
+                    } else {
+                        const s = randItem(LEXICON.seasons);
+                        return {
+                            ruleId: 1,
+                            fiPhrase: s.fiLast,
+                            sentence: `Familjen reste till Lappland _______.`,
+                            accepted: [s.past],
+                            displayAnswer: s.past,
+                            prep: "i",
+                            explanation: `Mennyt vuodenaika: prepositio i + -s-pääte → ${s.past}.`
+                        };
+                    }
+                }
+
+                case 2: { // Tuleva aika (i / på)
+                    const choice = Math.random();
+                    if (choice < 0.45) {
+                        const d = randItem(LEXICON.weekdays);
+                        return {
+                            ruleId: 2,
+                            fiPhrase: `ensi ${d.fiOn}`,
+                            sentence: `Jag har ett viktigt möte _______.`,
+                            accepted: [`på ${d.base}`],
+                            displayAnswer: `på ${d.base}`,
+                            prep: "på",
+                            explanation: `Tuleva viikonpäivä: prepositio på + perusmuoto → på ${d.base}.`
+                        };
+                    } else if (choice < 0.75) {
+                        const s = randItem(LEXICON.seasons);
+                        return {
+                            ruleId: 2,
+                            fiPhrase: s.fiThis,
+                            sentence: `Vi ska måla om huset _______.`,
+                            accepted: [`i ${s.base}`],
+                            displayAnswer: `i ${s.base}`,
+                            prep: "i",
+                            explanation: `Tuleva vuodenaika: prepositio i + perusmuoto → i ${s.base}.`
+                        };
+                    } else {
+                        const t = randItem(LEXICON.timesOfDay.filter(x => x.allowFuture));
+                        return {
+                            ruleId: 2,
+                            fiPhrase: t.fiFuture,
+                            sentence: `Tåget anländer till stationen _______.`,
+                            accepted: [`i ${t.base}`],
+                            displayAnswer: `i ${t.base}`,
+                            prep: "i",
+                            explanation: `Tuleva vuorokaudenaika: prepositio i + perusmuoto → i ${t.base}.`
+                        };
+                    }
+                }
+
+                case 3: { // Nykyhetki / yleinen (på + yksikön määräinen)
+                    const choice = Math.random();
+                    if (choice < 0.4) {
+                        const t = randItem(LEXICON.timesOfDay);
+                        return {
+                            ruleId: 3,
+                            fiPhrase: t.fiGeneral,
+                            sentence: `Jag brukar dricka en kopp kaffe _______.`,
+                            accepted: [`på ${t.def}`],
+                            displayAnswer: `på ${t.def}`,
+                            prep: "på",
+                            explanation: `Yleinen vuorokaudenaika: på + yksikön määräinen muoto → på ${t.def}.`
+                        };
+                    } else if (choice < 0.75) {
+                        const s = randItem(LEXICON.seasons);
+                        return {
+                            ruleId: 3,
+                            fiPhrase: s.fiOn,
+                            sentence: `Naturen är otroligt vacker _______.`,
+                            accepted: [`på ${s.def}`],
+                            displayAnswer: `på ${s.def}`,
+                            prep: "på",
+                            explanation: `Yleinen vuodenaika: på + yksikön määräinen muoto → på ${s.def}.`
+                        };
+                    } else {
+                        const d = randItem(LEXICON.weekdays);
+                        return {
+                            ruleId: 3,
+                            fiPhrase: `${d.fiOn} (yleisesti/tiettynä päivänä)`,
+                            sentence: `Festen ordnas _______.`,
+                            accepted: [`på ${d.def}`],
+                            displayAnswer: `på ${d.def}`,
+                            prep: "på",
+                            explanation: `Tietty viikonpäivä ilman ensi/viime-sanaa: på + yksikön määräinen muoto → på ${d.def}.`
+                        };
+                    }
+                }
+
+                case 4: { // Toisto / -isin (på/om + monikon määräinen)
+                    const choice = Math.random();
+                    if (choice < 0.45) {
+                        const d = randItem(LEXICON.weekdays);
+                        return {
+                            ruleId: 4,
+                            fiPhrase: d.fiPl,
+                            sentence: `Simhallen är öppen sent _______.`,
+                            accepted: [`på ${d.plDef}`, `om ${d.plDef}`],
+                            displayAnswer: `på/om ${d.plDef}`,
+                            prep: "på/om",
+                            explanation: `Toistuva aika (-isin): på tai om + monikon määräinen muoto → på/om ${d.plDef}.`
+                        };
+                    } else if (choice < 0.75) {
+                        const t = randItem(LEXICON.timesOfDay);
+                        return {
+                            ruleId: 4,
+                            fiPhrase: t.fiPl,
+                            sentence: `Hon läser alltid en bok _______.`,
+                            accepted: [`på ${t.plDef}`, `om ${t.plDef}`],
+                            displayAnswer: `på/om ${t.plDef}`,
+                            prep: "på/om",
+                            explanation: `Toistuva vuorokaudenaika (-isin): på tai om + monikon määräinen muoto → på/om ${t.plDef}.`
+                        };
+                    } else {
+                        const s = randItem(LEXICON.seasons);
+                        return {
+                            ruleId: 4,
+                            fiPhrase: s.fiPl,
+                            sentence: `Många turister besöker skärgården _______.`,
+                            accepted: [`på ${s.plDef}`, `om ${s.plDef}`],
+                            displayAnswer: `på/om ${s.plDef}`,
+                            prep: "på/om",
+                            explanation: `Toistuva vuodenaika (-isin): på tai om + monikon määräinen muoto → på/om ${s.plDef}.`
+                        };
+                    }
+                }
+
+                case 5: { // Kuukaudet (i + pienellä)
+                    const m = randItem(LEXICON.months);
+                    const prefixFi = randItem(["", "ensi ", "viime "]);
+                    return {
+                        ruleId: 5,
+                        fiPhrase: `${prefixFi}${m.fi}`,
+                        sentence: `Kursen börjar _______.`,
+                        accepted: [`i ${m.base}`],
+                        displayAnswer: `i ${m.base}`,
+                        prep: "i",
+                        checkLowerCaseMonth: m.base,
+                        explanation: `Kuukausissa on aina prepositio i + perusmuoto pienellä alkukirjaimella → i ${m.base}.`
+                    };
+                }
+
+                case 6: { // Sanonnat, för...sedan, om vs efter
+                    const idioms = [
+                        { fi: "kolme viikkoa sitten", sv: ["för tre veckor sedan"], disp: "för tre veckor sedan", prep: "för", sent: "Vi flyttade hit _______.", exp: "Sitten = kaksiosainen prepositio för ... sedan." },
+                        { fi: "viisi vuotta sitten", sv: ["för fem år sedan"], disp: "för fem år sedan", prep: "för", sent: "De träffades _______.", exp: "Sitten = kaksiosainen prepositio för ... sedan." },
+                        { fi: "Kahden päivän kuluttua (tuleva)", sv: ["om två dagar"], disp: "om två dagar", prep: "om", sent: "_______ åker vi på semester.", exp: "Tuleva 'kuluttua' -> Om + aika." },
+                        { fi: "Kahden päivän kuluttua (mennyt)", sv: ["efter två dagar"], disp: "efter två dagar", prep: "efter", sent: "_______ kom de tillbaka hem.", exp: "Mennyt 'kuluttua' -> Efter + aika." },
+                        { fi: "viime aikoina", sv: ["på sistone"], disp: "på sistone", prep: "på", sent: "Vad har du gjort _______?", exp: "Kiinteä sanonta: på sistone = viime aikoina." },
+                        { fi: "2000-luvulla", sv: ["på 2000-talet"], disp: "på 2000-talet", prep: "på", sent: "Tekniken har utvecklats snabbt _______.", exp: "Vuosisadat/-tuhannet: på 2000-talet." },
+                        { fi: "kuuden aikoihin", sv: ["vid sextiden"], disp: "vid sextiden", prep: "vid", sent: "Middagen serveras _______.", exp: "Kellonajan arvio: vid sextiden." },
+                        { fi: "vuoden lopussa", sv: ["i slutet av året"], disp: "i slutet av året", prep: "i", sent: "Bokslutet görs _______.", exp: "i början / i mitten / i slutet av + aika." },
+                        { fi: "toissapäivänä", sv: ["i förrgår"], disp: "i förrgår", prep: "i", sent: "Jag såg henne på stan _______.", exp: "Kiinteä sanonta: i förrgår = toissapäivänä." },
+                        { fi: "tänä aamuna (mennyt)", sv: ["i morse"], disp: "i morse", prep: "i", sent: "Det regnade kraftigt _______.", exp: "Kiinteä sanonta: i morse = tänä aamuna." },
+                        { fi: "viime vuonna", sv: ["i fjol"], disp: "i fjol", prep: "i", sent: "Skörden var mycket bra _______.", exp: "Kiinteä sanonta: i fjol = viime vuonna (myös förra året ilman prepositiota)." }
+                    ];
+                    const item = randItem(idioms);
+                    return {
+                        ruleId: 6,
+                        fiPhrase: item.fi,
+                        sentence: item.sent,
+                        accepted: item.sv,
+                        displayAnswer: item.disp,
+                        prep: item.prep,
+                        explanation: item.exp
+                    };
+                }
+
+                case 7: { // Ilman prepositiota
+                    const noPrepItems = [
+                        { fi: "vuonna 2025", sv: ["år 2025"], disp: "år 2025", sent: "Huset byggdes _______.", exp: "Vuosiluvun edessä ei käytetä prepositiota: år 2025." },
+                        { fi: "tällä viikolla", sv: ["denna vecka", "den här veckan"], disp: "denna vecka / den här veckan", sent: "Vi har mycket program _______.", exp: "denna / den här esiintyy ilman prepositiota." },
+                        { fi: "samana iltana", sv: ["samma kväll"], disp: "samma kväll", sent: "De kom fram _______.", exp: "samma-sanan edessä ei ole prepositiota." },
+                        { fi: "joka päivä", sv: ["varje dag"], disp: "varje dag", sent: "Han cyklar till skolan _______.", exp: "varje-sanan edessä ei ole prepositiota." },
+                        { fi: "viime viikolla", sv: ["förra veckan"], disp: "förra veckan", sent: "Jag var sjuk _______.", exp: "förra + määräinen muoto ilman prepositiota." },
+                        { fi: "ensi kuussa", sv: ["nästa månad"], disp: "nästa månad", sent: "Vi flyttar till en ny lägenhet _______.", exp: "nästa + epämääräinen muoto ilman prepositiota." },
+                        { fi: "seuraavana päivänä", sv: ["följande dag"], disp: "följande dag", sent: "_______ sken solen igen.", exp: "följande-sanan edessä ei ole prepositiota." }
+                    ];
+                    const item = randItem(noPrepItems);
+                    return {
+                        ruleId: 7,
+                        fiPhrase: item.fi,
+                        sentence: item.sent,
+                        accepted: item.sv,
+                        displayAnswer: item.disp,
+                        prep: "–",
+                        explanation: item.exp
+                    };
+                }
+
+                case 8:
+                default: { // Kysymyssanat (kesto ja useus)
+                    const qItems = [
+                        { fi: "neljä kuukautta (Kuinka kauan?)", sv: ["i fyra månader"], disp: "i fyra månader", prep: "i", sent: "Han har bott i Sverige _______.", exp: "Kuinka kauan? -> prepositio i (vrt. englannin for)." },
+                        { fi: "kolmeksi päiväksi (Kuinka pitkäksi ajaksi?)", sv: ["för tre dagar", "på tre dagar"], disp: "för/på tre dagar", prep: "för/på", sent: "Vi åker till Stockholm _______.", exp: "Kuinka pitkäksi ajaksi? -> för tai på." },
+                        { fi: "kahdessakymmenessä minuutissa (Kuinka pitkässä ajassa?)", sv: ["på tjugo minuter"], disp: "på tjugo minuter", prep: "på", sent: "Hon sprang fem kilometer _______.", exp: "Kuinka pitkässä ajassa? -> på." },
+                        { fi: "kahteen kuukauteen (Kuinka pitkään aikaan?)", sv: ["på två månader"], disp: "på två månader", prep: "på", sent: "Jag har inte sett honom _______.", exp: "Kuinka pitkään aikaan? (kieltolause) -> på." },
+                        { fi: "neljä kertaa viikossa (Kuinka usein?)", sv: ["fyra gånger i veckan"], disp: "fyra gånger i veckan", prep: "i", sent: "Vi tränar _______.", exp: "Kuinka usein? (vecka, timme, månad) -> i + määräinen muoto." },
+                        { fi: "kaksi kertaa vuodessa (Kuinka usein? - poikkeus)", sv: ["två gånger om året"], disp: "två gånger om året", prep: "om", sent: "De besöker sina släktingar _______.", exp: "Poikkeus kysymyksessä Kuinka usein?: om året, om dagen, om dygnet!" },
+                        { fi: "kolme kertaa päivässä (Kuinka usein? - poikkeus)", sv: ["tre gånger om dagen"], disp: "tre gånger om dagen", prep: "om", sent: "Ta medicinen _______.", exp: "Poikkeus kysymyksessä Kuinka usein?: om dagen (päivässä)." }
+                    ];
+                    const item = randItem(qItems);
+                    return {
+                        ruleId: 8,
+                        fiPhrase: item.fi,
+                        sentence: item.sent,
+                        accepted: item.sv,
+                        displayAnswer: item.disp,
+                        prep: item.prep,
+                        explanation: item.exp
+                    };
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. VÄLILEHTI 2: OHJATTU PÄÄTTELYLOGIIKKA
+        // -------------------------------------------------------------------------
+        let currentGuidedTask = null;
+        let guidedStreak = 0;
+        let guidedStep1Done = false;
+
+        function nextGuidedQuestion() {
+            const randomRuleId = Math.floor(Math.random() * 8) + 1;
+            currentGuidedTask = createDynamicTaskForRule(randomRuleId);
+            guidedStep1Done = false;
+
+            document.getElementById("guided-prompt-fi").textContent = currentGuidedTask.fiPhrase;
+
+            // Rakenna 4 sääntövaihtoehtoa (1 oikea + 3 harhauttajaa)
+            const distractorIds = [1, 2, 3, 4, 5, 6, 7, 8]
+                .filter(id => id !== randomRuleId)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            const optionIds = [randomRuleId, ...distractorIds].sort((a, b) => a - b);
+
+            const optionsContainer = document.getElementById("guided-rule-options");
+            optionsContainer.innerHTML = optionIds.map(id => {
+                const r = RULES_DATA.find(x => x.id === id);
+                return `
+                    <button type="button" onclick="selectGuidedRule(${id}, this)"
+                            class="guided-opt-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-nordic-blue bg-white text-left transition-all text-sm font-semibold text-slate-800">
+                        <span class="text-xs font-extrabold text-nordic-blue block">Sääntö ${r.id}</span>
+                        <span>${r.shortTitle}</span>
+                    </button>
+                `;
+            }).join("");
+
+            // Nollaa vaiheiden näkymät
+            document.getElementById("guided-step1-feedback").classList.add("hidden");
+            document.getElementById("guided-step-2").classList.add("hidden");
+            document.getElementById("guided-step2-feedback").classList.add("hidden");
+            document.getElementById("guided-next-wrap").classList.add("hidden");
+
+            const inp = document.getElementById("guided-input");
+            inp.value = "";
+            inp.disabled = false;
+            document.getElementById("guided-check-btn").disabled = false;
+        }
+
+        function selectGuidedRule(selectedId, btnEl) {
+            if (guidedStep1Done) return;
+
+            const fb1 = document.getElementById("guided-step1-feedback");
+            const ruleObj = RULES_DATA.find(r => r.id === currentGuidedTask.ruleId);
+
+            if (selectedId === currentGuidedTask.ruleId) {
+                guidedStep1Done = true;
+                btnEl.classList.remove("border-slate-200");
+                btnEl.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+
+                fb1.className = "p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+                fb1.textContent = `Oikein tunnistettu! Kyseessä on ${ruleObj.title}.`;
+                fb1.classList.remove("hidden");
+
+                // Näytä vaihe 2 ja kaava
+                document.getElementById("guided-formula-text").textContent = ruleObj.formula;
+                document.getElementById("guided-step-2").classList.remove("hidden");
+                document.getElementById("guided-input").focus();
+            } else {
+                btnEl.classList.remove("border-slate-200");
+                btnEl.classList.add("border-rose-400", "bg-rose-50", "text-rose-800");
+                btnEl.disabled = true;
+
+                fb1.className = "p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                fb1.textContent = "Ei aivan. Mieti ilmauksen aikamuotoa tai merkitystä ja valitse toinen sääntö.";
+                fb1.classList.remove("hidden");
+            }
+        }
+
+        function checkGuidedAnswer() {
+            const inp = document.getElementById("guided-input");
+            const rawVal = inp.value.trim();
+            if (!rawVal) return;
+
+            const fb2 = document.getElementById("guided-step2-feedback");
+            const evalResult = evaluateStudentInput(rawVal, currentGuidedTask);
+
+            inp.disabled = true;
+            document.getElementById("guided-check-btn").disabled = true;
+            recordAttempt(currentGuidedTask.ruleId, evalResult.isCorrect);
+
+            if (evalResult.isCorrect) {
+                guidedStreak += 1;
+                fb2.className = "p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+                fb2.innerHTML = `
+                    <p class="font-bold text-base mb-1">Loistavaa! Vastaus "${rawVal}" on oikein.</p>
+                    <p>${currentGuidedTask.explanation}</p>
+                    ${evalResult.extraNote ? `<p class="mt-1.5 text-xs font-semibold text-amber-800">${evalResult.extraNote}</p>` : ""}
+                `;
+            } else {
+                guidedStreak = 0;
+                fb2.className = "p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
+                fb2.innerHTML = `
+                    <p class="font-bold text-base mb-1">Melkein! Oikea muoto on: <span class="underline">${currentGuidedTask.displayAnswer}</span></p>
+                    <p>${currentGuidedTask.explanation}</p>
+                    ${evalResult.extraNote ? `<p class="mt-1.5 text-xs font-semibold text-rose-800">${evalResult.extraNote}</p>` : ""}
+                `;
+            }
+
+            document.getElementById("guided-streak-badge").textContent = `Putki: ${guidedStreak} oikein`;
+            fb2.classList.remove("hidden");
+            document.getElementById("guided-next-wrap").classList.remove("hidden");
+        }
+
+        // -------------------------------------------------------------------------
+        // 7. VÄLILEHTI 3: SOVELTAVA HARJOITTELU (AUKKO + MONIVALINTA)
+        // -------------------------------------------------------------------------
+        let practiceMode = "mixed"; // 'mixed' | 'gap' | 'mc'
+        let currentPracticeTask = null;
+        let currentPracticeSubType = "gap"; // 'gap' tai 'mc'
+        let sessionAttempts = 0;
+        let sessionCorrect = 0;
+
+        function setPracticeMode(mode) {
+            practiceMode = mode;
+            ["mixed", "gap", "mc"].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (m === mode) {
+                    btn.classList.add("bg-white", "text-nordic-blue", "shadow-sm");
+                    btn.classList.remove("text-slate-600");
+                } else {
+                    btn.classList.remove("bg-white", "text-nordic-blue", "shadow-sm");
+                    btn.classList.add("text-slate-600");
+                }
+            });
+            generatePracticeTask();
+        }
+
+        function pickRuleIdFromFilter() {
+            const filterVal = document.getElementById("practice-filter").value;
+            if (filterVal === "all") {
+                return Math.floor(Math.random() * 8) + 1;
+            }
+            if (filterVal === "weakest") {
+                let minPct = 101;
+                let candidates = [];
+                for (let i = 1; i <= 8; i++) {
+                    const p = getRuleMasteryPct(i);
+                    if (p < minPct) {
+                        minPct = p;
+                        candidates = [i];
+                    } else if (p === minPct) {
+                        candidates.push(i);
+                    }
+                }
+                return randItem(candidates);
+            }
+            return parseInt(filterVal, 10);
+        }
+
+        function generatePracticeTask() {
+            const ruleId = pickRuleIdFromFilter();
+            currentPracticeTask = createDynamicTaskForRule(ruleId);
+            const ruleObj = RULES_DATA.find(r => r.id === ruleId);
+
+            if (practiceMode === "gap") {
+                currentPracticeSubType = "gap";
+            } else if (practiceMode === "mc") {
+                currentPracticeSubType = "mc";
+            } else {
+                currentPracticeSubType = Math.random() < 0.65 ? "gap" : "mc";
+            }
+
+            document.getElementById("practice-rule-badge").textContent = `Sääntö ${ruleId}: ${ruleObj.shortTitle}`;
+            document.getElementById("practice-feedback").classList.add("hidden");
+            document.getElementById("practice-next-wrap").classList.add("hidden");
+            document.getElementById("practice-hint-box").classList.add("hidden");
+
+            if (currentPracticeSubType === "gap") {
+                document.getElementById("practice-instruction").textContent = "Täydennä lauseeseen oikea ajan ilmaus:";
+                const formattedSent = currentPracticeTask.sentence.replace(
+                    "_______",
+                    `<span class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-mono">_______</span>`
+                );
+                document.getElementById("practice-sentence").innerHTML = formattedSent;
+                document.getElementById("practice-translation").innerHTML =
+                    `Kirjoita: <strong class="not-italic text-slate-900">${currentPracticeTask.fiPhrase}</strong>`;
+
+                document.getElementById("practice-gap-area").classList.remove("hidden");
+                document.getElementById("practice-mc-area").classList.add("hidden");
+
+                const inp = document.getElementById("practice-input");
+                inp.value = "";
+                inp.disabled = false;
+                document.getElementById("practice-submit-btn").disabled = false;
+                inp.focus();
+            } else {
+                // Monivalintapeli (valitse oikea prepositio)
+                document.getElementById("practice-instruction").textContent = "Prepositiopeli: Valitse oikea prepositio lauseeseen";
+                const sampleAnswer = currentPracticeTask.accepted[0];
+                let maskedPhrase = sampleAnswer;
+
+                if (currentPracticeTask.prep !== "–") {
+                    const parts = sampleAnswer.split(" ");
+                    parts[0] = "___";
+                    maskedPhrase = parts.join(" ");
+                } else {
+                    maskedPhrase = `___ ${sampleAnswer}`;
+                }
+
+                const mcSentence = currentPracticeTask.sentence.replace(
+                    "_______",
+                    `<span class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-nordic-blueDark font-extrabold">${maskedPhrase}</span>`
+                );
+                document.getElementById("practice-sentence").innerHTML = mcSentence;
+                document.getElementById("practice-translation").innerHTML =
+                    `Kirjoita: <strong class="not-italic text-slate-900">${currentPracticeTask.fiPhrase}</strong>`;
+
+                document.getElementById("practice-gap-area").classList.add("hidden");
+                document.getElementById("practice-mc-area").classList.remove("hidden");
+
+                const preps = ["i", "på", "om", "efter", "för", "vid", "–"];
+                const mcContainer = document.getElementById("practice-mc-options");
+                mcContainer.innerHTML = preps.map(p => `
+                    <button type="button" onclick="checkPracticeMC('${p}', this)"
+                            class="mc-choice-btn py-3 px-4 rounded-xl border-2 border-slate-200 hover:border-nordic-blue bg-white font-bold text-base text-slate-800 transition-all">
+                        ${p === "–" ? "– (ei prepositiota)" : p}
+                    </button>
+                `).join("");
+            }
+        }
+
+        function showPracticeHint() {
+            const ruleObj = RULES_DATA.find(r => r.id === currentPracticeTask.ruleId);
+            const hintBox = document.getElementById("practice-hint-box");
+            hintBox.innerHTML = `<strong>Kaava:</strong> ${ruleObj.formula} <br><span class="text-slate-600">${ruleObj.tip}</span>`;
+            hintBox.classList.remove("hidden");
+        }
+
+        function checkPracticeGap() {
+            const inp = document.getElementById("practice-input");
+            const rawVal = inp.value.trim();
+            if (!rawVal) return;
+
+            inp.disabled = true;
+            document.getElementById("practice-submit-btn").disabled = true;
+
+            const evalResult = evaluateStudentInput(rawVal, currentPracticeTask);
+            finalizePracticeResult(evalResult.isCorrect, rawVal, evalResult.extraNote);
+        }
+
+        function checkPracticeMC(selectedPrep, btnEl) {
+            document.querySelectorAll(".mc-choice-btn").forEach(b => b.disabled = true);
+
+            const validPreps = currentPracticeTask.prep.split("/");
+            const isCorrect = validPreps.includes(selectedPrep);
+
+            if (isCorrect) {
+                btnEl.classList.remove("border-slate-200");
+                btnEl.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+            } else {
+                btnEl.classList.remove("border-slate-200");
+                btnEl.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+            }
+
+            finalizePracticeResult(isCorrect, selectedPrep, "");
+        }
+
+        function finalizePracticeResult(isCorrect, userAnswer, extraNote) {
+            sessionAttempts += 1;
+            if (isCorrect) sessionCorrect += 1;
+            document.getElementById("practice-session-score").textContent = `Istunnon pisteet: ${sessionCorrect} / ${sessionAttempts}`;
+
+            recordAttempt(currentPracticeTask.ruleId, isCorrect);
+
+            const fb = document.getElementById("practice-feedback");
+            if (isCorrect) {
+                fb.className = "mt-5 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+                fb.innerHTML = `
+                    <p class="font-bold text-base mb-1">Oikein! (${currentPracticeTask.displayAnswer})</p>
+                    <p>${currentPracticeTask.explanation}</p>
+                    ${extraNote ? `<p class="mt-1.5 text-xs font-semibold text-amber-800">${extraNote}</p>` : ""}
+                `;
+            } else {
+                fb.className = "mt-5 p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
+                fb.innerHTML = `
+                    <p class="font-bold text-base mb-1">Väärin. Oikea vastaus on: <span class="underline">${currentPracticeTask.displayAnswer}</span></p>
+                    <p>${currentPracticeTask.explanation}</p>
+                    ${extraNote ? `<p class="mt-1.5 text-xs font-semibold text-rose-800">${extraNote}</p>` : ""}
+                `;
+            }
+
+            fb.classList.remove("hidden");
+            document.getElementById("practice-next-wrap").classList.remove("hidden");
+        }
+
+        // -------------------------------------------------------------------------
+        // 8. ÄLYKÄS VASTAUKSEN TARKISTUS JA APUFUNKTIOT
+        // -------------------------------------------------------------------------
+        function evaluateStudentInput(rawInput, task) {
+            const cleaned = rawInput.replace(/\s+/g, " ").trim();
+            const lowerCleaned = cleaned.toLowerCase();
+
+            let extraNote = "";
+            if (task.checkLowerCaseMonth) {
+                const capitalizedMonth = task.checkLowerCaseMonth.charAt(0).toUpperCase() + task.checkLowerCaseMonth.slice(1);
+                if (cleaned.includes(capitalizedMonth)) {
+                    extraNote = `Huom! Ruotsissa kuukaudet kirjoitetaan pienellä alkukirjaimella (${task.checkLowerCaseMonth}).`;
+                }
+            }
+
+            const isMatch = task.accepted.some(ans => ans.toLowerCase() === lowerCleaned);
+            return {
+                isCorrect: isMatch,
+                extraNote
+            };
+        }
+
+        function insertChar(inputId, char) {
+            const inp = document.getElementById(inputId);
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart || inp.value.length;
+            const end = inp.selectionEnd || inp.value.length;
+            inp.value = inp.value.substring(0, start) + char + inp.value.substring(end);
+            inp.focus();
+            inp.setSelectionRange(start + 1, start + 1);
+        }
+
+        // Enter-näppäimen tuki syöttökentille
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                if (document.activeElement.id === "guided-input") {
+                    const nextWrap = document.getElementById("guided-next-wrap");
+                    if (!nextWrap.classList.contains("hidden")) {
+                        nextGuidedQuestion();
+                    } else {
+                        checkGuidedAnswer();
+                    }
+                } else if (document.activeElement.id === "practice-input") {
+                    const nextWrap = document.getElementById("practice-next-wrap");
+                    if (!nextWrap.classList.contains("hidden")) {
+                        generatePracticeTask();
+                    } else {
+                        checkPracticeGap();
+                    }
+                }
+            }
+        });
+
+        // Sivun alustus
+        window.addEventListener("DOMContentLoaded", () => {
+            renderTheoryCards();
+            updateProgressUI();
+        });
+    </script>
+</body>
+</html>
