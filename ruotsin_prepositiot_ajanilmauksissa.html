@@ -31,6 +31,14 @@
             }
         }
     </script>
+    <style>
+        .prep-i { background-color: #a5f3fc; color: #164e63; padding: 0.02rem 0.18rem; border-radius: 0.2rem; font-weight: 700; }
+        .prep-pa { background-color: #fef08a; color: #713f12; padding: 0.02rem 0.18rem; border-radius: 0.2rem; font-weight: 700; }
+        .prep-om { background-color: #bbf7d0; color: #14532d; padding: 0.02rem 0.18rem; border-radius: 0.2rem; font-weight: 700; }
+        .prep-for { background-color: #fecdd3; color: #881337; padding: 0.02rem 0.18rem; border-radius: 0.2rem; font-weight: 700; }
+        .ending-s { background-color: #fecdd3; color: #881337; padding: 0.02rem 0.06rem; border-radius: 0.15rem; font-weight: 700; }
+        .prep-vid { background-color: #f5d0fe; color: #701a75; padding: 0.02rem 0.18rem; border-radius: 0.2rem; font-weight: 700; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
@@ -131,7 +139,15 @@
             <div class="bg-nordic-blueLight/70 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-nordic-blueDark">Miten ajanilmaukset rakentuvat ruotsissa?</h2>
-                    <p class="text-sm text-slate-700 mt-1">Tutustu alla oleviin 8 sääntöön. Kiinnitä huomiota siihen, milloin substantiivi on <strong>epämääräisessä muodossa</strong>, milloin <strong>määräisessä muodossa</strong> ja milloin tapahtuu muita muutoksia, esim. pääte <strong>-s</strong>.</p>
+                    <p class="text-sm text-slate-700 mt-1">Tutustu alla oleviin 8 sääntöön. Kiinnitä huomiota siihen, milloin substantiivi on <strong>epämääräisessä muodossa</strong>, milloin <strong>määräisessä muodossa</strong> ja milloin tapahtuu muita muutoksia, esim. pääte <span class="ending-s">-s</span>.</p>
+                    <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs text-slate-700">
+                        <span class="font-semibold">Värikoodit:</span>
+                        <span class="prep-i">i</span>
+                        <span class="prep-pa">på</span>
+                        <span class="prep-om">om</span>
+                        <span class="prep-for">för ... sedan / -s</span>
+                        <span class="prep-vid">vid</span>
+                    </div>
                 </div>
                 <div class="flex gap-2 shrink-0">
                     <button onclick="expandAllCards(true)" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-semibold text-nordic-blue hover:bg-blue-50">Avaa kaikki</button>
@@ -199,7 +215,7 @@
                             <span>Kirjoita ruotsinkielinen ilmaus kaavan mukaan:</span>
                         </label>
                         <div class="flex flex-col sm:flex-row gap-2.5">
-                            <input type="text" id="guided-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                            <input type="text" id="guided-input" oninput="updateLiveGapHighlight('guided-input')" autocomplete="off" autocapitalize="off" spellcheck="false"
                                    placeholder="Kirjoita vastaus tähän..."
                                    class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-nordic-blue focus:outline-none text-base font-semibold text-slate-900">
                             <button onclick="checkGuidedAnswer()" id="guided-check-btn"
@@ -207,13 +223,7 @@
                                 Tarkista
                             </button>
                         </div>
-                        <!-- Erikoismerkkipainikkeet (å, ä, ö) -->
-                        <div class="flex items-center gap-2 mt-2">
-                            <span class="text-xs text-slate-500">Erikoismerkit:</span>
-                            <button type="button" onclick="insertChar('guided-input', 'å')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">å</button>
-                            <button type="button" onclick="insertChar('guided-input', 'ä')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">ä</button>
-                            <button type="button" onclick="insertChar('guided-input', 'ö')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-800">ö</button>
-                        </div>
+
                     </div>
 
                     <div id="guided-step2-feedback" class="hidden p-4 rounded-xl text-sm"></div>
@@ -286,7 +296,7 @@
                 <!-- Aukkotehtävän syöttökenttä -->
                 <div id="practice-gap-area" class="space-y-3">
                     <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" id="practice-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                        <input type="text" id="practice-input" oninput="updateLiveGapHighlight('practice-input')" autocomplete="off" autocapitalize="off" spellcheck="false"
                                placeholder="Kirjoita puuttuva ilmaus..."
                                class="flex-1 px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-nordic-blue focus:outline-none text-base font-semibold text-slate-900">
                         <button onclick="checkPracticeGap()" id="practice-submit-btn"
@@ -295,12 +305,7 @@
                         </button>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-slate-500">Erikoismerkit:</span>
-                            <button type="button" onclick="insertChar('practice-input', 'å')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">å</button>
-                            <button type="button" onclick="insertChar('practice-input', 'ä')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">ä</button>
-                            <button type="button" onclick="insertChar('practice-input', 'ö')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">ö</button>
-                        </div>
+
                         <button type="button" onclick="showPracticeHint()" id="practice-hint-btn" class="text-xs font-semibold text-nordic-blue hover:underline">
                             Tarvitsetko kaavavihjeen?
                         </button>
@@ -346,6 +351,47 @@
     <!-- JAVASCRIPT: SÄÄNTÖPANKKI, GENERAATTORI JA LOCALSTORAGE-SEURANTA            -->
     <!-- ========================================================================= -->
     <script>
+        function getPrepColorClass(prep) {
+            if (!prep) return "";
+            const p = prep.toLowerCase().trim();
+            if (p === "i") return "prep-i";
+            if (p === "på") return "prep-pa";
+            if (p === "om") return "prep-om";
+            if (p === "för" || p === "sedan" || p === "-s") return "prep-for";
+            if (p === "vid") return "prep-vid";
+            return "";
+        }
+
+        function updateLiveGapHighlight(inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const val = inp.value;
+            const words = val.trim().split(/\s+/).filter(Boolean);
+            const firstWord = words[0] ? words[0].toLowerCase() : "";
+            const cls = getPrepColorClass(firstWord);
+            inp.classList.remove("prep-i", "prep-pa", "prep-om", "prep-for", "prep-vid", "ending-s");
+            if (cls) {
+                inp.classList.add(cls);
+            }
+        }
+
+        function highlightPreps(text) {
+            if (!text) return text;
+            let res = text;
+            res = res.replace(/\b(i)\s+(vår)(as)\b/gi, '<span class="prep-i">$1</span> $2<span class="ending-s">$3</span>');
+            res = res.replace(/\b(i)\s+([a-zåäö]+?)(s)\b/gi, '<span class="prep-i">$1</span> $2<span class="ending-s">$3</span>');
+            res = res.replace(/\b(för)(\s+\.{3}\s+|\s+[a-zåäö0-9]+\s+[a-zåäö0-9]+\s+)(sedan)\b/gi, '<span class="prep-for">$1</span>$2<span class="prep-for">$3</span>');
+            res = res.replace(/\bpå\/om\b/gi, '<span class="prep-pa">på</span>/<span class="prep-om">om</span>');
+            res = res.replace(/\bför\/på\b/gi, '<span class="prep-for">för</span>/<span class="prep-pa">på</span>');
+            res = res.replace(/(^|[^a-zåäöA-ZÅÄÖ])(i)(?![a-zåäöA-ZÅÄÖ])(?![^<]*>)/gi, '$1<span class="prep-i">$2</span>');
+            res = res.replace(/(^|[^a-zåäöA-ZÅÄÖ])(på)(?![a-zåäöA-ZÅÄÖ])(?![^<]*>)/gi, '$1<span class="prep-pa">$2</span>');
+            res = res.replace(/(^|[^a-zåäöA-ZÅÄÖ])(om)(?![a-zåäöA-ZÅÄÖ])(?![^<]*>)/gi, '$1<span class="prep-om">$2</span>');
+            res = res.replace(/(^|[^a-zåäöA-ZÅÄÖ])(för)(?![a-zåäöA-ZÅÄÖ])(?![^<]*>)/gi, '$1<span class="prep-for">$2</span>');
+            res = res.replace(/(^|[^a-zåäöA-ZÅÄÖ])(vid)(?![a-zåäöA-ZÅÄÖ])(?![^<]*>)/gi, '$1<span class="prep-vid">$2</span>');
+            res = res.replace(/(^|[\s>])(-s)(?=[\s.,!?:;<]|$)/g, '$1<span class="ending-s">$2</span>');
+            return res;
+        }
+
         // -------------------------------------------------------------------------
         // 1. OBFUSKOITU TEORIAPANKKI (8 SÄÄNTÖRYHMÄÄ)
         // -------------------------------------------------------------------------
@@ -396,7 +442,7 @@
                 id: 4,
                 shortTitle: "Toisto / -isin (på/om)",
                 title: "4) Toistuva aika (-isin)",
-                formula: "på tai om + monikon määräinen muoto (-arna / -erna / -orna)",
+                formula: "på tai om + monikon määrätty muoto (-arna / -erna / -orna)",
                 summary: "Kun tekeminen toistuu säännöllisesti (suomeksi pääte -isin), prepositio on <strong>på</strong> tai <strong>om</strong> ja substantiivi on <strong>monikon määräisessä muodossa.</strong>",
                 examples: [
                     { sv: "på/om nätterna", fi: "öisin", note: "en natt -> nätter -> nätterna" },
@@ -446,7 +492,7 @@
                     { sv: "år 2025 / året 2026", fi: "vuonna 2025 / vuosi 2026", note: "ei i-prepositiota!" },
                     { sv: "denna vecka / den här veckan", fi: "tällä viikolla", note: "denna + epämäär. / den här + määr." },
                     { sv: "samma kväll / varje dag", fi: "samana iltana / joka päivä", note: "ei prepositiota" },
-                    { sv: "förra veckan / nästa månad", fi: "viime viikolla / ensi kuussa", note: "förra + määr. / nästa + epämäär." },
+                    { sv: "förra veckan / nästa månad", fi: "viime viikolla / ensi kuussa", note: "förra + määrätty / nästa + epämäär." },
                     { sv: "följande dag", fi: "seuraavana päivänä", note: "ei prepositiota" }
                 ],
                 tip: "Älä koskaan laita prepositiota sanojen nästa, förra, varje tai samma eteen!"
@@ -723,7 +769,7 @@
                             <span class="w-8 h-8 rounded-xl bg-nordic-blue text-white font-extrabold text-sm flex items-center justify-center shrink-0">${rule.id}</span>
                             <div>
                                 <h3 class="font-bold text-slate-900 text-base">${rule.title}</h3>
-                                <p class="text-xs font-semibold text-nordic-blue mt-0.5">${rule.formula}</p>
+                                <p class="text-xs font-semibold text-nordic-blue mt-0.5">${highlightPreps(rule.formula)}</p>
                             </div>
                         </div>
                         <svg id="chevron-rule-${rule.id}" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400 transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -732,7 +778,7 @@
                     </button>
 
                     <div id="body-rule-${rule.id}" class="theory-card-body ${idx === 0 ? '' : 'hidden'} px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
-                        <p class="text-sm text-slate-700 leading-relaxed">${rule.summary}</p>
+                        <p class="text-sm text-slate-700 leading-relaxed">${highlightPreps(rule.summary)}</p>
 
                         <div class="overflow-x-auto rounded-xl border border-slate-200">
                             <table class="w-full text-left border-collapse text-sm">
@@ -746,9 +792,9 @@
                                 <tbody class="divide-y divide-slate-100">
                                     ${rule.examples.map(ex => `
                                         <tr class="hover:bg-blue-50/30">
-                                            <td class="py-2.5 px-3.5 font-bold text-nordic-blueDark">${ex.sv}</td>
+                                            <td class="py-2.5 px-3.5 font-bold text-nordic-blueDark">${highlightPreps(ex.sv)}</td>
                                             <td class="py-2.5 px-3.5 text-slate-800">${ex.fi}</td>
-                                            <td class="py-2.5 px-3.5 text-xs text-slate-500 hidden sm:table-cell">${ex.note}</td>
+                                            <td class="py-2.5 px-3.5 text-xs text-slate-500 hidden sm:table-cell">${highlightPreps(ex.note)}</td>
                                         </tr>
                                     `).join("")}
                                 </tbody>
@@ -757,7 +803,7 @@
 
                         <div class="bg-nordic-yellowLight/80 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
                             <span class="text-amber-600 font-extrabold text-sm">!</span>
-                            <p class="text-xs sm:text-sm text-slate-800"><strong>Sudenkuoppavinkki:</strong> ${rule.tip}</p>
+                            <p class="text-xs sm:text-sm text-slate-800"><strong>Sudenkuoppavinkki:</strong> ${highlightPreps(rule.tip)}</p>
                         </div>
                     </div>
                 </article>
@@ -859,7 +905,7 @@
                     }
                 }
 
-                case 3: { // Nykyhetki / yleinen (på + yksikön määräinen)
+                case 3: { // Nykyhetki / yleinen (på + yksikön määrätty)
                     const choice = Math.random();
                     if (choice < 0.4) {
                         const t = randItem(LEXICON.timesOfDay);
@@ -870,7 +916,7 @@
                             accepted: [`på ${t.def}`],
                             displayAnswer: `på ${t.def}`,
                             prep: "på",
-                            explanation: `Yleinen vuorokaudenaika: på + yksikön määräinen muoto → på ${t.def}.`
+                            explanation: `Yleinen vuorokaudenaika: på + yksikön määrätty muoto → på ${t.def}.`
                         };
                     } else if (choice < 0.75) {
                         const s = randItem(LEXICON.seasons);
@@ -881,7 +927,7 @@
                             accepted: [`på ${s.def}`],
                             displayAnswer: `på ${s.def}`,
                             prep: "på",
-                            explanation: `Yleinen vuodenaika: på + yksikön määräinen muoto → på ${s.def}.`
+                            explanation: `Yleinen vuodenaika: på + yksikön määrätty muoto → på ${s.def}.`
                         };
                     } else {
                         const d = randItem(LEXICON.weekdays);
@@ -892,12 +938,12 @@
                             accepted: [`på ${d.def}`],
                             displayAnswer: `på ${d.def}`,
                             prep: "på",
-                            explanation: `Tietty viikonpäivä ilman ensi/viime-sanaa: på + yksikön määräinen muoto → på ${d.def}.`
+                            explanation: `Tietty viikonpäivä ilman ensi/viime-sanaa: på + yksikön määrätty muoto → på ${d.def}.`
                         };
                     }
                 }
 
-                case 4: { // Toisto / -isin (på/om + monikon määräinen)
+                case 4: { // Toisto / -isin (på/om + monikon määrätty)
                     const choice = Math.random();
                     if (choice < 0.45) {
                         const d = randItem(LEXICON.weekdays);
@@ -908,7 +954,7 @@
                             accepted: [`på ${d.plDef}`, `om ${d.plDef}`],
                             displayAnswer: `på/om ${d.plDef}`,
                             prep: "på/om",
-                            explanation: `Toistuva aika (-isin): på tai om + monikon määräinen muoto → på/om ${d.plDef}.`
+                            explanation: `Toistuva aika (-isin): på tai om + monikon määrätty muoto → på/om ${d.plDef}.`
                         };
                     } else if (choice < 0.75) {
                         const t = randItem(LEXICON.timesOfDay);
@@ -919,7 +965,7 @@
                             accepted: [`på ${t.plDef}`, `om ${t.plDef}`],
                             displayAnswer: `på/om ${t.plDef}`,
                             prep: "på/om",
-                            explanation: `Toistuva vuorokaudenaika (-isin): på tai om + monikon määräinen muoto → på/om ${t.plDef}.`
+                            explanation: `Toistuva vuorokaudenaika (-isin): på tai om + monikon määrätty muoto → på/om ${t.plDef}.`
                         };
                     } else {
                         const s = randItem(LEXICON.seasons);
@@ -930,7 +976,7 @@
                             accepted: [`på ${s.plDef}`, `om ${s.plDef}`],
                             displayAnswer: `på/om ${s.plDef}`,
                             prep: "på/om",
-                            explanation: `Toistuva vuodenaika (-isin): på tai om + monikon määräinen muoto → på/om ${s.plDef}.`
+                            explanation: `Toistuva vuodenaika (-isin): på tai om + monikon määrätty muoto → på/om ${s.plDef}.`
                         };
                     }
                 }
@@ -982,7 +1028,7 @@
                         { fi: "tällä viikolla", sv: ["denna vecka", "den här veckan"], disp: "denna vecka / den här veckan", sent: "Vi har mycket program _______.", exp: "denna / den här esiintyy ilman prepositiota." },
                         { fi: "samana iltana", sv: ["samma kväll"], disp: "samma kväll", sent: "De kom fram _______.", exp: "samma-sanan edessä ei ole prepositiota." },
                         { fi: "joka päivä", sv: ["varje dag"], disp: "varje dag", sent: "Han cyklar till skolan _______.", exp: "varje-sanan edessä ei ole prepositiota." },
-                        { fi: "viime viikolla", sv: ["förra veckan"], disp: "förra veckan", sent: "Jag var sjuk _______.", exp: "förra + määräinen muoto ilman prepositiota." },
+                        { fi: "viime viikolla", sv: ["förra veckan"], disp: "förra veckan", sent: "Jag var sjuk _______.", exp: "förra + määrätty muoto ilman prepositiota." },
                         { fi: "ensi kuussa", sv: ["nästa månad"], disp: "nästa månad", sent: "Vi flyttar till en ny lägenhet _______.", exp: "nästa + epämääräinen muoto ilman prepositiota." },
                         { fi: "seuraavana päivänä", sv: ["följande dag"], disp: "följande dag", sent: "_______ sken solen igen.", exp: "följande-sanan edessä ei ole prepositiota." }
                     ];
@@ -1005,7 +1051,7 @@
                         { fi: "kolmeksi päiväksi (Kuinka pitkäksi ajaksi?)", sv: ["för tre dagar", "på tre dagar"], disp: "för/på tre dagar", prep: "för/på", sent: "Vi åker till Stockholm _______.", exp: "Kuinka pitkäksi ajaksi? -> för tai på." },
                         { fi: "kahdessakymmenessä minuutissa (Kuinka pitkässä ajassa?)", sv: ["på tjugo minuter"], disp: "på tjugo minuter", prep: "på", sent: "Hon sprang fem kilometer _______.", exp: "Kuinka pitkässä ajassa? -> på." },
                         { fi: "kahteen kuukauteen (Kuinka pitkään aikaan?)", sv: ["på två månader"], disp: "på två månader", prep: "på", sent: "Jag har inte sett honom _______.", exp: "Kuinka pitkään aikaan? (kieltolause) -> på." },
-                        { fi: "neljä kertaa viikossa (Kuinka usein?)", sv: ["fyra gånger i veckan"], disp: "fyra gånger i veckan", prep: "i", sent: "Vi tränar _______.", exp: "Kuinka usein? (vecka, timme, månad) -> i + määräinen muoto." },
+                        { fi: "neljä kertaa viikossa (Kuinka usein?)", sv: ["fyra gånger i veckan"], disp: "fyra gånger i veckan", prep: "i", sent: "Vi tränar _______.", exp: "Kuinka usein? (vecka, timme, månad) -> i + määrätty muoto." },
                         { fi: "kaksi kertaa vuodessa (Kuinka usein? - poikkeus)", sv: ["två gånger om året"], disp: "två gånger om året", prep: "om", sent: "De besöker sina släktingar _______.", exp: "Poikkeus kysymyksessä Kuinka usein?: om året, om dagen, om dygnet!" },
                         { fi: "kolme kertaa päivässä (Kuinka usein? - poikkeus)", sv: ["tre gånger om dagen"], disp: "tre gånger om dagen", prep: "om", sent: "Ta medicinen _______.", exp: "Poikkeus kysymyksessä Kuinka usein?: om dagen (päivässä)." }
                     ];
@@ -1064,6 +1110,7 @@
 
             const inp = document.getElementById("guided-input");
             inp.value = "";
+            inp.classList.remove("prep-i", "prep-pa", "prep-om", "prep-for", "prep-vid", "ending-s");
             inp.disabled = false;
             document.getElementById("guided-check-btn").disabled = false;
         }
@@ -1084,7 +1131,7 @@
                 fb1.classList.remove("hidden");
 
                 // Näytä vaihe 2 ja kaava
-                document.getElementById("guided-formula-text").textContent = ruleObj.formula;
+                document.getElementById("guided-formula-text").innerHTML = highlightPreps(ruleObj.formula);
                 document.getElementById("guided-step-2").classList.remove("hidden");
                 document.getElementById("guided-input").focus();
             } else {
@@ -1115,15 +1162,15 @@
                 fb2.className = "p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
                 fb2.innerHTML = `
                     <p class="font-bold text-base mb-1">Loistavaa! Vastaus "${rawVal}" on oikein.</p>
-                    <p>${currentGuidedTask.explanation}</p>
+                    <p>${highlightPreps(currentGuidedTask.explanation)}</p>
                     ${evalResult.extraNote ? `<p class="mt-1.5 text-xs font-semibold text-amber-800">${evalResult.extraNote}</p>` : ""}
                 `;
             } else {
                 guidedStreak = 0;
                 fb2.className = "p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
                 fb2.innerHTML = `
-                    <p class="font-bold text-base mb-1">Melkein! Oikea muoto on: <span class="underline">${currentGuidedTask.displayAnswer}</span></p>
-                    <p>${currentGuidedTask.explanation}</p>
+                    <p class="font-bold text-base mb-1">Melkein! Oikea muoto on: <span class="underline">${highlightPreps(currentGuidedTask.displayAnswer)}</span></p>
+                    <p>${highlightPreps(currentGuidedTask.explanation)}</p>
                     ${evalResult.extraNote ? `<p class="mt-1.5 text-xs font-semibold text-rose-800">${evalResult.extraNote}</p>` : ""}
                 `;
             }
@@ -1212,6 +1259,7 @@
 
                 const inp = document.getElementById("practice-input");
                 inp.value = "";
+                inp.classList.remove("prep-i", "prep-pa", "prep-om", "prep-for", "prep-vid", "ending-s");
                 inp.disabled = false;
                 document.getElementById("practice-submit-btn").disabled = false;
                 inp.focus();
@@ -1242,19 +1290,23 @@
 
                 const preps = ["i", "på", "om", "efter", "för", "vid", "–"];
                 const mcContainer = document.getElementById("practice-mc-options");
-                mcContainer.innerHTML = preps.map(p => `
-                    <button type="button" onclick="checkPracticeMC('${p}', this)"
-                            class="mc-choice-btn py-3 px-4 rounded-xl border-2 border-slate-200 hover:border-nordic-blue bg-white font-bold text-base text-slate-800 transition-all">
-                        ${p === "–" ? "– (ei prepositiota)" : p}
-                    </button>
-                `).join("");
+                mcContainer.innerHTML = preps.map(p => {
+                    const cls = getPrepColorClass(p);
+                    const label = p === "–" ? "– (ei prepositiota)" : `<span class="${cls}">${p}</span>`;
+                    return `
+                        <button type="button" onclick="checkPracticeMC('${p}', this)"
+                                class="mc-choice-btn py-3 px-4 rounded-xl border-2 border-slate-200 hover:border-nordic-blue bg-white font-bold text-base text-slate-800 transition-all">
+                            ${label}
+                        </button>
+                    `;
+                }).join("");
             }
         }
 
         function showPracticeHint() {
             const ruleObj = RULES_DATA.find(r => r.id === currentPracticeTask.ruleId);
             const hintBox = document.getElementById("practice-hint-box");
-            hintBox.innerHTML = `<strong>Kaava:</strong> ${ruleObj.formula} <br><span class="text-slate-600">${ruleObj.tip}</span>`;
+            hintBox.innerHTML = `<strong>Kaava:</strong> ${highlightPreps(ruleObj.formula)} <br><span class="text-slate-600">${highlightPreps(ruleObj.tip)}</span>`;
             hintBox.classList.remove("hidden");
         }
 
@@ -1267,6 +1319,12 @@
             document.getElementById("practice-submit-btn").disabled = true;
 
             const evalResult = evaluateStudentInput(rawVal, currentPracticeTask);
+            const highlightedStudentAns = highlightPreps(rawVal);
+            const filledSent = currentPracticeTask.sentence.replace(
+                "_______",
+                `<span class="inline-block px-2 py-0.5 mx-1 rounded-lg bg-slate-100 border border-slate-300 font-extrabold">${highlightedStudentAns}</span>`
+            );
+            document.getElementById("practice-sentence").innerHTML = filledSent;
             finalizePracticeResult(evalResult.isCorrect, rawVal, evalResult.extraNote);
         }
 
@@ -1275,6 +1333,25 @@
 
             const validPreps = currentPracticeTask.prep.split("/");
             const isCorrect = validPreps.includes(selectedPrep);
+            const sampleAnswer = currentPracticeTask.accepted[0];
+            const cls = getPrepColorClass(selectedPrep);
+            const coloredPrepSpan = cls
+                ? `<span class="${cls}">${selectedPrep}</span>`
+                : `<span class="font-extrabold">${selectedPrep}</span>`;
+
+            let revealedPhrase = sampleAnswer;
+            if (currentPracticeTask.prep !== "–") {
+                const parts = sampleAnswer.split(" ");
+                parts[0] = coloredPrepSpan;
+                revealedPhrase = parts.join(" ");
+            } else {
+                revealedPhrase = `${coloredPrepSpan} ${sampleAnswer}`;
+            }
+            const revealedSent = currentPracticeTask.sentence.replace(
+                "_______",
+                `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 font-extrabold">${revealedPhrase}</span>`
+            );
+            document.getElementById("practice-sentence").innerHTML = revealedSent;
 
             if (isCorrect) {
                 btnEl.classList.remove("border-slate-200");
@@ -1298,15 +1375,15 @@
             if (isCorrect) {
                 fb.className = "mt-5 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
                 fb.innerHTML = `
-                    <p class="font-bold text-base mb-1">Oikein! (${currentPracticeTask.displayAnswer})</p>
-                    <p>${currentPracticeTask.explanation}</p>
+                    <p class="font-bold text-base mb-1">Oikein! (${highlightPreps(currentPracticeTask.displayAnswer)})</p>
+                    <p>${highlightPreps(currentPracticeTask.explanation)}</p>
                     ${extraNote ? `<p class="mt-1.5 text-xs font-semibold text-amber-800">${extraNote}</p>` : ""}
                 `;
             } else {
                 fb.className = "mt-5 p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
                 fb.innerHTML = `
-                    <p class="font-bold text-base mb-1">Väärin. Oikea vastaus on: <span class="underline">${currentPracticeTask.displayAnswer}</span></p>
-                    <p>${currentPracticeTask.explanation}</p>
+                    <p class="font-bold text-base mb-1">Väärin. Oikea vastaus on: <span class="underline">${highlightPreps(currentPracticeTask.displayAnswer)}</span></p>
+                    <p>${highlightPreps(currentPracticeTask.explanation)}</p>
                     ${extraNote ? `<p class="mt-1.5 text-xs font-semibold text-rose-800">${extraNote}</p>` : ""}
                 `;
             }
