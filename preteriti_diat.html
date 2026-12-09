@@ -389,8 +389,8 @@
 
     <!-- Oikea: Tauko/Jatka & Seuraava verbi -->
     <div class="flex items-center gap-3">
-      <button id="pause-toggle" onclick="toggleFlow(event)" class="text-white/60 hover:text-white text-xs sm:text-sm font-grotesk tracking-widest uppercase py-2 px-2 transition-colors" title="Tauko / Jatka">
-        tauko
+      <button id="pause-toggle" onclick="toggleFlow(event)" class="text-white/60 hover:text-white text-xs sm:text-sm font-grotesk tracking-widest uppercase py-2 px-2 transition-colors" title="Manuaalinen / Automaattinen">
+        Manuaalinen / Automaattinen
       </button>
       <button onclick="nextVerb(event)" class="text-white/60 hover:text-white text-base sm:text-lg font-grotesk tracking-widest uppercase py-2 px-3 transition-colors" aria-label="Seuraava verbi">
         →
@@ -1003,7 +1003,7 @@
       if (e) e.stopPropagation();
       isFlowing = !isFlowing;
       const btn = document.getElementById('pause-toggle');
-      btn.textContent = isFlowing ? 'tauko' : 'jatka';
+      btn.textContent = isFlowing ? 'Manuaalinen' : 'Automaattinen';
 
       if (isFlowing) {
         runAct(currentAct);
