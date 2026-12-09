@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venäjän preteriti</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Puhdas, massiivinen kyrillinen typografia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: '#050508',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #050508;
+      color: #F8FAFC;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    /* Hitaasti hengittävä, enigmaattinen Spotify Wrapped -aurora */
+    .aurora-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #090912 0%, #050508 100%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.24;
+      mix-blend-mode: screen;
+      will-change: transform;
+      animation: breatheOrb 26s infinite alternate ease-in-out;
+    }
+
+    .orb-violet {
+      width: 60vw;
+      height: 60vw;
+      max-width: 820px;
+      max-height: 820px;
+      background: radial-gradient(circle, #6D28D9 0%, transparent 70%);
+      top: -20%;
+      left: -15%;
+    }
+
+    .orb-cyan {
+      width: 55vw;
+      height: 55vw;
+      max-width: 760px;
+      max-height: 760px;
+      background: radial-gradient(circle, #0891B2 0%, transparent 70%);
+      bottom: -22%;
+      right: -12%;
+      animation-duration: 31s;
+      animation-delay: -8s;
+    }
+
+    .orb-indigo {
+      width: 45vw;
+      height: 45vw;
+      max-width: 640px;
+      max-height: 640px;
+      background: radial-gradient(circle, #312E81 0%, transparent 70%);
+      top: 30%;
+      left: 35%;
+      opacity: 0.2;
+      animation-duration: 36s;
+      animation-delay: -14s;
+    }
+
+    @keyframes breatheOrb {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(5vw, -4vh) scale(1.12);
+      }
+      100% {
+        transform: translate(-4vw, 5vh) scale(0.95);
+      }
+    }
+
+    /* Hienovarainen filmirakeisuus */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.035;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Massiiviset fonttikoot */
+    .giant-verb {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4.2rem, 15.5vw, 13.5rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .giant-form-word {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 6.4vw, 5.4rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+    }
+
+    .giant-pronoun {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.1rem, 4.8vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    .giant-sentence {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5.4vw, 4.6rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    /* Näytösten (Act I, II, III) pehmeät siirtymät */
+    .act-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 2rem 5.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97) translateY(14px);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .act-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Act I: Laserleikkaus ja -ть liukeneminen */
+.slice-line {
+      position: absolute;
+      left: -3px;
+      top: -18%;
+      bottom: -18%;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(244, 114, 182, 0.95), #ffffff, rgba(244, 114, 182, 0.95), transparent);
+      box-shadow: 0 0 24px 3px rgba(244, 114, 182, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transform: scaleY(0);
+    }
+
+    .slice-line.animate {
+      animation: razorSlice 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes razorSlice {
+      0% {
+        opacity: 0;
+        transform: scaleY(0) translateY(-30px);
+      }
+      28% {
+        opacity: 1;
+        transform: scaleY(1.1) translateY(0);
+      }
+      72% {
+        opacity: 0.9;
+        transform: scaleY(1) translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: scaleY(0.3) translateY(20px);
+      }
+    }
+
+    .suffix-part {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.85);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 1.2s ease,
+                  filter 1.2s ease,
+                  color 0.6s ease;
+    }
+
+    .suffix-part.dissolved {
+      color: #F472B6;
+      opacity: 0;
+      filter: blur(14px);
+      transform: translate(32px, 44px) rotate(14deg) scale(0.82);
+    }
+
+    .stem-part {
+      display: inline-block;
+      transition: text-shadow 1.2s ease, color 1.2s ease;
+    }
+
+    .stem-part.pure {
+      color: #FFFFFF;
+      text-shadow: 0 0 60px rgba(255, 255, 255, 0.22);
+    }
+
+    /* Act II: Neljän muodon rytmikäs ilmestyminen */
+    .form-row {
+      opacity: 0;
+      transform: translateY(28px);
+      filter: blur(8px);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.95s ease;
+    }
+
+    .form-row.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .ending-pop {
+      display: inline-block;
+      opacity: 0;
+      transform: translateX(22px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .form-row.visible .ending-pop {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Act III: Lauseiden sanojen hengittävä sisääntulo */
+    .sentence-block {
+      opacity: 0;
+      transform: translateY(24px);
+      filter: blur(6px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1s ease;
+    }
+
+    .sentence-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Erittäin huomaamaton ylä- ja alapalkki */
+    .whisper-chrome {
+      opacity: 0.65;
+      transition: opacity 0.5s ease;
+    }
+
+    .whisper-chrome:hover,
+    .whisper-chrome:focus-within {
+      opacity: 1;
+    }
+
+    .footer-chrome {
+      opacity: 0.92;
+      transition: opacity 0.5s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen flex flex-col justify-between">
+
+  <!-- Hengittävä tausta -->
+  <div class="aurora-canvas" aria-hidden="true">
+    <div class="aurora-orb orb-violet"></div>
+    <div class="aurora-orb orb-cyan"></div>
+    <div class="aurora-orb orb-indigo"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Yläreuna: Vain kuiskaavan hiljainen verbilista -->
+  <header class="relative z-20 w-full pt-5 sm:pt-7 px-4 sm:px-8 whisper-chrome">
+    <nav aria-label="A2-verbit" class="max-w-5xl mx-auto flex items-center justify-center">
+      <div id="verb-strip" class="flex items-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-1 px-2">
+        <!-- Täytetään dynaamisesti -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Keskinäyttämö: 90% puhdasta tilaa ja jättimäistä typografiaa -->
+  <main id="stage-canvas" onclick="handleCanvasTap(event)" class="relative z-10 flex-1 w-full h-full flex items-center justify-center cursor-pointer">
+
+    <!-- ACT I: JUURI (-ть leikkaus) -->
+    <section id="act-0" class="act-layer active" aria-label="Vaihe 1: Vartalo">
+      <div class="text-center max-w-6xl mx-auto">
+        <p id="act0-meaning" class="font-grotesk text-sm sm:text-base tracking-[0.28em] uppercase text-white/35 mb-6 sm:mb-8 transition-opacity duration-700">
+          lukea
+        </p>
+
+<div class="relative inline-flex items-baseline justify-center">
+          <span id="act0-stem" class="stem-part giant-verb text-white">чита́</span>
+          <span class="relative inline-block">
+            <span id="act0-laser" class="slice-line"></span>
+            <span id="act0-suffix" class="suffix-part giant-verb">ть</span>
+          </span>
+        </div>
+    </section>
+
+    <!-- ACT II: MUODOT (-л, -ла, -ло, -ли) -->
+    <section id="act-1" class="act-layer" aria-label="Vaihe 2: Päätteet">
+      <div id="forms-stack" class="w-full max-w-5xl mx-auto flex flex-col gap-2.5 sm:gap-4">
+        <!-- Täytetään dynaamisesti -->
+      </div>
+    </section>
+
+    <!-- ACT III: LIIKKEESSÄ (Esimerkkilauseet) -->
+    <section id="act-2" class="act-layer" aria-label="Vaihe 3: Esimerkkilauseet">
+      <div id="sentences-stack" class="w-full max-w-5xl mx-auto flex flex-col gap-10 sm:gap-14 text-center">
+        <!-- Täytetään dynaamisesti -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alareuna: Selkeä vaiheteksti ja huomaamattomat ohjaimet -->
+  <footer class="relative z-20 w-full pb-5 sm:pb-7 px-6 sm:px-10 flex items-center justify-between footer-chrome">
+    <!-- Vasen: Edellinen verbi -->
+    <button onclick="prevVerb(event)" class="text-white/60 hover:text-white text-base sm:text-lg font-grotesk tracking-widest uppercase py-2 px-3 transition-colors" aria-label="Edellinen verbi">
+      ←
+    </button>
+
+    <!-- Keski: Selkeä vaiheteksti + 3 hienovaraista pistettä -->
+    <div class="flex flex-col items-center gap-2.5">
+      <p id="whisper-cue" class="font-grotesk font-bold text-base sm:text-xl tracking-[0.22em] uppercase text-white/95 drop-shadow-[0_0_16px_rgba(255,255,255,0.22)] transition-all duration-700">
+        irrota pääte
+      </p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="jumpToAct(0, event)" id="pip-0" class="w-7 h-[3px] rounded-full bg-white/90 transition-all duration-500" aria-label="Vaihe 1"></button>
+        <button onclick="jumpToAct(1, event)" id="pip-1" class="w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-500" aria-label="Vaihe 2"></button>
+        <button onclick="jumpToAct(2, event)" id="pip-2" class="w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-500" aria-label="Vaihe 3"></button>
+      </div>
+    </div>
+
+    <!-- Oikea: Tauko/Jatka & Seuraava verbi -->
+    <div class="flex items-center gap-3">
+      <button id="pause-toggle" onclick="toggleFlow(event)" class="text-white/60 hover:text-white text-xs sm:text-sm font-grotesk tracking-widest uppercase py-2 px-2 transition-colors" title="Tauko / Jatka">
+        tauko
+      </button>
+      <button onclick="nextVerb(event)" class="text-white/60 hover:text-white text-base sm:text-lg font-grotesk tracking-widest uppercase py-2 px-3 transition-colors" aria-label="Seuraava verbi">
+        →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Kuratoitu 10 keskeisen A2-verbin lista (painomerkein)
+     */
+    const VERBS = [
+      {
+        infinitive: 'чита́ть',
+        stem: 'чита́',
+        suffix: 'ть',
+        meaning: 'lukea',
+        forms: [
+          { pronoun: 'он', base: 'чита́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'чита́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'чита́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'чита́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Он', type: 'subj', color: 'text-cyan-400' },
+              { text: 'чита́', type: 'stem' },
+              { text: 'л', type: 'end', color: 'text-cyan-400' },
+              { text: 'кни́гу.', type: 'rest' }
+            ],
+            fi: 'Hän luki kirjaa.'
+          },
+          {
+            parts: [
+              { text: 'Мы', type: 'subj', color: 'text-emerald-400' },
+              { text: 'чита́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'но́вости.', type: 'rest' }
+            ],
+            fi: 'Me luimme uutisia.'
+          }
+        ]
+      },
+      {
+        infinitive: 'говори́ть',
+        stem: 'говори́',
+        suffix: 'ть',
+        meaning: 'puhua',
+        forms: [
+          { pronoun: 'он', base: 'говори́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'говори́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'говори́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'говори́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'говори́', type: 'stem' },
+              { text: 'ла', type: 'end', color: 'text-pink-400' },
+              { text: 'ти́хо.', type: 'rest' }
+            ],
+            fi: 'Hän puhui hiljaa.'
+          },
+          {
+            parts: [
+              { text: 'Они́', type: 'subj', color: 'text-emerald-400' },
+              { text: 'говори́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'по-ру́сски.', type: 'rest' }
+            ],
+            fi: 'He puhuivat venäjää.'
+          }
+        ]
+      },
+      {
+        infinitive: 'сказа́ть',
+        stem: 'сказа́',
+        suffix: 'ть',
+        meaning: 'sanoa',
+        forms: [
+          { pronoun: 'он', base: 'сказа́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'сказа́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'сказа́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'сказа́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Он', type: 'subj', color: 'text-cyan-400' },
+              { text: 'сказа́', type: 'stem' },
+              { text: 'л', type: 'end', color: 'text-cyan-400' },
+              { text: 'пра́вду.', type: 'rest' }
+            ],
+            fi: 'Hän sanoi totuuden.'
+          },
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'сказа́', type: 'stem' },
+              { text: 'ла', type: 'end', color: 'text-pink-400' },
+              { text: '«да».', type: 'rest' }
+            ],
+            fi: 'Hän sanoi ”kyllä”.'
+          }
+        ]
+      },
+      {
+        infinitive: 'рабо́тать',
+        stem: 'рабо́та',
+        suffix: 'ть',
+        meaning: 'työskennellä',
+        forms: [
+          { pronoun: 'он', base: 'рабо́та', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'рабо́та', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'рабо́та', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'рабо́та', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'рабо́та', type: 'stem' },
+              { text: 'ла', type: 'end', color: 'text-pink-400' },
+              { text: 'до́ма.', type: 'rest' }
+            ],
+            fi: 'Hän työskenteli kotona.'
+          },
+          {
+            parts: [
+              { text: 'Кафе́', type: 'subj', color: 'text-violet-400' },
+              { text: 'рабо́та', type: 'stem' },
+              { text: 'ло', type: 'end', color: 'text-violet-400' },
+              { text: 'но́чью.', type: 'rest' }
+            ],
+            fi: 'Kahvila oli auki yöllä.'
+          }
+        ]
+      },
+      {
+        infinitive: 'жить',
+        stem: 'жи',
+        suffix: 'ть',
+        meaning: 'asua, elää',
+        forms: [
+          { pronoun: 'он', base: 'жи', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'жи', ending: 'ла́', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'жи́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'жи́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'жи', type: 'stem' },
+              { text: 'ла́', type: 'end', color: 'text-pink-400' },
+              { text: 'в Москве́.', type: 'rest' }
+            ],
+            fi: 'Hän asui Moskovassa.'
+          },
+          {
+            parts: [
+              { text: 'Мы', type: 'subj', color: 'text-emerald-400' },
+              { text: 'жи́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'у мо́ря.', type: 'rest' }
+            ],
+            fi: 'Me asuimme meren äärellä.'
+          }
+        ]
+      },
+      {
+        infinitive: 'знать',
+        stem: 'зна',
+        suffix: 'ть',
+        meaning: 'tietää',
+        forms: [
+          { pronoun: 'он', base: 'зна', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'зна́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'зна́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'зна́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Он', type: 'subj', color: 'text-cyan-400' },
+              { text: 'зна', type: 'stem' },
+              { text: 'л', type: 'end', color: 'text-cyan-400' },
+              { text: 'отве́т.', type: 'rest' }
+            ],
+            fi: 'Hän tiesi vastauksen.'
+          },
+          {
+            parts: [
+              { text: 'Они́', type: 'subj', color: 'text-emerald-400' },
+              { text: 'зна́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'всё.', type: 'rest' }
+            ],
+            fi: 'He tiesivät kaiken.'
+          }
+        ]
+      },
+      {
+        infinitive: 'писа́ть',
+        stem: 'писа́',
+        suffix: 'ть',
+        meaning: 'kirjoittaa',
+        forms: [
+          { pronoun: 'он', base: 'писа́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'писа́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'писа́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'писа́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Он', type: 'subj', color: 'text-cyan-400' },
+              { text: 'писа́', type: 'stem' },
+              { text: 'л', type: 'end', color: 'text-cyan-400' },
+              { text: 'письмо́.', type: 'rest' }
+            ],
+            fi: 'Hän kirjoitti kirjettä.'
+          },
+          {
+            parts: [
+              { text: 'Вы', type: 'subj', color: 'text-emerald-400' },
+              { text: 'писа́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'тест.', type: 'rest' }
+            ],
+            fi: 'Te kirjoititte kokeen.'
+          }
+        ]
+      },
+      {
+        infinitive: 'смотре́ть',
+        stem: 'смотре́',
+        suffix: 'ть',
+        meaning: 'katsoa',
+        forms: [
+          { pronoun: 'он', base: 'смотре́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'смотре́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'смотре́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'смотре́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Мы', type: 'subj', color: 'text-emerald-400' },
+              { text: 'смотре́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'фильм.', type: 'rest' }
+            ],
+            fi: 'Me katsoimme elokuvaa.'
+          },
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'смотре́', type: 'stem' },
+              { text: 'ла', type: 'end', color: 'text-pink-400' },
+              { text: 'на не́бо.', type: 'rest' }
+            ],
+            fi: 'Hän katsoi taivaalle.'
+          }
+        ]
+      },
+      {
+        infinitive: 'купи́ть',
+        stem: 'купи́',
+        suffix: 'ть',
+        meaning: 'ostaa',
+        forms: [
+          { pronoun: 'он', base: 'купи́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'купи́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'купи́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'купи́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Я', type: 'subj', color: 'text-cyan-400' },
+              { text: 'купи́', type: 'stem' },
+              { text: 'л', type: 'end', color: 'text-cyan-400' },
+              { text: 'биле́т.', type: 'rest' }
+            ],
+            fi: 'Ostin lipun.'
+          },
+          {
+            parts: [
+              { text: 'Они́', type: 'subj', color: 'text-emerald-400' },
+              { text: 'купи́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'дом.', type: 'rest' }
+            ],
+            fi: 'He ostivat talon.'
+          }
+        ]
+      },
+      {
+        infinitive: 'люби́ть',
+        stem: 'люби́',
+        suffix: 'ть',
+        meaning: 'rakastaa, pitää',
+        forms: [
+          { pronoun: 'он', base: 'люби́', ending: 'л', color: 'text-cyan-400' },
+          { pronoun: 'она́', base: 'люби́', ending: 'ла', color: 'text-pink-400' },
+          { pronoun: 'оно́', base: 'люби́', ending: 'ло', color: 'text-violet-400' },
+          { pronoun: 'они́', base: 'люби́', ending: 'ли', color: 'text-emerald-400' }
+        ],
+        sentences: [
+          {
+            parts: [
+              { text: 'Она́', type: 'subj', color: 'text-pink-400' },
+              { text: 'люби́', type: 'stem' },
+              { text: 'ла', type: 'end', color: 'text-pink-400' },
+              { text: 'ле́то.', type: 'rest' }
+            ],
+            fi: 'Hän rakasti kesää.'
+          },
+          {
+            parts: [
+              { text: 'Мы', type: 'subj', color: 'text-emerald-400' },
+              { text: 'люби́', type: 'stem' },
+              { text: 'ли', type: 'end', color: 'text-emerald-400' },
+              { text: 'э́тот го́род.', type: 'rest' }
+            ],
+            fi: 'Me rakastimme tätä kaupunkia.'
+          }
+        ]
+      }
+    ];
+
+    const WHISPERS = [
+      'irrota pääte',
+      'liitä tekijä',
+      'taivuta oikein'
+    ];
+
+    let verbIndex = 0;
+    let currentAct = 0; // 0 = Juuri, 1 = Muodot, 2 = Lauseet
+    let isFlowing = true;
+    let timers = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVerbStrip();
+      startVerb(0);
+    });
+
+    // Näppäimistö: Välilyönti tai nuoli oikealle vie eteenpäin
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        advanceManually();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentAct > 0) {
+          runAct(currentAct - 1);
+        } else {
+          startVerb((verbIndex - 1 + VERBS.length) % VERBS.length);
+        }
+      }
+    });
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    /**
+     * Yläpalkin hiljainen verbivalitsin
+     */
+    function renderVerbStrip() {
+      const strip = document.getElementById('verb-strip');
+      strip.innerHTML = '';
+
+      VERBS.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.id = `v-tab-${i}`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          startVerb(i);
+        };
+        btn.className = 'font-grotesk text-xs sm:text-sm tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white/35 hover:text-white/80';
+        btn.textContent = v.infinitive;
+        strip.appendChild(btn);
+      });
+    }
+
+    function updateVerbStripActive() {
+      VERBS.forEach((_, i) => {
+        const el = document.getElementById(`v-tab-${i}`);
+        if (!el) return;
+        if (i === verbIndex) {
+          el.className = 'font-grotesk text-xs sm:text-sm font-medium tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white scale-105';
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          el.className = 'font-grotesk text-xs sm:text-sm tracking-wide transition-all duration-500 whitespace-nowrap py-1 text-white/30 hover:text-white/75';
+        }
+      });
+    }
+
+    /**
+     * Käynnistää verbin meditatiivisen "trust the process" -kaaren
+     */
+    function startVerb(index) {
+      clearTimers();
+      verbIndex = (index + VERBS.length) % VERBS.length;
+      updateVerbStripActive();
+
+      const verb = VERBS[verbIndex];
+
+      // Valmistele Act I
+      document.getElementById('act0-meaning').textContent = verb.meaning;
+      document.getElementById('act0-stem').textContent = verb.stem;
+      document.getElementById('act0-suffix').textContent = verb.suffix;
+
+      // Valmistele Act II & III DOM
+      buildFormsDOM(verb);
+      buildSentencesDOM(verb);
+
+      runAct(0);
+    }
+
+    /**
+     * Suorittaa yhden näytöksen ja ajastaa seuraavan rauhallisesti
+     */
+    function runAct(actIdx) {
+      clearTimers();
+      currentAct = actIdx;
+
+      // Päivitä näytösten näkyvyys
+      [0, 1, 2].forEach((i) => {
+        const layer = document.getElementById(`act-${i}`);
+        const pip = document.getElementById(`pip-${i}`);
+        if (i === actIdx) {
+          layer.classList.add('active');
+          pip.className = 'w-8 h-[3px] rounded-full bg-white/90 transition-all duration-700';
+        } else {
+          layer.classList.remove('active');
+          pip.className = 'w-2.5 h-[3px] rounded-full bg-white/30 transition-all duration-700';
+        }
+      });
+
+      // Päivitä alareunan kuiskaus
+      const whisperEl = document.getElementById('whisper-cue');
+      whisperEl.style.opacity = '0';
+      timers.push(setTimeout(() => {
+        whisperEl.textContent = WHISPERS[actIdx];
+        whisperEl.style.opacity = '1';
+      }, 280));
+
+      if (actIdx === 0) {
+        animateActZero();
+        if (isFlowing) {
+          timers.push(setTimeout(() => runAct(1), 4400));
+        }
+      } else if (actIdx === 1) {
+        animateActOne();
+        if (isFlowing) {
+          timers.push(setTimeout(() => runAct(2), 5400));
+        }
+      } else if (actIdx === 2) {
+        animateActTwo();
+        if (isFlowing) {
+          timers.push(setTimeout(() => startVerb(verbIndex + 1), 6200));
+        }
+      }
+    }
+
+    /**
+     * ACT I: -ть leikkaus
+     */
+    function animateActZero() {
+      const stem = document.getElementById('act0-stem');
+      const suffix = document.getElementById('act0-suffix');
+      const laser = document.getElementById('act0-laser');
+
+      stem.classList.remove('pure');
+      suffix.classList.remove('dissolved');
+      laser.classList.remove('animate');
+      void laser.offsetWidth;
+
+      // Hetki perusmuodon ihailuun, sitten rauhallinen leikkaus
+      timers.push(setTimeout(() => {
+        laser.classList.add('animate');
+      }, 1100));
+
+      timers.push(setTimeout(() => {
+        suffix.classList.add('dissolved');
+        stem.classList.add('pure');
+      }, 1350));
+    }
+
+    /**
+     * ACT II: 4 muotoa
+     */
+    function buildFormsDOM(verb) {
+      const stack = document.getElementById('forms-stack');
+      stack.innerHTML = '';
+
+      verb.forms.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'form-row flex items-baseline justify-between border-b border-white/[0.08] pb-2 sm:pb-3 px-2 sm:px-6';
+        row.innerHTML = `
+          <span class="giant-pronoun ${f.color} opacity-95 drop-shadow-[0_0_18px_rgba(255,255,255,0.12)] min-w-[5.5rem] sm:min-w-[8.5rem] text-left">
+            ${f.pronoun}
+          </span>
+          <div class="giant-form-word text-right">
+            <span class="text-white">${f.base}</span><span class="ending-pop ${f.color}">${f.ending}</span>
+          </div>
+        `;
+        stack.appendChild(row);
+      });
+    }
+
+    function animateActOne() {
+      const rows = document.querySelectorAll('#forms-stack .form-row');
+      rows.forEach((r) => r.classList.remove('visible'));
+
+      rows.forEach((row, idx) => {
+        timers.push(setTimeout(() => {
+          row.classList.add('visible');
+        }, 350 + idx * 520));
+      });
+    }
+
+    /**
+     * ACT III: Esimerkkilauseet
+     */
+    function buildSentencesDOM(verb) {
+      const stack = document.getElementById('sentences-stack');
+      stack.innerHTML = '';
+
+      verb.sentences.forEach((s) => {
+        const block = document.createElement('div');
+        block.className = 'sentence-block flex flex-col items-center gap-3';
+
+        const lineHtml = s.parts
+          .map((p) => {
+            if (p.type === 'subj') {
+              return `<span class="${p.color} mr-3 sm:mr-4">${p.text}</span>`;
+            }
+            if (p.type === 'stem') {
+              return `<span class="text-white">${p.text}</span>`;
+            }
+            if (p.type === 'end') {
+              return `<span class="${p.color} mr-3 sm:mr-4">${p.text}</span>`;
+            }
+            return `<span class="text-white/90 mr-3 sm:mr-4">${p.text}</span>`;
+          })
+          .join('');
+
+        block.innerHTML = `
+          <div class="giant-sentence flex flex-wrap justify-center items-baseline">
+            ${lineHtml}
+          </div>
+          <p class="font-grotesk text-sm sm:text-lg text-white/40 tracking-wide">
+            ${s.fi}
+          </p>
+        `;
+
+        stack.appendChild(block);
+      });
+    }
+
+    function animateActTwo() {
+      const blocks = document.querySelectorAll('#sentences-stack .sentence-block');
+      blocks.forEach((b) => b.classList.remove('visible'));
+
+      blocks.forEach((block, idx) => {
+        timers.push(setTimeout(() => {
+          block.classList.add('visible');
+        }, 400 + idx * 1400));
+      });
+    }
+
+    /**
+     * Vuorovaikutus: Klikkaus vie halutessa eteenpäin, muuten virta kulkee itsekseen
+     */
+    function handleCanvasTap() {
+      advanceManually();
+    }
+
+    function advanceManually() {
+      if (currentAct < 2) {
+        runAct(currentAct + 1);
+      } else {
+        startVerb(verbIndex + 1);
+      }
+    }
+
+    function jumpToAct(actIdx, e) {
+      if (e) e.stopPropagation();
+      runAct(actIdx);
+    }
+
+    function nextVerb(e) {
+      if (e) e.stopPropagation();
+      startVerb(verbIndex + 1);
+    }
+
+    function prevVerb(e) {
+      if (e) e.stopPropagation();
+      startVerb(verbIndex - 1);
+    }
+
+    function toggleFlow(e) {
+      if (e) e.stopPropagation();
+      isFlowing = !isFlowing;
+      const btn = document.getElementById('pause-toggle');
+      btn.textContent = isFlowing ? 'tauko' : 'jatka';
+
+      if (isFlowing) {
+        runAct(currentAct);
+      } else {
+        clearTimers();
+      }
+    }
+  </script>
+</body>
+</html>
