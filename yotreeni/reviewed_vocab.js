@@ -1390,7 +1390,7 @@ const INITIAL_VOCAB = [
   {"id": "v1288", "sv": "likasinnad, -t, -e", "fi": "samanhenkinen, samanmielinen", "note": "", "kind": "word"},
   {"id": "v1289", "sv": "liknande", "fi": "samantapainen, vastaava", "note": "", "kind": "word"},
   {"id": "v1290", "sv": "lila (tpm)", "fi": "violetti", "note": "", "kind": "phrase"},
-  {"id": "v1291", "sv": "lindrig", "fi": "lievä lindrigt skadad", "note": "lievästi haavoittunut", "kind": "word"},
+  {"id": "v1291", "sv": "lindrig, -t, -a", "fi": "lievä", "note": "", "kind": "word"},
   {"id": "v1292", "sv": "lita, litar, litade, litat på ngn", "fi": "luottaa jhk", "note": "taivutus I", "kind": "phrase"},
   {"id": "v1293", "sv": "lite", "fi": "hieman, vähän", "note": "", "kind": "word"},
   {"id": "v1294", "sv": "liten, litet, lilla, små", "fi": "pieni", "note": "", "kind": "word"},
