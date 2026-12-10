@@ -6651,14 +6651,14 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v951",
-    "sv": "gå första året ipå gymnasiet",
+    "sv": "gå första året i / på gymnasiet",
     "fi": "käydä 1. vuotta lukiota",
     "note": "",
     "kind": "phrase"
   },
   {
     "id": "v952",
-    "sv": "gå ipå gymnasiet",
+    "sv": "gå i / på gymnasiet",
     "fi": "käydä lukiota",
     "note": "",
     "kind": "phrase"
@@ -8842,29 +8842,22 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1266",
-    "sv": "le -> leende",
-    "fi": "hymyillä -> hymyillen",
-    "note": "partisiippi I (-ende)",
-    "kind": "phrase"
+    "sv": "leende",
+    "fi": "hymyilevä, hymyillen",
+    "note": "",
+    "kind": "word"
   },
   {
     "id": "v1267",
-    "sv": "gå -> gående",
-    "fi": "kävellä -> kävellen",
-    "note": "partisiippi I (-ende)",
-    "kind": "phrase"
+    "sv": "gående",
+    "fi": "kävelevä, kävellen",
+    "note": "",
+    "kind": "word"
   },
   {
     "id": "v1268",
-    "sv": "stråla -> strålande",
-    "fi": "loistaa -> loistavasti",
-    "note": "partisiippi I (-ende)",
-    "kind": "phrase"
-  },
-  {
-    "id": "v1269",
-    "sv": "ledsen, -et, -na",
-    "fi": "surullinen",
+    "sv": "strålande",
+    "fi": "loistava, loistavasti",
     "note": "",
     "kind": "word"
   },
@@ -8877,15 +8870,15 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1271",
-    "sv": "bröd, bakelser och spannmålsprodukter",
-    "fi": "leipää, leivonnaisia ja viljatuotteita",
+    "sv": "spannmålsprodukter, -na",
+    "fi": "viljatuotteet",
     "note": "",
-    "kind": "phrase"
+    "kind": "word"
   },
   {
     "id": "v1272",
-    "sv": "leta, letar, letade, letat",
-    "fi": "etsiä, hakea",
+    "sv": "leta, letar, letade, letat efter något",
+    "fi": "etsiä, hakea jotain",
     "note": "taivutus I",
     "kind": "word"
   },
@@ -8922,7 +8915,7 @@ const INITIAL_VOCAB = [
     "sv": "lila (tpm)",
     "fi": "violetti",
     "note": "",
-    "kind": "phrase"
+    "kind": "word"
   },
   {
     "id": "v1278",
@@ -8936,7 +8929,7 @@ const INITIAL_VOCAB = [
     "sv": "lita, litar, litade, litat på ngn",
     "fi": "luottaa jhk",
     "note": "taivutus I",
-    "kind": "phrase"
+    "kind": "word"
   },
   {
     "id": "v1280",
@@ -8982,8 +8975,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1286",
-    "sv": "Luonto",
-    "fi": "Natur",
+    "sv": "natur, naturen",
+    "fi": "luonto",
     "note": "",
     "kind": "word"
   },
@@ -8995,13 +8988,6 @@ const INITIAL_VOCAB = [
     "kind": "word"
   },
   {
-    "id": "v1288",
-    "sv": "lura på någon",
-    "fi": "väijyä jotakuta",
-    "note": "",
-    "kind": "phrase"
-  },
-  {
     "id": "v1289",
     "sv": "lustig",
     "fi": "kiva, hauska, huvittava",
@@ -9010,7 +8996,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1290",
-    "sv": "luta, -r mot",
+    "sv": "luta, lutar, lutade, lutat mot något",
     "fi": "kallistua jtkin kohden, nojata jotakin vasten",
     "note": "",
     "kind": "word"
@@ -9088,7 +9074,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v1301",
     "sv": "låtsas, låtsas, låtsades, låtsats",
-    "fi": "teeskennellä, olla olevinaan, esittää, väittää valheellisesti",
+    "fi": "teeskennellä, olla olevinaan",
     "note": "",
     "kind": "word"
   },
@@ -9163,13 +9149,6 @@ const INITIAL_VOCAB = [
     "kind": "word"
   },
   {
-    "id": "v1312",
-    "sv": "lärorik",
-    "fi": "opettavainen",
-    "note": "",
-    "kind": "word"
-  },
-  {
     "id": "v1313",
     "sv": "lärorik, -t, -a",
     "fi": "opettavainen",
@@ -9200,13 +9179,6 @@ const INITIAL_VOCAB = [
   {
     "id": "v1317",
     "sv": "läxor, läxorna",
-    "fi": "läksyt",
-    "note": "",
-    "kind": "word"
-  },
-  {
-    "id": "v1318",
-    "sv": "läxor, -na",
     "fi": "läksyt",
     "note": "",
     "kind": "word"
