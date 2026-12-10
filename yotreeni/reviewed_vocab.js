@@ -7128,14 +7128,14 @@ const INITIAL_VOCAB = [
   {
     "id": "v1019",
     "sv": "ha mage att göra något",
-    "fi": "olla sisua / uskaltaa tehdä jotain",
+    "fi": "olla sisua tehdä jotain",
     "note": "",
     "kind": "phrase"
   },
   {
     "id": "v1020",
-    "sv": "ha råd med ngtatt göra ngt",
-    "fi": "olla varaa johonkin / tehdä jotakin",
+    "sv": "ha råd med något",
+    "fi": "olla varaa johonkin",
     "note": "",
     "kind": "phrase"
   },
