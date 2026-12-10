@@ -2384,7 +2384,4 @@ const INITIAL_VOCAB = [
   {"id": "v21375", "sv": "undvika, undviker, undvek, undvikit", "fi": "välttää", "note": "", "kind": "word"},
   {"id": "v21376", "sv": "vänja sig, vänjer sig, vande sig, vant sig", "fi": "tottua", "note": "", "kind": "word"},
   {"id": "v21377", "sv": "lågtryck, -et", "fi": "matalapaine", "note": "", "kind": "word"}
-
-]
-
 ];
