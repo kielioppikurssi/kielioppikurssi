@@ -1544,6 +1544,15 @@ function parseVocabItem(raw, index) {
   };
 }
 
+function shuffleArray(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function initVocabulary() {
   if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
     document.getElementById('app-main').innerHTML = `
@@ -1553,6 +1562,20 @@ function initVocabulary() {
       </div>`;
     return false;
   }
+
+  const seen = new Set();
+  const uniqueItems = [];
+  INITIAL_VOCAB.forEach((item, idx) => {
+    const key = `${item.sv}__${item.fi}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueItems.push(parseVocabItem(item, idx));
+    }
+  });
+
+  VOCAB = shuffleArray(uniqueItems);
+  return true;
+}
 
   const seen = new Set();
   VOCAB = [];
