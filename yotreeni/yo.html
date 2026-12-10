@@ -1492,6 +1492,15 @@
 <script>
 let VOCAB = [];
 
+function shuffleArray(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function parseVocabItem(raw, index) {
   const svFull = (raw.sv || '').trim();
   const fiFull = (raw.fi || '').trim();
@@ -1544,15 +1553,6 @@ function parseVocabItem(raw, index) {
   };
 }
 
-function shuffleArray(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 function initVocabulary() {
   if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
     document.getElementById('app-main').innerHTML = `
@@ -1574,18 +1574,6 @@ function initVocabulary() {
   });
 
   VOCAB = shuffleArray(uniqueItems);
-  return true;
-}
-
-  const seen = new Set();
-  VOCAB = [];
-  INITIAL_VOCAB.forEach((item, idx) => {
-    const key = `${item.sv}__${item.fi}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      VOCAB.push(parseVocabItem(item, idx));
-    }
-  });
   return true;
 }
 
@@ -2668,8 +2656,6 @@ function renderArcadeIntro() {
   clearInterval(arcadeTimer);
   clearTimeout(arcadeNextTimeout);
   arcadeLocked = false;
-  clearTimeout(arcadeNextTimeout);
-  arcadeLocked = false;
   document.getElementById('app-main').innerHTML = `
     ${renderFilterSelector()}
     <div class="card" style="text-align:center; padding: 36px 24px;">
@@ -2692,8 +2678,6 @@ function startArcade() {
   clearInterval(arcadeTimer);
   clearTimeout(arcadeNextTimeout);
   arcadeLocked = false;
-  clearTimeout(arcadeNextTimeout);
-  arcadeLocked = false;
   arcadeTimeLeft = 60;
   arcadeScore = 0;
   arcadeCombo = 0;
@@ -2705,8 +2689,6 @@ function startArcade() {
     if (tEl) tEl.textContent = arcadeTimeLeft;
     if (arcadeTimeLeft <= 0) {
       clearInterval(arcadeTimer);
-  clearTimeout(arcadeNextTimeout);
-  arcadeLocked = false;
       clearTimeout(arcadeNextTimeout);
       arcadeLocked = false;
       finishArcade();
@@ -2737,7 +2719,7 @@ function nextArcadeQuestion() {
       </div>
       <div class="options-grid" id="arc-options">
         ${options.map(opt => `
-          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\'")}')">
+          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\\'")}')">
             <span>${escapeHtml(opt.fi)}</span>
           </button>
         `).join('')}
