@@ -10395,23 +10395,9 @@ const INITIAL_VOCAB = [
     "kind": "phrase"
   },
   {
-    "id": "v1491",
-    "sv": "Perheitä",
-    "fi": "Familjer",
-    "note": "",
-    "kind": "word"
-  },
-  {
     "id": "v1492",
     "sv": "Traditionella maträtter",
     "fi": "Perinteisiä ruokia",
-    "note": "",
-    "kind": "phrase"
-  },
-  {
-    "id": "v1493",
-    "sv": "Perinteitä ja juhlia",
-    "fi": "Traditioner och fester",
     "note": "",
     "kind": "phrase"
   },
