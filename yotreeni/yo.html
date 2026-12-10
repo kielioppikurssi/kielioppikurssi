@@ -769,6 +769,9 @@
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
+      direction: ltr;
+      unicode-bidi: normal;
+      text-align: left;
     }
 
     select:focus, input:focus {
@@ -785,6 +788,54 @@
       color: #000000;
       font-family: 'Courier New', Courier, monospace;
       font-weight: 700;
+      direction: ltr;
+      unicode-bidi: normal;
+      text-align: left;
+    }
+
+    /* SANAPANKIN HAKU JA JÄRJESTÄMINEN */
+    .bank-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .bank-search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .bank-search-input {
+      width: 100%;
+      padding-right: 36px;
+    }
+
+    .bank-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      line-height: 1;
+    }
+
+    .bank-clear-btn:hover {
+      color: var(--text);
+    }
+
+    .bank-sort-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     /* BUTTONS */
@@ -2175,8 +2226,8 @@ function renderSmart() {
         <div class="word-huge">${escapeHtml(w.headword)}</div>
         ${w.inflections ? `<div class="word-inflections">Taivutus: <strong>${escapeHtml(w.inflections)}</strong></div>` : ''}
         <div style="margin: 14px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button>
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.65, true)">🐢 Hitaasti</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.65, true)">🐢 Hitaasti</button>
         </div>
         <div style="font-size:1.3rem; font-weight:700; color:var(--ok-text); background:var(--ok-soft); border:1px solid var(--ok); padding:14px; border-radius:12px; margin:16px 0;">
           ${escapeHtml(w.fi)}
@@ -2220,7 +2271,7 @@ function renderSmart() {
         </div>
 
         <form onsubmit="event.preventDefault(); submitSmWrite();">
-          <input type="text" id="sm-input" placeholder="Kirjoita ruotsiksi..." autocomplete="off" style="width:100%;" />
+          <input type="text" id="sm-input" placeholder="Kirjoita ruotsiksi..." autocomplete="off" dir="ltr" style="width:100%;" />
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary" style="flex:1;" id="sm-submit-btn">Tarkista vastaus</button>
             <button type="button" class="btn" onclick="skipSmWrite()">Näytä vastaus</button>
@@ -2542,14 +2593,14 @@ function renderFlashcards() {
             ${fcDirection === 'sv-fi' ? renderGrammarBadges(w, state.hideFrontHints) : ''}
             <div class="word-huge">${escapeHtml(frontMain)}</div>
             <div style="color:var(--muted); font-size:0.95rem;">${escapeHtml(frontSub)}</div>
-            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
+            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
           </div>
           <div class="fc-face fc-back">
             ${renderGrammarBadges(w, false)}
             <div class="word-huge">${escapeHtml(backMain)}</div>
             <div class="word-inflections">${escapeHtml(backSub)}</div>
             <div style="margin-top:14px;">
-              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
+              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
             </div>
           </div>
         </div>
@@ -2719,7 +2770,7 @@ function nextArcadeQuestion() {
       </div>
       <div class="options-grid" id="arc-options">
         ${options.map(opt => `
-          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\\'")}')">
+          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\'")}')">
             <span>${escapeHtml(opt.fi)}</span>
           </button>
         `).join('')}
@@ -2877,18 +2928,136 @@ function clickMatchTile(tile) {
   }
 }
 
-/* SANAPANKKI & VARMUUSKOPIOINTI */
+/* SANAPANKKI, HAKU, JÄRJESTÄMINEN & VARMUUSKOPIOINTI */
 let searchQuery = '';
+let bankSortMode = 'default';
+let bankSortDir = 'asc';
 let bankNotice = null;
+
+function getSortKeySwedish(word) {
+  return (word.cleanTarget || word.headword || word.sv || '')
+    .toLowerCase()
+    .replace(/^(en|ett)\s+/i, '')
+    .trim();
+}
+
+function getSortKeyFinnish(word) {
+  return (word.fi || '').toLowerCase().trim();
+}
+
+function getSortedBankList(items) {
+  const arr = [...items];
+  const dir = bankSortDir === 'desc' ? -1 : 1;
+
+  if (bankSortMode === 'sv') {
+    arr.sort((a, b) => {
+      const cmp = getSortKeySwedish(a).localeCompare(getSortKeySwedish(b), 'sv', { sensitivity: 'base' });
+      return cmp !== 0 ? cmp * dir : a.sv.localeCompare(b.sv, 'sv') * dir;
+    });
+  } else if (bankSortMode === 'fi') {
+    arr.sort((a, b) => {
+      const cmp = getSortKeyFinnish(a).localeCompare(getSortKeyFinnish(b), 'fi', { sensitivity: 'base' });
+      return cmp !== 0 ? cmp * dir : a.fi.localeCompare(b.fi, 'fi') * dir;
+    });
+  } else if (bankSortMode === 'mastery') {
+    arr.sort((a, b) => {
+      const sa = getWordStat(a.id);
+      const sb = getWordStat(b.id);
+      if (sa.box !== sb.box) return (sa.box - sb.box) * dir;
+      if (sa.correct !== sb.correct) return (sa.correct - sb.correct) * dir;
+      return getSortKeySwedish(a).localeCompare(getSortKeySwedish(b), 'sv', { sensitivity: 'base' });
+    });
+  } else if (bankSortDir === 'desc') {
+    arr.reverse();
+  }
+
+  return arr;
+}
+
+function setBankSort(mode) {
+  if (mode === 'default') {
+    bankSortMode = 'default';
+    bankSortDir = 'asc';
+  } else if (bankSortMode === mode) {
+    bankSortDir = bankSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    bankSortMode = mode;
+    bankSortDir = mode === 'mastery' ? 'desc' : 'asc';
+  }
+  renderWordBank();
+}
+
+function toggleBankSortDirection() {
+  bankSortDir = bankSortDir === 'asc' ? 'desc' : 'asc';
+  renderWordBank();
+}
+
+function updateBankListOnly() {
+  const q = searchQuery.toLowerCase().trim();
+  const filtered = VOCAB.filter(w =>
+    !q ||
+    w.sv.toLowerCase().includes(q) ||
+    w.fi.toLowerCase().includes(q) ||
+    w.note.toLowerCase().includes(q)
+  );
+  const sorted = getSortedBankList(filtered);
+
+  const countEl = document.getElementById('bank-count-label');
+  if (countEl) {
+    countEl.textContent = `📚 Sanapankki (${sorted.length} / ${VOCAB.length})`;
+  }
+
+  const clearBtn = document.getElementById('bank-clear-btn');
+  if (clearBtn) {
+    clearBtn.style.display = searchQuery ? 'inline-flex' : 'none';
+  }
+
+  const listEl = document.getElementById('bank-vocab-list');
+  if (!listEl) return;
+
+  if (sorted.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted);">Hakusanalla "<strong>${escapeHtml(searchQuery)}</strong>" ei löytynyt sanoja.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = `
+    ${sorted.slice(0, 150).map(w => {
+      const st = getWordStat(w.id);
+      return `
+        <div class="vocab-row">
+          <div class="vocab-row-main">
+            <div class="vocab-sv">${escapeHtml(w.sv)}</div>
+            <div class="vocab-fi">${escapeHtml(w.fi)} ${w.note ? `<span style="color:var(--purple); font-weight:600;">(${escapeHtml(w.note)})</span>` : ''}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
+            <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+    ${sorted.length > 150 ? `<div style="text-align:center; padding:12px; color:var(--muted);">Näytetään 150 ensimmäistä osumaa. Tarkenna hakua nähdäksesi loput (${sorted.length - 150}).</div>` : ''}
+  `;
+}
 
 function renderWordBank() {
   const q = searchQuery.toLowerCase().trim();
-  const list = VOCAB.filter(w => !q || w.sv.toLowerCase().includes(q) || w.fi.toLowerCase().includes(q) || w.note.toLowerCase().includes(q));
+  const filtered = VOCAB.filter(w =>
+    !q ||
+    w.sv.toLowerCase().includes(q) ||
+    w.fi.toLowerCase().includes(q) ||
+    w.note.toLowerCase().includes(q)
+  );
+  const sorted = getSortedBankList(filtered);
+
+  const dirLabel = bankSortMode === 'mastery'
+    ? (bankSortDir === 'desc' ? '⬇️ Paras ensin' : '⬆️ Heikoin ensin')
+    : (bankSortDir === 'asc' ? '⬆️ A → Ö' : '⬇️ Ö → A');
 
   document.getElementById('app-main').innerHTML = `
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
-        <h3>📚 Sanapankki (${list.length} / ${VOCAB.length})</h3>
+        <h3 id="bank-count-label">📚 Sanapankki (${sorted.length} / ${VOCAB.length})</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" onclick="exportProgressJson()">⬇️ Lataa varmuuskopio</button>
           <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('import-json-input').click()">⬆️ Palauta varmuuskopio</button>
@@ -2904,27 +3073,63 @@ function renderWordBank() {
         </div>
       ` : ''}
 
-      <input type="search" id="bank-search" placeholder="Hae ruotsiksi, suomeksi tai kielioppihuomiolla..."
-             value="${escapeHtml(searchQuery)}" oninput="searchQuery = this.value; renderWordBank(); document.getElementById('bank-search').focus();"
-             style="width:100%; margin-bottom:14px;" />
+      <div class="bank-toolbar">
+        <div class="bank-search-wrap">
+          <input
+            type="search"
+            id="bank-search"
+            class="bank-search-input"
+            dir="ltr"
+            placeholder="Hae ruotsiksi, suomeksi tai kielioppihuomiolla..."
+            value="${escapeHtml(searchQuery)}"
+            oninput="searchQuery = this.value; updateBankListOnly();"
+          />
+          <button
+            type="button"
+            id="bank-clear-btn"
+            class="bank-clear-btn"
+            title="Tyhjennä haku"
+            style="display:${searchQuery ? 'inline-flex' : 'none'};"
+            onclick="searchQuery = ''; const inp = document.getElementById('bank-search'); if (inp) { inp.value = ''; inp.focus(); } updateBankListOnly();"
+          >✕</button>
+        </div>
 
-      <div class="vocab-list">
-        ${list.slice(0, 150).map(w => {
-          const st = getWordStat(w.id);
-          return `
-            <div class="vocab-row">
-              <div class="vocab-row-main">
-                <div class="vocab-sv">${escapeHtml(w.sv)}</div>
-                <div class="vocab-fi">${escapeHtml(w.fi)} ${w.note ? `<span style="color:var(--purple); font-weight:600;">(${escapeHtml(w.note)})</span>` : ''}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span title="Osaamistaso" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
-                <button class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
-              </div>
-            </div>
-          `;
-        }).join('')}
-        ${list.length > 150 ? `<div style="text-align:center; padding:12px; color:var(--muted);">Näytetään 150 ensimmäistä osumaa. Tarkenna hakua nähdäksesi loput (${list.length - 150}).</div>` : ''}
+        <div class="bank-sort-controls">
+          <label for="bank-sort-select" style="font-weight:700; font-size:0.86rem; color:var(--muted);">↕️ Järjestä:</label>
+          <select id="bank-sort-select" onchange="setBankSort(this.value)">
+            <option value="default" ${bankSortMode === 'default' ? 'selected' : ''}>Sekoitettu järjestys</option>
+            <option value="sv" ${bankSortMode === 'sv' ? 'selected' : ''}>Aakkoset (ruotsi)</option>
+            <option value="fi" ${bankSortMode === 'fi' ? 'selected' : ''}>Aakkoset (suomi)</option>
+            <option value="mastery" ${bankSortMode === 'mastery' ? 'selected' : ''}>Osaamistaso (★)</option>
+          </select>
+          <button type="button" class="btn btn-sm" onclick="toggleBankSortDirection()" title="Vaihda järjestys-suuntaa">
+            ${dirLabel}
+          </button>
+        </div>
+      </div>
+
+      <div class="vocab-list" id="bank-vocab-list">
+        ${sorted.length === 0
+          ? `<div style="text-align:center; padding:24px; color:var(--muted);">Hakusanalla "<strong>${escapeHtml(searchQuery)}</strong>" ei löytynyt sanoja.</div>`
+          : `
+            ${sorted.slice(0, 150).map(w => {
+              const st = getWordStat(w.id);
+              return `
+                <div class="vocab-row">
+                  <div class="vocab-row-main">
+                    <div class="vocab-sv">${escapeHtml(w.sv)}</div>
+                    <div class="vocab-fi">${escapeHtml(w.fi)} ${w.note ? `<span style="color:var(--purple); font-weight:600;">(${escapeHtml(w.note)})</span>` : ''}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
+                    <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            ${sorted.length > 150 ? `<div style="text-align:center; padding:12px; color:var(--muted);">Näytetään 150 ensimmäistä osumaa. Tarkenna hakua nähdäksesi loput (${sorted.length - 150}).</div>` : ''}
+          `
+        }
       </div>
     </div>
   `;
