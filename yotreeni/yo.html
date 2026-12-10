@@ -1288,7 +1288,7 @@ function renderHome() {
           <div>
             <div class="mode-icon">🧠</div>
             <div class="mode-title">Älytreeni (${state.smartSetSize} sanan kierros)</div>
-            <div class="mode-desc">Ensin ${state.smartSetSize} korttia, sitten monivalinnat kaikista ja lopuksi kirjoitukset kaikista.</div>
+            <div class="mode-desc">Ensin ${state.smartSetSize} korttia, sitten monivalinnat kaikista ja lopuksi jokaisen kortin kirjoittaminen ruotsiksi.</div>
           </div>
           <span class="mode-tag">3 vaihetta • haastava</span>
         </div>
@@ -1432,7 +1432,7 @@ function renderSmart() {
         2. Monivalinnat (${totalN} kpl)
       </div>
       <div class="phase-pill ${smPhase === 3 && !smRoundSummary ? 'active' : (smRoundSummary ? 'done' : '')}">
-        3. Kirjoitukset (${totalN} kpl)
+        3. Kirjoittaminen (${totalN} kpl)
       </div>
     </div>
   `;
@@ -1473,7 +1473,7 @@ function renderSmart() {
 
           <div class="progress-stats" style="max-width:560px; margin:18px auto;">
             <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${mcCorrect} / ${totalN}</div><div class="stat-lbl">Monivalinnat oikein</div></div>
-            <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${writeCorrect} / ${totalN}</div><div class="stat-lbl">Kirjoitukset oikein</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${writeCorrect} / ${totalN}</div><div class="stat-lbl">Kirjoitetut oikein</div></div>
           </div>
 
           ${missedWords.length > 0 ? `
