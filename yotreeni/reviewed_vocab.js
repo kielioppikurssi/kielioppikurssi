@@ -3047,7 +3047,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v436",
     "sv": "en och annan",
-    "fi": "yksi ja toinen, silloin tällöin",
+    "fi": "yksi ja toinen",
     "note": "",
     "kind": "phrase"
   },
@@ -3090,7 +3090,7 @@ const INITIAL_VOCAB = [
     "id": "v442",
     "sv": "en opinion, -en, -er, -erna 3",
     "fi": "mielipide, yleinen mielipide",
-    "note": "",
+    "note": "en åsikt on parempi sana mielipiteelle!",
     "kind": "word"
   },
   {
