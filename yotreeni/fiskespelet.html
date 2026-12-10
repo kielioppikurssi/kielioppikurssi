@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fiskespelet – YO-ruotsin kalastuspeli</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --secondary: #f59e0b;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --ok-text: #14532d;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --bad-text: #7f1d1d;
+      --border: #cbd5e1;
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --border: #334155;
+    }
+
+    [data-theme="sweden"] {
+      --bg: #004b87;
+      --surface: #005aa7;
+      --surface-2: #003d73;
+      --text: #fecc00;
+      --muted: #fde68a;
+      --primary: #fecc00;
+      --primary-text: #00386b;
+      --border: #fecc00;
+    }
+
+    [data-theme="web1"] {
+      --bg: #e6dac3;
+      --surface: #f4ecd8;
+      --surface-2: #dfd1b5;
+      --text: #1c140d;
+      --muted: #574836;
+      --primary: #000080;
+      --primary-text: #ffff00;
+      --border: #8c7b5b;
+      --radius: 0px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .title-badge {
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, .btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .hud-bar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+
+    .game-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 12px auto;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      background: #38bdf8;
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* MOBIILIN VIRTUAALITATIT */
+    .mobile-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 12px;
+      gap: 12px;
+    }
+
+    .dpad-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      width: 68px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 var(--border);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .touch-btn:active, .touch-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border);
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .cast-btn {
+      flex: 1;
+      max-width: 240px;
+      height: 58px;
+      font-size: 1.05rem;
+      background: var(--secondary);
+      color: #0f172a;
+      border-color: #d97706;
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    /* POPUP-MODAALI SANAKOKEELLE JA ALOITUKSELLE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .fish-catch-banner {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .sv-word-box {
+      font-size: clamp(1.3rem, 3.5vw, 1.85rem);
+      font-weight: 900;
+      margin: 10px 0 6px;
+      line-height: 1.3;
+    }
+
+    .sv-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .quiz-opt {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateX(3px);
+    }
+
+    .quiz-opt.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok-text);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad-text);
+    }
+
+    .norsk-quote {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="yo.html" class="back-btn">← Takaisin YO-ruotsiin</a>
+    <div class="title-badge">🎣 Fiskespelet <span style="font-size:0.8rem; opacity:0.75;">(Olav fra Lofoten)</span></div>
+  </div>
+  <div class="header-right">
+    <select id="global-filter" onchange="changeGlobalFilter(this.value)" title="Valitse harjoiteltavat sanat">
+      <option value="all">🌊 Kaikki sanat ja fraasit</option>
+      <option value="new">🌱 Uudet sanat</option>
+      <option value="hard">⚠️ Vaikeat sanat</option>
+      <option value="word">🐟 Yksittäiset sanat (nopeat kalat)</option>
+      <option value="phrase">🐋 Yo-fraasit (jättikalat!)</option>
+      <option value="en_ett">📐 Substantiivit (en / ett)</option>
+    </select>
+    <button type="button" class="btn" id="sound-btn" onclick="toggleAudio()">🔇 Äänet</button>
+    <button type="button" class="btn btn-primary" onclick="startNewGame()">Uusi peli ↻</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div>⏱️ Aika: <span id="hud-time">90</span>s</div>
+  <div>🐟 Saalis: <span id="hud-fish">0</span> kpl</div>
+  <div>💎 Pisteet: <span id="hud-score">0</span></div>
+  <div>🏆 Ennätys: <span id="hud-best">0</span></div>
+</div>
+
+<div class="game-wrapper">
+  <canvas id="seaCanvas" width="920" height="575"></canvas>
+
+  <!-- Virtuaalitatit mobiilille (toimivat myös klikkaamalla koneella) -->
+  <div class="mobile-controls">
+    <div class="dpad-group">
+      <button type="button" class="touch-btn" id="btn-left" aria-label="Vasen">◀</button>
+      <button type="button" class="touch-btn" id="btn-right" aria-label="Oikea">▶</button>
+    </div>
+    <button type="button" class="touch-btn cast-btn" id="btn-cast">🪝 Laske / Kelaa onki</button>
+  </div>
+</div>
+
+<!-- SANAKOE- JA PELIN ALOITUS/LOPETUS -POPUP -->
+<div class="modal-backdrop open" id="modal-backdrop">
+  <div class="modal-card" id="modal-content">
+    <!-- Täytetään dynaamisesti -->
+  </div>
+</div>
+
+<script src="reviewed_vocab.js"></script>
+<script>
+/* =========================================================
+   1. SANASTON JA YO.HTML-TILAN LATAUS
+   ========================================================= */
+const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+const FISKE_BEST_KEY = 'yo_fiskespelet_best_v1';
+
+let appState = {
+  xp: 0,
+  filterMode: 'all',
+  soundEnabled: false,
+  theme: 'light',
+  progress: {}
+};
+
+let ALL_VOCAB = [];
+let ACTIVE_POOL = [];
+let bestScore = Number(localStorage.getItem(FISKE_BEST_KEY)) || 0;
+
+function parseItem(raw, idx) {
+  const svFull = (raw.sv || '').trim();
+  const fiFull = (raw.fi || '').trim();
+  const kind = raw.kind || 'word';
+  let headword = svFull.includes(',') && kind === 'word' ? svFull.split(',')[0].trim() : svFull;
+  let cleanTarget = headword.replace(/^(en|ett)\s+/i, '').replace(/\s+\d+$/, '').replace(/\(.*?\)/g, '').trim();
+  let gender = svFull.startsWith('en ') ? 'en' : (svFull.startsWith('ett ') ? 'ett' : null);
+
+  return {
+    id: raw.id || `v_${idx}`,
+    sv: svFull,
+    fi: fiFull,
+    note: raw.note || '',
+    kind,
+    gender,
+    headword,
+    cleanTarget,
+    lengthScore: headword.length
+  };
+}
+
+function loadVocabAndState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) {
+      appState = { ...appState, ...saved };
+    }
+  } catch (e) {}
+
+  if (appState.theme && appState.theme !== 'light') {
+    document.documentElement.setAttribute('data-theme', appState.theme);
+  }
+  updateSoundBtn();
+  document.getElementById('hud-best').textContent = bestScore;
+
+  if (typeof INITIAL_VOCAB !== 'undefined' && Array.isArray(INITIAL_VOCAB)) {
+    const seen = new Set();
+    INITIAL_VOCAB.forEach((item, i) => {
+      const key = `${item.sv}__${item.fi}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        ALL_VOCAB.push(parseItem(item, i));
+      }
+    });
+  }
+
+  const filterSelect = document.getElementById('global-filter');
+  if (filterSelect && appState.filterMode) {
+    filterSelect.value = appState.filterMode;
+  }
+  rebuildPool();
+}
+
+function rebuildPool() {
+  const mode = appState.filterMode || 'all';
+  const prog = appState.progress || {};
+  ACTIVE_POOL = ALL_VOCAB.filter(w => {
+    const st = prog[w.id] || { box: 0, wrong: 0 };
+    if (mode === 'word') return w.kind === 'word';
+    if (mode === 'phrase') return w.kind === 'phrase';
+    if (mode === 'en_ett') return w.gender === 'en' || w.gender === 'ett';
+    if (mode === 'new') return st.box === 0 && st.wrong === 0;
+    if (mode === 'hard') return st.wrong > 0 && st.box < 3;
+    return true;
+  });
+  if (ACTIVE_POOL.length < 4) {
+    ACTIVE_POOL = [...ALL_VOCAB];
+  }
+}
+
+function changeGlobalFilter(val) {
+  appState.filterMode = val;
+  saveAppState();
+  rebuildPool();
+  if (game.running && !game.paused) {
+    spawnInitialFishes();
+  }
+}
+
+function saveAppState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function recordVocabResult(wordId, isCorrect) {
+  if (!appState.progress) appState.progress = {};
+  if (!appState.progress[wordId]) {
+    appState.progress[wordId] = { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+  }
+  const st = appState.progress[wordId];
+  if (isCorrect) {
+    st.correct++;
+    st.box = Math.min(5, st.box + 1);
+    appState.xp = (appState.xp || 0) + 15;
+  } else {
+    st.wrong++;
+    st.box = Math.max(0, st.box - 1);
+  }
+  saveAppState();
+}
+
+function toggleAudio() {
+  appState.soundEnabled = !appState.soundEnabled;
+  saveAppState();
+  updateSoundBtn();
+}
+
+function updateSoundBtn() {
+  const btn = document.getElementById('sound-btn');
+  if (btn) btn.textContent = appState.soundEnabled ? '🔊 Äänet' : '🔇 Äänet';
+}
+
+function speakSv(text, force = false) {
+  if (!force && !appState.soundEnabled) return;
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'sv-SE';
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   2. PELIMOOTTORI & FYSIIKKA (PAPPA KALASSA -KLOONI)
+   ========================================================= */
+const canvas = document.getElementById('seaCanvas');
+const ctx = canvas.getContext('2d');
+
+const WATER_Y = 148;
+const BOAT_Y = 128;
+
+const game = {
+  running: false,
+  paused: false,
+  timeLeft: 90,
+  score: 0,
+  caughtCount: 0,
+  boatX: 460,
+  boatVx: 0,
+  targetX: null,
+  hookState: 'idle', // 'idle' | 'dropping' | 'reeling'
+  hookLength: 28,
+  maxHookLength: 410,
+  hookX: 460,
+  hookY: BOAT_Y + 28,
+  hookedEntity: null,
+  fishes: [],
+  bubbles: [],
+  floatingTexts: [],
+  speechBubble: { text: 'Hei! Jeg heter Olav. La oss fiske svenska!', timer: 240 }
+};
+
+const keys = { left: false, right: false };
+
+const NORSK_LINES_CATCH = [
+  'Kjempebra! Svenska sujuu!',
+  'Torsk på kroken! Hieno saalis!',
+  'Fantastiskt! Det var en stor fisk!',
+  'Å ja! Olav oppii ruotsia!',
+  'Så bra! Laitetaan turskat talteen!'
+];
+
+const NORSK_LINES_MISS = [
+  'Å nei! Kala pääsi karkuun!',
+  'Huff da! Siima katkesi!',
+  'Uff! Ensi kerralla tärppää!',
+  'NEI NEIIIIII... se ui tiehensä!'
+];
+
+function classifyWordAsFish(word) {
+  const len = word.headword.length;
+  const isGold = Math.random() < 0.12;
+  if (isGold) {
+    return {
+      species: 'Kultaturska (Gulltorsk)',
+      tier: 'gold',
+      radiusX: 34,
+      radiusY: 16,
+      weightKg: (4.5 + Math.random() * 3).toFixed(1),
+      points: 600,
+      reelSpeed: 3.2,
+      swimSpeed: 2.3,
+      color: '#facc15',
+      belly: '#fef08a',
+      minDepth: 230,
+      maxDepth: 510
+    };
+  }
+  if (len >= 17 || word.kind === 'phrase') {
+    return {
+      species: 'Jättipallas (Kveite)',
+      tier: 'large',
+      radiusX: 44,
+      radiusY: 20,
+      weightKg: (6.0 + (len % 6) + Math.random()).toFixed(1),
+      points: 450,
+      reelSpeed: 2.3,
+      swimSpeed: 1.1,
+      color: '#7c3aed',
+      belly: '#ddd6fe',
+      minDepth: 340,
+      maxDepth: 525
+    };
+  }
+  if (len >= 9) {
+    return {
+      species: 'Lofootin turska (Torsk)',
+      tier: 'medium',
+      radiusX: 31,
+      radiusY: 14,
+      weightKg: (2.2 + (len % 3) + Math.random()).toFixed(1),
+      points: 250,
+      reelSpeed: 3.6,
+      swimSpeed: 1.65,
+      color: '#ea580c',
+      belly: '#fed7aa',
+      minDepth: 220,
+      maxDepth: 420
+    };
+  }
+  return {
+    species: 'Vuonosilakka (Sild)',
+    tier: 'small',
+    radiusX: 21,
+    radiusY: 10,
+    weightKg: (0.4 + Math.random() * 0.8).toFixed(1),
+    points: 120,
+    reelSpeed: 5.2,
+    swimSpeed: 2.4,
+    color: '#0284c7',
+    belly: '#bae6fd',
+    minDepth: 175,
+    maxDepth: 310
+  };
+}
+
+function createEntity(isBoot = false) {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const startX = dir === 1 ? -70 : canvas.width + 70;
+
+  if (isBoot) {
+    return {
+      isJunk: true,
+      junkName: Math.random() < 0.5 ? 'Vanha kumisaapas' : 'Ruosteinen säilykepurkki',
+      x: startX,
+      y: 250 + Math.random() * 260,
+      dir,
+      vx: dir * (0.7 + Math.random() * 0.6),
+      radiusX: 22,
+      radiusY: 15,
+      reelSpeed: 2.0,
+      wobble: Math.random() * Math.PI * 2
+    };
+  }
+
+  const word = ACTIVE_POOL[Math.floor(Math.random() * ACTIVE_POOL.length)];
+  const spec = classifyWordAsFish(word);
+  return {
+    isJunk: false,
+    word,
+    ...spec,
+    x: startX,
+    y: spec.minDepth + Math.random() * (spec.maxDepth - spec.minDepth),
+    dir,
+    vx: dir * (spec.swimSpeed * (0.85 + Math.random() * 0.35)),
+    wobble: Math.random() * Math.PI * 2
+  };
+}
+
+function spawnInitialFishes() {
+  game.fishes = [];
+  for (let i = 0; i < 11; i++) {
+    const ent = createEntity(i === 0 || i === 6);
+    ent.x = 60 + Math.random() * (canvas.width - 120);
+    game.fishes.push(ent);
+  }
+}
+
+function triggerCastOrReel() {
+  if (!game.running || game.paused) return;
+  if (game.hookState === 'idle') {
+    game.hookState = 'dropping';
+  } else if (game.hookState === 'dropping') {
+    game.hookState = 'reeling';
+  }
+}
+
+function addFloatingText(x, y, text, color = '#ffffff') {
+  game.floatingTexts.push({ x, y, text, color, alpha: 1, vy: -1.1 });
+}
+
+/* =========================================================
+   3. OHJAUS: HIIRI, NÄPPÄIMISTÖ JA MOBIILIN VIRTUAALITATIT
+   ========================================================= */
+canvas.addEventListener('mousemove', (e) => {
+  if (!game.running || game.paused) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  game.targetX = (e.clientX - rect.left) * scaleX;
+});
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!game.running || game.paused) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  game.targetX = (e.clientX - rect.left) * scaleX;
+  triggerCastOrReel();
+});
+
+canvas.addEventListener('touchstart', (e) => {
+  if (!game.running || game.paused) return;
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  game.targetX = (e.touches[0].clientX - rect.left) * scaleX;
+  triggerCastOrReel();
+}, { passive: false });
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; game.targetX = null; }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; game.targetX = null; }
+  if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyS') {
+    if (game.running && !game.paused) {
+      e.preventDefault();
+      triggerCastOrReel();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+});
+
+function bindTouchPad(id, onDown, onUp) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = (e) => { e.preventDefault(); el.classList.add('pressed'); onDown(); };
+  const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); if (onUp) onUp(); };
+  el.addEventListener('touchstart', start, { passive: false });
+  el.addEventListener('touchend', end, { passive: false });
+  el.addEventListener('mousedown', start);
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', end);
+}
+
+bindTouchPad('btn-left', () => { keys.left = true; game.targetX = null; }, () => { keys.left = false; });
+bindTouchPad('btn-right', () => { keys.right = true; game.targetX = null; }, () => { keys.right = false; });
+bindTouchPad('btn-cast', () => { triggerCastOrReel(); }, null);
+
+/* =========================================================
+   4. SANAKOE-POPUP KUN KALA NOUSEE PINTAAN
+   ========================================================= */
+function openCatchQuiz(fish) {
+  game.paused = true;
+  const target = fish.word;
+  speakSv(target.cleanTarget, false);
+
+  const distractors = ALL_VOCAB
+    .filter(w => w.id !== target.id && w.fi !== target.fi)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+
+  const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="fish-catch-banner">
+      🎣 ${fish.species} • ${fish.weightKg} kg • +${fish.points} pistettä!
+    </div>
+    <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">
+      Olav kysyy: Mitä tämä tarkoittaa suomeksi?
+    </div>
+    <div class="sv-word-box">${escapeHtml(target.headword)}</div>
+    <div class="sv-sub">
+      <button type="button" class="btn" onclick="speakSv('${escapeHtml(target.cleanTarget).replace(/'/g, "\'")}', true)">🔊 Kuuntele</button>
+    </div>
+    <div class="quiz-options" id="quiz-opts">
+      ${options.map(opt => `
+        <button type="button" class="quiz-opt" onclick="resolveCatchQuiz(this, '${opt.id}', '${target.id}')">
+          ${escapeHtml(opt.fi)}
+        </button>
+      `).join('')}
+    </div>
+    <div id="quiz-feedback" class="norsk-quote">"Hva betyr dette på finsk?" – Olav</div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function resolveCatchQuiz(btn, chosenId, correctId) {
+  const allBtns = document.querySelectorAll('#quiz-opts .quiz-opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fish = game.hookedEntity;
+  const isCorrect = chosenId === correctId;
+  recordVocabResult(correctId, isCorrect);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    game.score += fish.points;
+    game.caughtCount++;
+    if (fish.tier === 'gold') {
+      game.timeLeft += 10;
+      addFloatingText(game.boatX, BOAT_Y - 30, '+10s LISÄAIKA!', '#facc15');
+    }
+    addFloatingText(game.boatX, BOAT_Y - 12, `+${fish.points} p!`, '#4ade80');
+    const quote = NORSK_LINES_CATCH[Math.floor(Math.random() * NORSK_LINES_CATCH.length)];
+    game.speechBubble = { text: quote, timer: 210 };
+    document.getElementById('quiz-feedback').innerHTML = `<strong style="color:var(--ok);">✅ Oikein!</strong> "${quote}"`;
+  } else {
+    btn.classList.add('wrong');
+    const quote = NORSK_LINES_MISS[Math.floor(Math.random() * NORSK_LINES_MISS.length)];
+    game.speechBubble = { text: quote, timer: 210 };
+    document.getElementById('quiz-feedback').innerHTML = `<strong style="color:var(--bad);">❌ Väärin!</strong> Oikea: <strong>${escapeHtml(fish.word.fi)}</strong>`;
+  }
+
+  updateHud();
+  setTimeout(() => {
+    game.hookedEntity = null;
+    game.paused = false;
+    document.getElementById('modal-backdrop').classList.remove('open');
+  }, isCorrect ? 750 : 1450);
+}
+
+/* =========================================================
+   5. PÄIVITYS- JA PIIRTOSILMUKKA
+   ========================================================= */
+let timerInterval = null;
+
+function startNewGame() {
+  clearInterval(timerInterval);
+  rebuildPool();
+  game.running = true;
+  game.paused = false;
+  game.timeLeft = 90;
+  game.score = 0;
+  game.caughtCount = 0;
+  game.boatX = canvas.width / 2;
+  game.hookState = 'idle';
+  game.hookLength = 28;
+  game.hookedEntity = null;
+  game.floatingTexts = [];
+  game.speechBubble = { text: 'Nå fisker vi! Klikkaa tai paina välilyöntiä!', timer: 220 };
+
+  spawnInitialFishes();
+  updateHud();
+  document.getElementById('modal-backdrop').classList.remove('open');
+
+  timerInterval = setInterval(() => {
+    if (!game.running || game.paused) return;
+    game.timeLeft--;
+    updateHud();
+    if (game.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  game.running = false;
+  clearInterval(timerInterval);
+  if (game.score > bestScore) {
+    bestScore = game.score;
+    localStorage.setItem(FISKE_BEST_KEY, String(bestScore));
+    updateHud();
+  }
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div style="font-size:3rem;">🏆</div>
+    <h2 style="margin:6px 0;">Kalastusretki päättyi!</h2>
+    <p style="color:var(--muted); margin-bottom:14px;">Olav kiittää kalakaveruudesta ("Tusen takk for turen!").</p>
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:18px;">
+      <div style="font-size:1.6rem; font-weight:900;">${game.score} pistettä</div>
+      <div style="font-size:0.9rem; color:var(--muted);">Nostetut kalat: <strong>${game.caughtCount} kpl</strong> • Ennätys: <strong>${bestScore} p</strong></div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" style="padding:12px 24px; font-size:1rem;" onclick="startNewGame()">🎣 Kalasta uudelleen</button>
+      <a href="yo.html" class="btn" style="text-decoration:none; padding:12px 20px;">Palaa YO-ruotsiin</a>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function updateHud() {
+  document.getElementById('hud-time').textContent = game.timeLeft;
+  document.getElementById('hud-fish').textContent = game.caughtCount;
+  document.getElementById('hud-score').textContent = game.score;
+  document.getElementById('hud-best').textContent = bestScore;
+}
+
+function updatePhysics() {
+  if (!game.running || game.paused) return;
+
+  // Veneen liike vain kun onki ei ole syvällä (tai hitaasti kelatessa)
+  const moveFactor = game.hookState === 'idle' ? 1 : 0.25;
+  if (keys.left) {
+    game.boatX -= 5.2 * moveFactor;
+  } else if (keys.right) {
+    game.boatX += 5.2 * moveFactor;
+  } else if (game.targetX !== null) {
+    const diff = game.targetX - game.boatX;
+    if (Math.abs(diff) > 4) {
+      game.boatX += Math.sign(diff) * Math.min(Math.abs(diff) * 0.14, 5.5) * moveFactor;
+    }
+  }
+  game.boatX = Math.max(75, Math.min(canvas.width - 75, game.boatX));
+
+  // Vavan kärki veneen keulassa
+  const rodTipX = game.boatX + 46;
+  const rodTipY = BOAT_Y - 14;
+  game.hookX = rodTipX;
+
+  if (game.hookState === 'idle') {
+    game.hookLength = 34 + Math.sin(Date.now() / 300) * 3;
+  } else if (game.hookState === 'dropping') {
+    game.hookLength += 6.2;
+    if (game.hookLength >= game.maxHookLength) {
+      game.hookState = 'reeling';
+    }
+  } else if (game.hookState === 'reeling') {
+    const speed = game.hookedEntity ? game.hookedEntity.reelSpeed : 7.5;
+    game.hookLength -= speed;
+    if (game.hookLength <= 34) {
+      game.hookLength = 34;
+      game.hookState = 'idle';
+      if (game.hookedEntity) {
+        const caught = game.hookedEntity;
+        if (caught.isJunk) {
+          addFloatingText(game.boatX, BOAT_Y - 16, `🥾 ${caught.junkName}! (+0 p)`, '#fca5a5');
+          game.speechBubble = { text: 'Æsj! Bare en gammel støvel!', timer: 160 };
+          game.hookedEntity = null;
+        } else {
+          openCatchQuiz(caught);
+        }
+      }
+    }
+  }
+
+  game.hookY = rodTipY + game.hookLength;
+
+  // Kalojen uinti ja törmäystarkistus koukkuun
+  for (let i = game.fishes.length - 1; i >= 0; i--) {
+    const f = game.fishes[i];
+    if (game.hookedEntity === f) {
+      f.x = game.hookX;
+      f.y = game.hookY + 10;
+      continue;
+    }
+
+    f.wobble += 0.08;
+    f.x += f.vx;
+    f.y += Math.sin(f.wobble) * 0.35;
+
+    // Tarkista osuuko koukku kalaan (kun koukku laskee tai nousee tyhjänä)
+    if (!game.hookedEntity && (game.hookState === 'dropping' || game.hookState === 'reeling') && game.hookY > WATER_Y + 15) {
+      const dx = Math.abs(f.x - game.hookX);
+      const dy = Math.abs(f.y - game.hookY);
+      if (dx < f.radiusX + 8 && dy < f.radiusY + 10) {
+        game.hookedEntity = f;
+        game.hookState = 'reeling';
+        if (!f.isJunk) {
+          addFloatingText(f.x, f.y - 16, `Nappasi! (${f.weightKg} kg)`, '#fef08a');
+        }
+      }
+    }
+
+    // Poista ruudulta uineet kalat ja luo uusi tilalle
+    if ((f.dir === 1 && f.x > canvas.width + 90) || (f.dir === -1 && f.x < -90)) {
+      game.fishes.splice(i, 1);
+      game.fishes.push(createEntity(Math.random() < 0.14));
+    }
+  }
+
+  while (game.fishes.length < 11) {
+    game.fishes.push(createEntity(Math.random() < 0.14));
+  }
+
+  // Kuplat ja kelluvat tekstit
+  if (Math.random() < 0.12) {
+    game.bubbles.push({ x: Math.random() * canvas.width, y: canvas.height - 10, r: 2 + Math.random() * 4, vy: -0.8 - Math.random() });
+  }
+  game.bubbles.forEach(b => b.y += b.vy);
+  game.bubbles = game.bubbles.filter(b => b.y > WATER_Y);
+
+  game.floatingTexts.forEach(ft => { ft.y += ft.vy; ft.alpha -= 0.015; });
+  game.floatingTexts = game.floatingTexts.filter(ft => ft.alpha > 0);
+
+  if (game.speechBubble.timer > 0) game.speechBubble.timer--;
+}
+
+function drawScene() {
+  const t = Date.now() / 1000;
+
+  // 1. Taivas & Norjan vuonovuoret
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, WATER_Y);
+  skyGrad.addColorStop(0, '#7dd3fc');
+  skyGrad.addColorStop(1, '#e0f2fe');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, WATER_Y);
+
+  // Vuoret taustalla
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(0, WATER_Y);
+  ctx.lineTo(140, 42);
+  ctx.lineTo(310, WATER_Y);
+  ctx.lineTo(490, 28);
+  ctx.lineTo(700, WATER_Y);
+  ctx.lineTo(850, 52);
+  ctx.lineTo(canvas.width, WATER_Y);
+  ctx.fill();
+
+  // Lumihuiput
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.moveTo(140, 42); ctx.lineTo(112, 68); ctx.lineTo(142, 62); ctx.lineTo(168, 68); ctx.closePath();
+  ctx.moveTo(490, 28); ctx.lineTo(454, 60); ctx.lineTo(492, 53); ctx.lineTo(526, 60); ctx.closePath();
+  ctx.fill();
+
+  // 2. Meri
+  const seaGrad = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
+  seaGrad.addColorStop(0, '#0284c7');
+  seaGrad.addColorStop(0.55, '#0369a1');
+  seaGrad.addColorStop(1, '#0c4a6e');
+  ctx.fillStyle = seaGrad;
+  ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
+
+  // Merenpohja
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+
+  // Kuplat
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1.5;
+  game.bubbles.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // 3. Kalat ja meriroskat
+  game.fishes.forEach(f => {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    if (game.hookedEntity === f) {
+      ctx.rotate(Math.sin(t * 20) * 0.25);
+    }
+    if (f.isJunk) {
+      // Vanha saapas
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-10, -14, 14, 22);
+      ctx.fillRect(-10, 2, 24, 10);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(-10, -14, 14, 22);
+    } else {
+      ctx.scale(f.dir, 1);
+      // Pyrstö
+      const tailWag = Math.sin(f.wobble * 2) * 4;
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.moveTo(-f.radiusX + 4, 0);
+      ctx.lineTo(-f.radiusX - 13, -f.radiusY * 0.85 + tailWag);
+      ctx.lineTo(-f.radiusX - 13, f.radiusY * 0.85 + tailWag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vartalo
+      ctx.beginPath();
+      ctx.ellipse(0, 0, f.radiusX, f.radiusY, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vatsa
+      ctx.fillStyle = f.belly;
+      ctx.beginPath();
+      ctx.ellipse(2, f.radiusY * 0.35, f.radiusX * 0.72, f.radiusY * 0.45, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Silmä
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(f.radiusX * 0.52, -f.radiusY * 0.22, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(f.radiusX * 0.56, -f.radiusY * 0.22, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // 4. Norjalainen turskankalastaja Olav & puupaatti
+  const bob = Math.sin(t * 3) * 2.5;
+  const bx = game.boatX;
+  const by = BOAT_Y + bob;
+
+  // Olavin vartalo (keltainen sadetakki)
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(bx - 14, by - 36, 26, 26);
+  // Pää & punainen pipo
+  ctx.fillStyle = '#fed7aa';
+  ctx.beginPath(); ctx.arc(bx - 1, by - 46, 11, 0, Math.PI * 2); ctx.fill();
+  // Parta
+  ctx.fillStyle = '#d97706';
+  ctx.beginPath(); ctx.arc(bx + 1, by - 42, 9, 0.1 * Math.PI, 0.9 * Math.PI); ctx.fill();
+  // Norjalainen pipo
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.arc(bx - 1, by - 51, 11, Math.PI, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(bx - 1, by - 63, 4, 0, Math.PI * 2); ctx.fill();
+
+  // Puupaatti
+  ctx.fillStyle = '#92400e';
+  ctx.beginPath();
+  ctx.moveTo(bx - 52, by - 10);
+  ctx.lineTo(bx + 54, by - 10);
+  ctx.lineTo(bx + 36, by + 16);
+  ctx.lineTo(bx - 38, by + 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#451a03';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Norjan lippu perässä
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(bx - 48, by - 28, 18, 12);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx - 43, by - 28, 4, 12);
+  ctx.fillRect(bx - 48, by - 24, 18, 4);
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(bx - 42, by - 28, 2, 12);
+  ctx.fillRect(bx - 48, by - 23, 18, 2);
+
+  // Onkivapa
+  const rodTipX = bx + 46;
+  const rodTipY = by - 26;
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(bx + 6, by - 22);
+  ctx.lineTo(rodTipX, rodTipY);
+  ctx.stroke();
+
+  // Siima & koukku
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(rodTipX, rodTipY);
+  ctx.lineTo(game.hookX, game.hookY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(game.hookX - 3, game.hookY, 5, 0, Math.PI, false);
+  ctx.stroke();
+
+  // Puhekupla Olaville
+  if (game.speechBubble.timer > 0) {
+    ctx.font = 'bold 13px sans-serif';
+    const txt = game.speechBubble.text;
+    const w = ctx.measureText(txt).width + 20;
+    const bubbleX = Math.max(10, Math.min(canvas.width - w - 10, bx - w / 2));
+    const bubbleY = by - 96;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(bubbleX, bubbleY, w, 26, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(txt, bubbleX + 10, bubbleY + 17);
+  }
+
+  // Kelluvat pistetekstit
+  game.floatingTexts.forEach(ft => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.alpha);
+    ctx.font = '900 16px sans-serif';
+    ctx.fillStyle = ft.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.strokeText(ft.text, ft.x - 40, ft.y);
+    ctx.fillText(ft.text, ft.x - 40, ft.y);
+    ctx.restore();
+  });
+}
+
+function loop() {
+  updatePhysics();
+  drawScene();
+  requestAnimationFrame(loop);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+}
+
+function showIntroModal() {
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div style="font-size:3.2rem; margin-bottom:6px;">🎣🇳🇴</div>
+    <h2>Fiskespelet – Olavin ruotsin kalaretki</h2>
+    <p style="color:var(--muted); margin:10px 0 16px; line-height:1.5;">
+      Auta norjalaista turskankalastajaa Olavia opiskelemaan ruotsia!
+      <strong>Mitä pidempi ruotsin sana tai fraasi, sitä painavampi kala ja suuremmat pisteet.</strong>
+    </p>
+    <div style="text-align:left; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; font-size:0.88rem; margin-bottom:18px;">
+      <div>💻 <strong>Tietokone:</strong> Liikuta venettä hiirellä (tai A/D / nuolinäppäimillä) ja klikkaa tai paina <strong>Välilyöntiä</strong> laskeaksesi/kelataksesi ongen.</div>
+      <div style="margin-top:6px;">📱 <strong>Mobiili:</strong> Käytä ruudun alareunan virtuaalitatteja (◀ ▶ ja 🪝 Laske / Kelaa).</div>
+    </div>
+    <button type="button" class="btn btn-primary" style="padding:14px 28px; font-size:1.05rem; width:100%;" onclick="startNewGame()">
+      🚀 Lähde merelle!
+    </button>
+  `;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadVocabAndState();
+  showIntroModal();
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
