@@ -1249,6 +1249,37 @@
       font-weight: 900;
       font-size: 0.9rem;
     }
+
+    .arcade-flash {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 0.98rem;
+      animation: arcadePop 0.2s ease;
+    }
+    .arcade-flash.ok {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+      border: 2px solid var(--ok);
+    }
+    .arcade-flash.bad {
+      background: var(--bad-soft);
+      color: var(--bad-text);
+      border: 2px solid var(--bad);
+      animation: arcadePop 0.2s ease, shake 0.3s ease;
+    }
+    [data-theme="web1"] .arcade-flash {
+      border-radius: 0;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif;
+      border-width: 3px;
+      border-style: ridge;
+    }
+    @keyframes arcadePop {
+      0% { transform: scale(0.97); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     [data-theme="web1"] .combo-badge {
       border-radius: 0;
       font-family: Impact, 'Arial Black', sans-serif;
@@ -1407,7 +1438,7 @@
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠 Etusivu & tilastot</button>
     <button class="nav-btn" data-tab="smart" onclick="switchTab('smart')">🧠 Älytreeni <span class="web1-only web1-new-tag">UUTTA!</span></button>
     <button class="nav-btn" data-tab="flashcards" onclick="switchTab('flashcards')">🗂️ Kääntökortit</button>
-    <button class="nav-btn" data-tab="grammar" onclick="switchTab('grammar')">📐 En / ett & verbit</button>
+    <button class="nav-btn" data-tab="grammar" onclick="switchTab('grammar')">📐 En / ett -harjoitus</button>
     <button class="nav-btn" data-tab="arcade" onclick="switchTab('arcade')">⚡ 60s pikahaaste <span class="web1-only web1-new-tag">HOT!</span></button>
     <button class="nav-btn" data-tab="match" onclick="switchTab('match')">🧩 Yhdistelypeli</button>
     <button class="nav-btn" data-tab="bank" onclick="switchTab('bank')">📚 Sanapankki</button>
@@ -1484,14 +1515,10 @@ function parseVocabItem(raw, index) {
     const parts = svFull.split(',').map(s => s.trim());
     headword = parts[0];
     inflections = parts.slice(1).join(', ');
-    if (!gender && parts.length >= 4 && !svFull.includes('(')) {
-      pos = 'verbi';
-    } else if (!gender && (svFull.includes('-t, -a') || svFull.includes('-tt, -a'))) {
+    if (!gender && (svFull.includes('-t, -a') || svFull.includes('-tt, -a'))) {
       pos = 'adjektiivi';
     }
-  } else if (note.includes('taivutus')) {
-    pos = 'verbi';
-  }
+
 
   let cleanTarget = headword
     .replace(/^(en|ett)\s+/i, '')
@@ -1679,7 +1706,6 @@ function getFilteredPool() {
     if (state.filterMode === 'word') return w.kind === 'word';
     if (state.filterMode === 'phrase') return w.kind === 'phrase';
     if (state.filterMode === 'en_ett') return w.gender === 'en' || w.gender === 'ett';
-    if (state.filterMode === 'verbs') return w.pos === 'verbi';
     if (state.filterMode === 'new') return st.box === 0 && st.wrong === 0;
     if (state.filterMode === 'due') return st.box > 0 && st.nextReview <= now;
     if (state.filterMode === 'learning') return st.box > 0 && st.box < 3;
@@ -1812,7 +1838,6 @@ function renderGrammarBadges(w, hideHints = false) {
   if (!hideHints) {
     if (w.gender === 'en') html += '<span class="g-badge en">en-suku</span>';
     if (w.gender === 'ett') html += '<span class="g-badge ett">ett-suku</span>';
-    if (w.pos === 'verbi') html += '<span class="g-badge verb">verbi</span>';
     if (w.kind === 'phrase') html += '<span class="g-badge phrase">yo-fraasi</span>';
     if (w.note) html += `<span class="g-badge note">💡 ${escapeHtml(w.note)}</span>`;
   } else {
@@ -1845,7 +1870,6 @@ function renderFilterSelector() {
         <option value="word" ${state.filterMode === 'word' ? 'selected' : ''}>Yksittäiset sanat</option>
         <option value="phrase" ${state.filterMode === 'phrase' ? 'selected' : ''}>Yo-fraasit ja lauseet</option>
         <option value="en_ett" ${state.filterMode === 'en_ett' ? 'selected' : ''}>Substantiivit (en / ett)</option>
-        <option value="verbs" ${state.filterMode === 'verbs' ? 'selected' : ''}>Verbit ja taivutukset</option>
       </select>
       <span style="font-size:0.85rem; color:var(--muted); margin-left:auto;">
         Osumia: <strong>${getFilteredPool().length}</strong>
@@ -1870,6 +1894,8 @@ function changeFilter(val) {
 
 function switchTab(tab) {
   clearInterval(arcadeTimer);
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
   state.activeTab = tab;
   saveState();
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1930,10 +1956,10 @@ function renderHome() {
         <div class="mode-card" onclick="switchTab('grammar')">
           <div>
             <div class="mode-icon">📐</div>
-            <div class="mode-title">En / ett & verbi-tehotreeni</div>
-            <div class="mode-desc">Harjoittele substantiivien sukuja (en vai ett) ja taivutussarjoja.</div>
+            <div class="mode-title">En / ett -harjoitus</div>
+            <div class="mode-desc">Harjoittele substantiivien sukuja (en vai ett) ja päätä kumpi artikkeli kuuluu sanan eteen.</div>
           </div>
-          <span class="mode-tag">Kielioppivarmentaja</span>
+          <span class="mode-tag">Substantiivit</span>
         </div>
 
         <div class="mode-card" onclick="switchTab('arcade')">
@@ -2609,12 +2635,18 @@ function checkGender(choice) {
 
 /* 60 SEKUNNIN PIKAHAASTE */
 let arcadeTimer = null;
+let arcadeNextTimeout = null;
 let arcadeTimeLeft = 60;
 let arcadeScore = 0;
 let arcadeCombo = 0;
+let arcadeLocked = false;
 
 function renderArcadeIntro() {
   clearInterval(arcadeTimer);
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
   document.getElementById('app-main').innerHTML = `
     ${renderFilterSelector()}
     <div class="card" style="text-align:center; padding: 36px 24px;">
@@ -2634,24 +2666,34 @@ function renderArcadeIntro() {
 }
 
 function startArcade() {
+  clearInterval(arcadeTimer);
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
   arcadeTimeLeft = 60;
   arcadeScore = 0;
   arcadeCombo = 0;
   nextArcadeQuestion();
 
-  clearInterval(arcadeTimer);
   arcadeTimer = setInterval(() => {
     arcadeTimeLeft--;
     const tEl = document.getElementById('arc-time');
     if (tEl) tEl.textContent = arcadeTimeLeft;
     if (arcadeTimeLeft <= 0) {
       clearInterval(arcadeTimer);
+  clearTimeout(arcadeNextTimeout);
+  arcadeLocked = false;
+      clearTimeout(arcadeNextTimeout);
+      arcadeLocked = false;
       finishArcade();
     }
   }, 1000);
 }
 
 function nextArcadeQuestion() {
+  if (arcadeTimeLeft <= 0) return;
+  arcadeLocked = false;
   const pool = getFilteredPool();
   const target = pool[Math.floor(Math.random() * pool.length)];
   const distractors = VOCAB.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -2662,7 +2704,7 @@ function nextArcadeQuestion() {
     <div class="arcade-hud">
       <div>⏱️ Aika: <strong id="arc-time" style="font-size:1.2rem;">${arcadeTimeLeft}</strong>s</div>
       <div class="combo-badge">🔥 Kombo: ${arcadeCombo} (${multiplier}x)</div>
-      <div>💎 Pisteet: <strong style="font-size:1.2rem;">${arcadeScore}</strong></div>
+      <div>💎 Pisteet: <strong id="arc-score" style="font-size:1.2rem;">${arcadeScore}</strong></div>
     </div>
 
     <div class="card">
@@ -2670,29 +2712,60 @@ function nextArcadeQuestion() {
         <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">Valitse oikea käännös</div>
         <div class="word-huge">${escapeHtml(target.headword)}</div>
       </div>
-      <div class="options-grid">
+      <div class="options-grid" id="arc-options">
         ${options.map(opt => `
-          <button class="option-btn" onclick="answerArcade('${opt.id}', '${target.id}')">
+          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\'")}')">
             <span>${escapeHtml(opt.fi)}</span>
           </button>
         `).join('')}
       </div>
+      <div id="arc-feedback"></div>
     </div>
   `;
 }
 
-function answerArcade(chosenId, correctId) {
+function answerArcade(btn, chosenId, correctId, correctFi) {
+  if (arcadeLocked || arcadeTimeLeft <= 0) return;
+  arcadeLocked = true;
+
+  const allBtns = document.querySelectorAll('#arc-options .option-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.optId === correctId) {
+      b.classList.add('correct');
+    }
+  });
+
+  const fb = document.getElementById('arc-feedback');
+  const scoreEl = document.getElementById('arc-score');
+
   if (chosenId === correctId) {
     arcadeCombo++;
     const multiplier = arcadeCombo >= 6 ? 3 : (arcadeCombo >= 3 ? 2 : 1);
-    arcadeScore += 100 * multiplier;
+    const gained = 100 * multiplier;
+    arcadeScore += gained;
     recordAnswer(correctId, true, 5);
+    if (btn) btn.classList.add('correct');
+    if (scoreEl) scoreEl.textContent = arcadeScore;
+    if (fb) {
+      fb.innerHTML = `<div class="arcade-flash ok">✅ Oikein! +${gained} pistettä (${multiplier}x kombo)</div>`;
+    }
+    arcadeNextTimeout = setTimeout(() => {
+      if (arcadeTimeLeft > 0 && state.activeTab === 'arcade') nextArcadeQuestion();
+    }, 360);
   } else {
     arcadeCombo = 0;
     arcadeScore = Math.max(0, arcadeScore - 50);
     recordAnswer(correctId, false);
+    if (btn) btn.classList.add('wrong');
+    if (scoreEl) scoreEl.textContent = arcadeScore;
+    if (fb) {
+      fb.innerHTML = `<div class="arcade-flash bad">❌ Väärin! Oikea vastaus: <strong>${correctFi}</strong> (−50 p)</div>`;
+    }
+    arcadeNextTimeout = setTimeout(() => {
+      if (arcadeTimeLeft > 0 && state.activeTab === 'arcade') nextArcadeQuestion();
+    }, 750);
   }
-  nextArcadeQuestion();
 }
 
 function finishArcade() {
@@ -2882,7 +2955,7 @@ function importProgressJson(event) {
         throw new Error('Tiedostosta ei löytynyt tunnistettavia edistymistietoja (xp tai progress).');
       }
 
-      const validFilters = ['all', 'new', 'due', 'hard', 'word', 'phrase', 'en_ett', 'verbs'];
+      const validFilters = ['all', 'new', 'due', 'hard', 'word', 'phrase', 'en_ett'];
       const validThemes = ['light', 'dark', 'sweden', 'web1'];
 
       const sanitizedProgress = {};
