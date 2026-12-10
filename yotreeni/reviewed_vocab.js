@@ -10550,8 +10550,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1516",
-    "sv": "priset på tavlan är för högt",
-    "fi": "taulun hinta on liian korkea",
+    "sv": "priset på brödet är för högt",
+    "fi": "leivän hinta on liian korkea",
     "note": "",
     "kind": "phrase"
   },
