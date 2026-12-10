@@ -9130,14 +9130,14 @@ const INITIAL_VOCAB = [
   {
     "id": "v1307",
     "sv": "lämna det jordiska",
-    "fi": "heittää henkensä, potkaista tyhjää. KUOLLA",
+    "fi": "heittää henkensä",
     "note": "",
     "kind": "phrase"
   },
   {
     "id": "v1308",
-    "sv": "lämplig",
-    "fi": "sopiva, kelvollinen, oikea, asianmukainen",
+    "sv": "lämplig, lämpligt, lämpliga",
+    "fi": "sopiva, kelvollinen",
     "note": "",
     "kind": "word"
   },
@@ -9213,7 +9213,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1319",
-    "sv": "lögnaktig",
+    "sv": "lögnaktig, -t, -a",
     "fi": "valheellinen",
     "note": "",
     "kind": "word"
@@ -9227,7 +9227,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1321",
-    "sv": "lönsam",
+    "sv": "lönsam, lönsamt, lönsamma",
     "fi": "kannattava, tuottoisa",
     "note": "",
     "kind": "word"
@@ -9248,8 +9248,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1324",
-    "sv": "Maitotuotteita",
-    "fi": "Mjölkprodukter",
+    "sv": "en mjölkprodukt, -produkten, -produkter, -produkterna",
+    "fi": "maitotuote",
     "note": "",
     "kind": "word"
   },
@@ -9444,8 +9444,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1352",
-    "sv": "Min familj består av ...",
-    "fi": "Perheeni koostuu...",
+    "sv": "min familj består av ...",
+    "fi": "perheeni koostuu...",
     "note": "",
     "kind": "phrase"
   },
@@ -9458,8 +9458,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1354",
-    "sv": "min lärare i matematik",
-    "fi": "matematiikanopettajani",
+    "sv": "lärare i + oppiaine x",
+    "fi": "oppiaineen x opettaja",
     "note": "",
     "kind": "phrase"
   },
@@ -9472,15 +9472,15 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1356",
-    "sv": "Mina föräldrar är skilda",
-    "fi": "Vanhempani ovat eronneet",
+    "sv": "mina föräldrar är skilda",
+    "fi": "vanhempani ovat eronneet",
     "note": "",
     "kind": "phrase"
   },
   {
     "id": "v1357",
-    "sv": "Mina föräldrar har skilt sig",
-    "fi": "Vanhempani ovat eronneet",
+    "sv": "mina föräldrar har skilt sig",
+    "fi": "vanhempani ovat eronneet",
     "note": "",
     "kind": "phrase"
   },
