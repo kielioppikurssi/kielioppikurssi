@@ -13157,7 +13157,7 @@ const INITIAL_VOCAB = [
     "sv": "tänka, tänker, tänkte, tänkt positivt",
     "fi": "ajatella positiivisesti",
     "note": "taivutus II",
-    "kind": "word"
+    "kind": "phrase"
   },
   {
     "id": "v1893",
@@ -13168,8 +13168,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1894",
-    "sv": "tänkbar",
-    "fi": "ajateltavissa - kuviteltavissa oleva,",
+    "sv": "tänkbar, -t, -a",
+    "fi": "ajateltavissa oleva,",
     "note": "",
     "kind": "word"
   },
@@ -13254,7 +13254,7 @@ const INITIAL_VOCAB = [
     "id": "v1906",
     "sv": "underkänd, underkänt, underkända",
     "fi": "hylätty",
-    "note": "",
+    "note": "esim. koe",
     "kind": "word"
   },
   {
