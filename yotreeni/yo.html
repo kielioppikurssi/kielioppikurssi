@@ -2081,7 +2081,7 @@ function renderHome() {
   <div>
     <div class="mode-icon">🎣</div>
     <div class="mode-title">Fiskespelet (Kalastuspeli) <span class="web1-only web1-new-tag">UUTTA!</span></div>
-    <div class="mode-desc">Auta norjalaista turskankalastajaa oppimaan ruotsia! Mitä pidempi sana tai fraasi, sitä isompi vonkale.</div>
+    <div class="mode-desc">Auta Olavia kalastamaan sanoja! Oikeat vastaukset kasvattavat XP:tä ja sanastotähtiä (0–5★) suoraan tähän edistymiseen.</div>
   </div>
   <span class="mode-tag">Kalastuspeli</span>
 </div>
@@ -3331,6 +3331,64 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     rateFlashcard(currentWord.id, true);
   }
+});
+
+
+function syncExternalProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && typeof raw === 'object') {
+      const prevXp = Number(state.xp) || 0;
+      const incomingXp = Math.max(prevXp, Number(raw.xp) || 0);
+      const mergedProgress = { ...(state.progress || {}) };
+      if (raw.progress && typeof raw.progress === 'object') {
+        Object.entries(raw.progress).forEach(([id, entry]) => {
+          if (!entry || typeof entry !== 'object') return;
+          const cur = mergedProgress[id] || { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+          const incBox = Math.min(5, Math.max(0, Number(entry.box) || 0));
+          const incCorrect = Math.max(0, Number(entry.correct) || 0);
+          const incWrong = Math.max(0, Number(entry.wrong) || 0);
+          const incNext = Math.max(0, Number(entry.nextReview) || 0);
+          if (incCorrect + incWrong >= (cur.correct || 0) + (cur.wrong || 0)) {
+            mergedProgress[id] = {
+              box: incBox,
+              correct: Math.max(cur.correct || 0, incCorrect),
+              wrong: Math.max(cur.wrong || 0, incWrong),
+              nextReview: Math.max(cur.nextReview || 0, incNext)
+            };
+          } else {
+            mergedProgress[id] = {
+              box: Math.max(cur.box || 0, incBox),
+              correct: Math.max(cur.correct || 0, incCorrect),
+              wrong: Math.max(cur.wrong || 0, incWrong),
+              nextReview: Math.max(cur.nextReview || 0, incNext)
+            };
+          }
+        });
+      }
+      state.xp = incomingXp;
+      state.progress = mergedProgress;
+      if (typeof raw.arcadeBest === 'number') {
+        state.arcadeBest = Math.max(state.arcadeBest || 0, raw.arcadeBest);
+      }
+      updateHUD();
+      if (state.activeTab === 'home') {
+        renderHome();
+      } else if (state.activeTab === 'bank') {
+        updateBankListOnly();
+      }
+    }
+  } catch (e) {
+    console.warn('Ulkoinen tilan synkronointi epäonnistui:', e);
+  }
+}
+
+window.addEventListener('focus', syncExternalProgress);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncExternalProgress();
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY) syncExternalProgress();
 });
 
 window.addEventListener('DOMContentLoaded', () => {
