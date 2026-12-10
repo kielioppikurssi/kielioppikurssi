@@ -11222,10 +11222,10 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1610",
-    "sv": "Sanoma- ja aikakauslehdet",
-    "fi": "Tidningar och tidskrifter",
+    "sv": "en tidskrift, tidskriften, tidskrifter, tidskrifterna",
+    "fi": "aikakauslehti",
     "note": "",
-    "kind": "phrase"
+    "kind": "word"
   },
   {
     "id": "v1611",
