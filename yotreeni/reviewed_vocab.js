@@ -10396,8 +10396,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1492",
-    "sv": "Traditionella maträtter",
-    "fi": "Perinteisiä ruokia",
+    "sv": "traditionella maträtter",
+    "fi": "perinteisiä ruokia",
     "note": "",
     "kind": "phrase"
   },
