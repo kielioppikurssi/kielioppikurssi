@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YO-ruotsi mestari – älykäs sanastovalmentaja</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --primary-soft: #eff6ff;
+      --secondary: #f59e0b;
+      --secondary-soft: #fef3c7;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --ok-text: #14532d;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --bad-text: #7f1d1d;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    /* TUMMA TEEMA */
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #f59e0b;
+      --secondary-soft: rgba(245, 158, 11, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --ok-text: #86efac;
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.16);
+      --bad-text: #fca5a5;
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --border: #334155;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* RUOTSITEEMA: KIRKKAAN SININEN JA KELTAINEN */
+    [data-theme="sweden"] {
+      --bg: #004b87;
+      --surface: #005aa7;
+      --surface-2: #003d73;
+      --text: #fecc00;
+      --muted: #fde68a;
+      --primary: #fecc00;
+      --primary-hover: #eab308;
+      --primary-text: #00386b;
+      --primary-soft: rgba(254, 204, 0, 0.18);
+      --secondary: #fecc00;
+      --secondary-soft: rgba(254, 204, 0, 0.2);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.18);
+      --ok-text: #dcfce7;
+      --bad: #fb7185;
+      --bad-soft: rgba(251, 113, 133, 0.2);
+      --bad-text: #ffe4e6;
+      --purple: #fde047;
+      --purple-soft: rgba(253, 224, 71, 0.18);
+      --border: #fecc00;
+      --shadow: 0 10px 25px -5px rgba(0, 28, 56, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* HEADER & GAMIFICATION BAR */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .portal-link:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      font-weight: 800;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sound-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .sound-toggle-btn.is-on {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+      border-color: var(--ok);
+    }
+
+    .xp-bar-wrap {
+      width: 82px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* NAVIGATION TABS & SUB-THEME BAR */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      overflow-x: auto;
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--primary);
+    }
+
+    .subbar-wrap {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+    }
+
+    .subbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .theme-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-chip.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .save-status {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px 60px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    /* DASHBOARD / MODE SELECTOR */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .mode-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mode-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .mode-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mode-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .mode-tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* FILTER & SETTINGS BAR */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .batch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .batch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .batch-progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .batch-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .phase-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .phase-stepper { grid-template-columns: 1fr; }
+    }
+
+    .phase-pill {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .phase-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .phase-pill.done {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok-text);
+    }
+
+    select, input[type="text"], input[type="search"] {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+    .btn-bad { background: var(--bad); color: #ffffff; border-color: var(--bad); }
+    .btn-warn { background: var(--secondary); color: #0f172a; border-color: var(--secondary); }
+    .btn-purple { background: var(--purple); color: #ffffff; border-color: var(--purple); }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+
+    /* PEDAGOGICAL WORD DISPLAY & GRAMMAR TAGS */
+    .grammar-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .g-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .g-badge.en { background: var(--primary-soft); color: var(--text); }
+    .g-badge.ett { background: var(--secondary-soft); color: var(--text); }
+    .g-badge.verb { background: var(--ok-soft); color: var(--ok-text); }
+    .g-badge.phrase { background: var(--secondary-soft); color: var(--text); }
+    .g-badge.note { background: var(--purple-soft); color: var(--text); }
+
+    .audio-btn {
+      background: var(--primary-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .audio-btn:hover { border-color: var(--primary); }
+
+    /* FLASHCARD 3D FLIP */
+    .flashcard-scene {
+      perspective: 1000px;
+      margin: 12px 0 16px;
+      cursor: pointer;
+    }
+
+    .flashcard-3d {
+      min-height: 270px;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+
+    .word-huge {
+      font-size: clamp(1.35rem, 3.5vw, 2.05rem);
+      font-weight: 800;
+      margin: 10px 0;
+      color: var(--text);
+    }
+
+    .word-inflections {
+      font-size: 0.98rem;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* MULTIPLE CHOICE OPTIONS */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-soft) !important;
+      border-color: var(--ok) !important;
+      color: var(--ok-text) !important;
+    }
+
+    .option-btn.wrong {
+      background: var(--bad-soft) !important;
+      border-color: var(--bad) !important;
+      color: var(--bad-text) !important;
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* MATCH GAME */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .match-tile {
+      min-height: 85px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .match-tile:hover { border-color: var(--primary); }
+    .match-tile.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: scale(1.03);
+    }
+    .match-tile.matched {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+    }
+    .match-tile.error {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* FEEDBACK BANNER */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .feedback-box.ok { background: var(--ok-soft); color: var(--ok-text); border: 1px solid var(--ok); }
+    .feedback-box.bad { background: var(--bad-soft); color: var(--bad-text); border: 1px solid var(--bad); }
+    .feedback-box.info { background: var(--primary-soft); color: var(--text); border: 1px solid var(--primary); }
+
+    /* PROGRESS METERS */
+    .progress-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) {
+      .progress-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    /* VOCABULARY TABLE */
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 550px;
+      overflow-y: auto;
+    }
+    .vocab-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .vocab-row-main { flex: 1; }
+    .vocab-sv { font-weight: 700; color: var(--text); }
+    .vocab-fi { color: var(--muted); font-size: 0.92rem; }
+
+    /* ARCADE TIMER & COMBO */
+    .arcade-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .combo-badge {
+      background: var(--secondary);
+      color: #0f172a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    /* SUMMARY LIST */
+    .missed-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .missed-chip {
+      background: var(--bad-soft);
+      color: var(--bad-text);
+      border: 1px solid var(--bad);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="https://kielioppikurssi.github.io" class="portal-link" title="Siirry päävalikkoon">
+        ← Päävalikkoon
+      </a>
+      <div class="brand" onclick="switchTab('home')">
+        <span class="brand-badge">YO-RUOTSI</span>
+        <span>Sanastomestari</span>
+      </div>
+    </div>
+
+    <div class="hud">
+      <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" onclick="toggleSound()" aria-pressed="false" title="Äänet oletuksena pois päältä">
+        🔇 Äänet: pois
+      </button>
+      <div class="hud-pill" title="Päivittäinen putki">🔥 <span id="hud-streak">1</span> pv</div>
+      <div class="hud-pill" title="Taso ja kokemuspisteet">
+        ⭐ Taso <span id="hud-level">1</span>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hud-xp-bar"></div></div>
+      </div>
+      <div class="hud-pill" title="Hallitut sanat">🏆 <span id="hud-mastered">0</span> / <span id="hud-total">0</span></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠 Etusivu & tilastot</button>
+    <button class="nav-btn" data-tab="smart" onclick="switchTab('smart')">🧠 Älytreeni</button>
+    <button class="nav-btn" data-tab="flashcards" onclick="switchTab('flashcards')">🗂️ Kääntökortit</button>
+    <button class="nav-btn" data-tab="grammar" onclick="switchTab('grammar')">📐 En / ett & verbit</button>
+    <button class="nav-btn" data-tab="arcade" onclick="switchTab('arcade')">⚡ 60s pikahaaste</button>
+    <button class="nav-btn" data-tab="match" onclick="switchTab('match')">🧩 Yhdistelypeli</button>
+    <button class="nav-btn" data-tab="bank" onclick="switchTab('bank')">📚 Sanapankki</button>
+  </div>
+</nav>
+
+<div class="subbar-wrap">
+  <div class="subbar-inner">
+    <div class="theme-switcher" role="group" aria-label="Väriteema">
+      <span style="font-weight:700; color:var(--muted);">🎨 Teema:</span>
+      <button type="button" class="theme-chip active" data-theme-btn="light" onclick="setTheme('light')">☀️ Vaalea</button>
+      <button type="button" class="theme-chip" data-theme-btn="dark" onclick="setTheme('dark')">🌙 Tumma</button>
+      <button type="button" class="theme-chip" data-theme-btn="sweden" onclick="setTheme('sweden')">🇸🇪 Ruotsiteema</button>
+    </div>
+    <div class="save-status" id="save-status">💾 Tallennus paikallisesti (localStorage)</div>
+  </div>
+</div>
+
+<main id="app-main"></main>
+
+<script src="reviewed_vocab.js"></script>
+
+<script>
+let VOCAB = [];
+
+function parseVocabItem(raw, index) {
+  const svFull = (raw.sv || '').trim();
+  const fiFull = (raw.fi || '').trim();
+  const note = (raw.note || '').trim();
+  const kind = raw.kind || 'word';
+
+  let gender = null;
+  let pos = kind === 'phrase' ? 'fraasi' : 'sana';
+  let headword = svFull;
+  let inflections = '';
+
+  if (svFull.startsWith('en ')) {
+    gender = 'en';
+    pos = 'en-substantiivi';
+  } else if (svFull.startsWith('ett ')) {
+    gender = 'ett';
+    pos = 'ett-substantiivi';
+  }
+
+  if (svFull.includes(',') && kind === 'word') {
+    const parts = svFull.split(',').map(s => s.trim());
+    headword = parts[0];
+    inflections = parts.slice(1).join(', ');
+    if (!gender && parts.length >= 4 && !svFull.includes('(')) {
+      pos = 'verbi';
+    } else if (!gender && (svFull.includes('-t, -a') || svFull.includes('-tt, -a'))) {
+      pos = 'adjektiivi';
+    }
+  } else if (note.includes('taivutus')) {
+    pos = 'verbi';
+  }
+
+  let cleanTarget = headword
+    .replace(/^(en|ett)\s+/i, '')
+    .replace(/\s+\d+$/, '')
+    .replace(/\(.*?\)/g, '')
+    .trim();
+
+  if (kind === 'phrase' || !svFull.includes(',')) {
+    cleanTarget = svFull.replace(/\s+\d+$/, '').trim();
+  }
+
+  return {
+    id: raw.id || `item_${index}`,
+    sv: svFull,
+    fi: fiFull,
+    note,
+    kind,
+    gender,
+    pos,
+    headword,
+    inflections,
+    cleanTarget
+  };
+}
+
+function initVocabulary() {
+  if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
+    document.getElementById('app-main').innerHTML = `
+      <div class="card" style="border-color: var(--bad);">
+        <h2 style="color: var(--bad);">⚠️ Sanastotiedostoa (reviewed_vocab.js) ei löytynyt</h2>
+        <p style="margin-top:8px;">Varmista, että <code>reviewed_vocab.js</code> on samassa kansiossa kuin <code>yo.html</code>.</p>
+      </div>`;
+    return false;
+  }
+
+  const seen = new Set();
+  VOCAB = [];
+  INITIAL_VOCAB.forEach((item, idx) => {
+    const key = `${item.sv}__${item.fi}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      VOCAB.push(parseVocabItem(item, idx));
+    }
+  });
+  return true;
+}
+
+const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+
+let state = {
+  xp: 0,
+  streak: 1,
+  lastActiveDate: new Date().toDateString(),
+  filterMode: 'all',
+  batchSize: 30,
+  batchIndex: 0,
+  smartSetSize: 8,
+  hideFrontHints: false,
+  soundEnabled: false,
+  theme: 'light',
+  progress: {},
+  activeTab: 'home',
+  arcadeBest: 0
+};
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) {
+      state = {
+        ...state,
+        ...saved,
+        batchSize: [15, 30, 50, 100, 999999].includes(Number(saved.batchSize)) ? Number(saved.batchSize) : 30,
+        batchIndex: Math.max(0, Number(saved.batchIndex) || 0),
+        smartSetSize: [6, 8, 10, 12, 15].includes(Number(saved.smartSetSize)) ? Number(saved.smartSetSize) : 8,
+        hideFrontHints: Boolean(saved.hideFrontHints),
+        soundEnabled: Boolean(saved.soundEnabled),
+        theme: ['light', 'dark', 'sweden'].includes(saved.theme) ? saved.theme : 'light',
+        progress: (saved.progress && typeof saved.progress === 'object') ? saved.progress : {}
+      };
+      const today = new Date().toDateString();
+      if (state.lastActiveDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        state.streak = (state.lastActiveDate === yesterday) ? state.streak + 1 : 1;
+        state.lastActiveDate = today;
+      }
+      saveState();
+    }
+  } catch (e) {
+    console.warn('LocalStorage-luku epäonnistui:', e);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateHUD();
+    const statusEl = document.getElementById('save-status');
+    if (statusEl) {
+      const timeStr = new Date().toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      statusEl.textContent = `💾 Tallennettu (${timeStr})`;
+    }
+  } catch (e) {
+    console.warn('LocalStorage-tallennus epäonnistui:', e);
+  }
+}
+
+function setTheme(themeName) {
+  state.theme = themeName;
+  if (themeName === 'light') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', themeName);
+  }
+  document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.themeBtn === themeName);
+  });
+  saveState();
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  if (!state.soundEnabled && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  saveState();
+}
+
+function getWordStat(id) {
+  if (!state.progress[id]) {
+    state.progress[id] = { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+  }
+  return state.progress[id];
+}
+
+function recordAnswer(id, isCorrect, xpGain = 15) {
+  const st = getWordStat(id);
+  const now = Date.now();
+  const intervals = [0, 10 * 60000, 12 * 3600000, 2 * 86400000, 5 * 86400000, 14 * 86400000];
+
+  if (isCorrect) {
+    st.correct++;
+    st.box = Math.min(5, st.box + 1);
+    st.nextReview = now + intervals[st.box];
+    state.xp += xpGain;
+  } else {
+    st.wrong++;
+    st.box = Math.max(0, st.box - 1);
+    st.nextReview = now;
+    state.xp += 2;
+  }
+  saveState();
+}
+
+function getFilteredPool() {
+  const now = Date.now();
+  return VOCAB.filter(w => {
+    const st = getWordStat(w.id);
+    if (state.filterMode === 'word') return w.kind === 'word';
+    if (state.filterMode === 'phrase') return w.kind === 'phrase';
+    if (state.filterMode === 'en_ett') return w.gender === 'en' || w.gender === 'ett';
+    if (state.filterMode === 'verbs') return w.pos === 'verbi';
+    if (state.filterMode === 'new') return st.box === 0 && st.wrong === 0;
+    if (state.filterMode === 'due') return st.box > 0 && st.nextReview <= now;
+    if (state.filterMode === 'learning') return st.box > 0 && st.box < 3;
+    if (state.filterMode === 'hard') return st.wrong > 0 && st.box < 3;
+    return true;
+  });
+}
+
+function getBatchInfo(pool = getFilteredPool()) {
+  if (pool.length === 0) {
+    return { items: [], batchCount: 1, currentBatch: 0, start: 0, end: 0 };
+  }
+  const size = Math.max(1, Number(state.batchSize) || 30);
+  const batchCount = Math.max(1, Math.ceil(pool.length / size));
+  const currentBatch = Math.min(state.batchIndex, batchCount - 1);
+  if (currentBatch !== state.batchIndex) {
+    state.batchIndex = currentBatch;
+  }
+  const start = currentBatch * size;
+  const end = Math.min(pool.length, start + size);
+  return {
+    items: pool.slice(start, end),
+    batchCount,
+    currentBatch,
+    start,
+    end
+  };
+}
+
+function pickSmartSet(count = state.smartSetSize) {
+  const pool = getFilteredPool();
+  if (pool.length === 0) return [VOCAB[0]];
+
+  const now = Date.now();
+  const due = pool.filter(w => getWordStat(w.id).box > 0 && getWordStat(w.id).nextReview <= now)
+    .sort(() => Math.random() - 0.5);
+  const unseen = pool.filter(w => getWordStat(w.id).box === 0)
+    .sort(() => Math.random() - 0.5);
+  const rest = pool.filter(w => !due.includes(w) && !unseen.includes(w))
+    .sort(() => Math.random() - 0.5);
+
+  const ordered = [...due, ...unseen, ...rest];
+  return ordered.slice(0, Math.min(count, ordered.length));
+}
+
+function updateHUD() {
+  const level = Math.floor(state.xp / 250) + 1;
+  const xpInLevel = state.xp % 250;
+  const mastered = Object.values(state.progress).filter(p => p.box >= 3).length;
+
+  document.getElementById('hud-streak').textContent = state.streak;
+  document.getElementById('hud-level').textContent = level;
+  document.getElementById('hud-xp-bar').style.width = `${(xpInLevel / 250) * 100}%`;
+  document.getElementById('hud-mastered').textContent = mastered;
+  document.getElementById('hud-total').textContent = VOCAB.length;
+
+  const soundBtn = document.getElementById('sound-toggle-btn');
+  if (soundBtn) {
+    soundBtn.classList.toggle('is-on', state.soundEnabled);
+    soundBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+    soundBtn.textContent = state.soundEnabled ? '🔊 Äänet: päällä' : '🔇 Äänet: pois';
+  }
+}
+
+function speakSwedish(text, rate = 0.92, forcePlay = false) {
+  if (!forcePlay && !state.soundEnabled) return;
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim();
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'sv-SE';
+  utter.rate = rate;
+  window.speechSynthesis.speak(utter);
+}
+
+function normalizeAnswer(str) {
+  return str
+    .toLowerCase()
+    .replace(/\(.*?\)/g, '')
+    .replace(/\[.*?\]/g, '')
+    .replace(/[.,!?;:"'´`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkTypedAnswer(userInput, word) {
+  const u = normalizeAnswer(userInput);
+  if (!u) return { match: false, exact: false };
+
+  const candidates = new Set([
+    normalizeAnswer(word.cleanTarget),
+    normalizeAnswer(word.headword),
+    normalizeAnswer(word.sv.split(',')[0]),
+    normalizeAnswer(word.sv)
+  ]);
+
+  word.sv.split('/').forEach(part => {
+    candidates.add(normalizeAnswer(part));
+    candidates.add(normalizeAnswer(part.replace(/^(en|ett)\s+/i, '')));
+  });
+
+  if (candidates.has(u)) {
+    return { match: true, exact: true };
+  }
+
+  for (const cand of candidates) {
+    if (cand.length >= 6 && levenshtein(u, cand) === 1) {
+      return { match: true, exact: false, closeTo: cand };
+    }
+  }
+
+  return { match: false, exact: false };
+}
+
+function levenshtein(a, b) {
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      m[i][j] = a[i - 1] === b[j - 1]
+        ? m[i - 1][j - 1]
+        : 1 + Math.min(m[i - 1][j], m[i][j - 1], m[i - 1][j - 1]);
+    }
+  }
+  return m[a.length][b.length];
+}
+
+function renderGrammarBadges(w, hideHints = false) {
+  let html = '<div class="grammar-badges">';
+  if (!hideHints) {
+    if (w.gender === 'en') html += '<span class="g-badge en">en-suku</span>';
+    if (w.gender === 'ett') html += '<span class="g-badge ett">ett-suku</span>';
+    if (w.pos === 'verbi') html += '<span class="g-badge verb">verbi</span>';
+    if (w.kind === 'phrase') html += '<span class="g-badge phrase">yo-fraasi</span>';
+    if (w.note) html += `<span class="g-badge note">💡 ${escapeHtml(w.note)}</span>`;
+  } else {
+    html += '<span class="g-badge">Vihjeet piilotettu</span>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+function renderFilterSelector() {
+  const now = Date.now();
+  const newCount = VOCAB.filter(w => { const s = getWordStat(w.id); return s.box === 0 && s.wrong === 0; }).length;
+  const dueCount = VOCAB.filter(w => { const s = getWordStat(w.id); return s.box > 0 && s.nextReview <= now; }).length;
+  const hardCount = VOCAB.filter(w => { const s = getWordStat(w.id); return s.wrong > 0 && s.box < 3; }).length;
+
+  return `
+    <div class="filter-bar">
+      <strong>🎯 Harjoittelualue:</strong>
+      <select onchange="changeFilter(this.value)">
+        <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>Kaikki yo-sanat ja fraasit (${VOCAB.length})</option>
+        <option value="new" ${state.filterMode === 'new' ? 'selected' : ''}>🌱 Uudet sanat (${newCount})</option>
+        <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>⏰ Kerrattavat nyt (${dueCount})</option>
+        <option value="hard" ${state.filterMode === 'hard' ? 'selected' : ''}>⚠️ Vaikeat sanat (${hardCount})</option>
+        <option value="word" ${state.filterMode === 'word' ? 'selected' : ''}>Yksittäiset sanat</option>
+        <option value="phrase" ${state.filterMode === 'phrase' ? 'selected' : ''}>Yo-fraasit ja lauseet</option>
+        <option value="en_ett" ${state.filterMode === 'en_ett' ? 'selected' : ''}>Substantiivit (en / ett)</option>
+        <option value="verbs" ${state.filterMode === 'verbs' ? 'selected' : ''}>Verbit ja taivutukset</option>
+      </select>
+      <span style="font-size:0.85rem; color:var(--muted); margin-left:auto;">
+        Osumia: <strong>${getFilteredPool().length}</strong>
+      </span>
+    </div>
+  `;
+}
+
+function changeFilter(val) {
+  state.filterMode = val;
+  state.batchIndex = 0;
+  fcIndex = 0;
+  fcSummaryOpen = false;
+  fcReviewIds = null;
+  saveState();
+  if (state.activeTab === 'smart') {
+    startSmartSession();
+  } else {
+    switchTab(state.activeTab);
+  }
+}
+
+function switchTab(tab) {
+  clearInterval(arcadeTimer);
+  state.activeTab = tab;
+  saveState();
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+
+  if (tab === 'home') renderHome();
+  else if (tab === 'smart') startSmartSession();
+  else if (tab === 'flashcards') renderFlashcards();
+  else if (tab === 'grammar') renderGrammarDrill();
+  else if (tab === 'arcade') renderArcadeIntro();
+  else if (tab === 'match') renderMatchGame();
+  else if (tab === 'bank') renderWordBank();
+}
+
+/* ETUSIVU */
+function renderHome() {
+  const total = VOCAB.length;
+  const mastered = Object.values(state.progress).filter(p => p.box >= 3).length;
+  const learning = Object.values(state.progress).filter(p => p.box > 0 && p.box < 3).length;
+  const due = VOCAB.filter(w => getWordStat(w.id).box > 0 && getWordStat(w.id).nextReview <= Date.now()).length;
+
+  document.getElementById('app-main').innerHTML = `
+    ${renderFilterSelector()}
+
+    <div class="card">
+      <h2 style="margin-bottom:6px;">Tervetuloa yo-ruotsin tehovalmennukseen</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">
+        Älytreenissä käyt läpi ensin <strong>${state.smartSetSize} korttia</strong>, sitten <strong>monivalinnat kaikista</strong> ja lopuksi <strong>kirjoitukset kaikista</strong>.
+      </p>
+
+      <div class="progress-stats">
+        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-lbl">Yhteensä sanastossa</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${mastered}</div><div class="stat-lbl">Hallittu (taso 3+)</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--secondary);">${learning}</div><div class="stat-lbl">Harjoittelussa</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--purple);">${due}</div><div class="stat-lbl">Kerrattavana nyt</div></div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="mode-card" onclick="switchTab('smart')">
+          <div>
+            <div class="mode-icon">🧠</div>
+            <div class="mode-title">Älytreeni (${state.smartSetSize} sanan kierros)</div>
+            <div class="mode-desc">Ensin ${state.smartSetSize} korttia, sitten monivalinnat kaikista ja lopuksi kirjoitukset kaikista.</div>
+          </div>
+          <span class="mode-tag">3 vaihetta • haastava</span>
+        </div>
+
+        <div class="mode-card" onclick="switchTab('flashcards')">
+          <div>
+            <div class="mode-icon">🗂️</div>
+            <div class="mode-title">Kääntökortit (erissä)</div>
+            <div class="mode-desc">Opiskele napakoissa 15–100 kortin erissä, piilota vihjeet tarvittaessa ja katso erän yhteenveto.</div>
+          </div>
+          <span class="mode-tag">Erä: ${state.batchSize === 999999 ? 'Kaikki' : state.batchSize + ' korttia'}</span>
+        </div>
+
+        <div class="mode-card" onclick="switchTab('grammar')">
+          <div>
+            <div class="mode-icon">📐</div>
+            <div class="mode-title">En / ett & verbi-tehotreeni</div>
+            <div class="mode-desc">Harjoittele substantiivien sukuja (en vai ett) ja taivutussarjoja.</div>
+          </div>
+          <span class="mode-tag">Kielioppivarmentaja</span>
+        </div>
+
+        <div class="mode-card" onclick="switchTab('arcade')">
+          <div>
+            <div class="mode-icon">⚡</div>
+            <div class="mode-title">60 sekunnin pikahaaste</div>
+            <div class="mode-desc">Vastaa mahdollisimman moneen sanaan minuutissa ja kasvata kombo-kerrointa.</div>
+          </div>
+          <span class="mode-tag">Aikahaaste</span>
+        </div>
+
+        <div class="mode-card" onclick="switchTab('match')">
+          <div>
+            <div class="mode-icon">🧩</div>
+            <div class="mode-title">Yhdistelypeli</div>
+            <div class="mode-desc">Yhdistä ruotsin- ja suomenkieliset parit mahdollisimman nopeasti.</div>
+          </div>
+          <span class="mode-tag">Sanaparit</span>
+        </div>
+
+        <div class="mode-card" onclick="switchTab('bank')">
+          <div>
+            <div class="mode-icon">📚</div>
+            <div class="mode-title">Koko sanapankki & haku</div>
+            <div class="mode-desc">Selaa ja suodata sanoja, tarkastele tähtitasoja ja lataa varmuuskopio.</div>
+          </div>
+          <span class="mode-tag">Hakemisto</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ÄLYTREENI: ENSIN KORTIT (OLETUS 8), SITEN MONIVALINNAT KAIKISTA, SITEN KIRJOITUKSET KAIKISTA */
+let smQueue = [];
+let smPhase = 1; // 1 = kortit, 2 = monivalinta, 3 = kirjoitus
+let smPos = 0;
+let smAnswered = false;
+let smMcOptionsByWordId = {};
+let smRoundMcResults = {};
+let smRoundWriteResults = {};
+let smRoundSummary = false;
+
+function buildMcOptionsForWord(targetWord, allSetWords) {
+  const sameKindOther = VOCAB.filter(x => x.id !== targetWord.id && x.kind === targetWord.kind);
+  const otherWords = VOCAB.filter(x => x.id !== targetWord.id);
+  const setDistractors = allSetWords.filter(x => x.id !== targetWord.id).sort(() => Math.random() - 0.5);
+
+  const distractors = [];
+  const usedIds = new Set([targetWord.id]);
+
+  // Otetaan osa häiritsijöistä saman kierroksen sanoista, jotta sanat erotellaan toisistaan
+  for (const cand of setDistractors) {
+    if (distractors.length >= 1) break;
+    if (!usedIds.has(cand.id)) {
+      distractors.push(cand);
+      usedIds.add(cand.id);
+    }
+  }
+
+  for (const cand of [...sameKindOther.sort(() => Math.random() - 0.5), ...otherWords.sort(() => Math.random() - 0.5)]) {
+    if (distractors.length >= 3) break;
+    if (!usedIds.has(cand.id)) {
+      distractors.push(cand);
+      usedIds.add(cand.id);
+    }
+  }
+
+  return [targetWord, ...distractors].sort(() => Math.random() - 0.5);
+}
+
+function startSmartSession() {
+  smQueue = pickSmartSet(state.smartSetSize);
+  smPhase = 1;
+  smPos = 0;
+  smAnswered = false;
+  smRoundSummary = false;
+  smRoundMcResults = {};
+  smRoundWriteResults = {};
+  smMcOptionsByWordId = {};
+
+  smQueue.forEach(w => {
+    smMcOptionsByWordId[w.id] = buildMcOptionsForWord(w, smQueue);
+  });
+
+  renderSmart();
+}
+
+function changeSmartSetSize(newSize) {
+  state.smartSetSize = Number(newSize);
+  saveState();
+  startSmartSession();
+}
+
+function advanceSmartPhaseOrItem() {
+  smAnswered = false;
+  if (smPos < smQueue.length - 1) {
+    smPos++;
+  } else if (smPhase < 3) {
+    smPhase++;
+    smPos = 0;
+  } else {
+    smRoundSummary = true;
+  }
+  renderSmart();
+}
+
+function renderSmart() {
+  if (!smQueue.length) {
+    startSmartSession();
+    return;
+  }
+
+  const totalN = smQueue.length;
+  const stepperHtml = `
+    <div class="phase-stepper">
+      <div class="phase-pill ${smPhase === 1 && !smRoundSummary ? 'active' : 'done'}">
+        1. Kortit (${totalN} kpl)
+      </div>
+      <div class="phase-pill ${smPhase === 2 && !smRoundSummary ? 'active' : (smPhase > 2 || smRoundSummary ? 'done' : '')}">
+        2. Monivalinnat (${totalN} kpl)
+      </div>
+      <div class="phase-pill ${smPhase === 3 && !smRoundSummary ? 'active' : (smRoundSummary ? 'done' : '')}">
+        3. Kirjoitukset (${totalN} kpl)
+      </div>
+    </div>
+  `;
+
+  const topControlsHtml = `
+    <div class="batch-bar">
+      <div class="batch-controls">
+        <strong>🧠 Kierroksen pituus:</strong>
+        <select onchange="changeSmartSetSize(this.value)">
+          <option value="6" ${state.smartSetSize === 6 ? 'selected' : ''}>6 sanaa</option>
+          <option value="8" ${state.smartSetSize === 8 ? 'selected' : ''}>8 sanaa (oletus)</option>
+          <option value="10" ${state.smartSetSize === 10 ? 'selected' : ''}>10 sanaa</option>
+          <option value="12" ${state.smartSetSize === 12 ? 'selected' : ''}>12 sanaa</option>
+          <option value="15" ${state.smartSetSize === 15 ? 'selected' : ''}>15 sanaa</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="startSmartSession()">Uusi kierros ↻</button>
+    </div>
+  `;
+
+  if (smRoundSummary) {
+    const mcCorrect = Object.values(smRoundMcResults).filter(Boolean).length;
+    const writeCorrect = Object.values(smRoundWriteResults).filter(Boolean).length;
+    const missedIds = smQueue
+      .filter(w => smRoundMcResults[w.id] === false || smRoundWriteResults[w.id] === false)
+      .map(w => w.id);
+    const missedWords = smQueue.filter(w => missedIds.includes(w.id));
+
+    document.getElementById('app-main').innerHTML = `
+      ${renderFilterSelector()}
+      <div class="card">
+        ${topControlsHtml}
+        ${stepperHtml}
+        <div style="text-align:center; padding:12px 0;">
+          <div style="font-size:2.4rem;">🏁</div>
+          <h2 style="margin:6px 0;">Kierros valmis</h2>
+          <p style="color:var(--muted);">Kävit läpi kaikki <strong>${totalN}</strong> sanaa kolmessa vaiheessa.</p>
+
+          <div class="progress-stats" style="max-width:560px; margin:18px auto;">
+            <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${mcCorrect} / ${totalN}</div><div class="stat-lbl">Monivalinnat oikein</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${writeCorrect} / ${totalN}</div><div class="stat-lbl">Kirjoitukset oikein</div></div>
+          </div>
+
+          ${missedWords.length > 0 ? `
+            <div style="text-align:left; max-width:620px; margin:0 auto;">
+              <strong style="font-size:0.9rem;">Haastaviksi osuneet sanat tällä kierroksella:</strong>
+              <div class="missed-chip-list">
+                ${missedWords.map(mw => `<span class="missed-chip">${escapeHtml(mw.headword)} – ${escapeHtml(mw.fi)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px;">
+            <button class="btn btn-primary" onclick="startSmartSession()">Aloita uusi ${state.smartSetSize} sanan kierros →</button>
+            <button class="btn" onclick="smPhase = 1; smPos = 0; smAnswered = false; smRoundSummary = false; renderSmart();">Kertaa sama pakka</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const w = smQueue[smPos];
+  const st = getWordStat(w.id);
+  const overallSteps = totalN * 3;
+  const completedSteps = (smPhase - 1) * totalN + smPos + (smAnswered && smPhase > 1 ? 1 : 0);
+  const pct = Math.round((completedSteps / overallSteps) * 100);
+
+  let stepHtml = '';
+
+  if (smPhase === 1) {
+    speakSwedish(w.cleanTarget, 0.92, false);
+    stepHtml = `
+      <div style="text-align:center; padding: 10px 0;">
+        <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase;">
+          Vaihe 1/3 • Kortti ${smPos + 1} / ${totalN}
+        </div>
+        ${renderGrammarBadges(w)}
+        <div class="word-huge">${escapeHtml(w.headword)}</div>
+        ${w.inflections ? `<div class="word-inflections">Taivutus: <strong>${escapeHtml(w.inflections)}</strong></div>` : ''}
+        <div style="margin: 14px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.65, true)">🐢 Hitaasti</button>
+        </div>
+        <div style="font-size:1.3rem; font-weight:700; color:var(--ok-text); background:var(--ok-soft); border:1px solid var(--ok); padding:14px; border-radius:12px; margin:16px 0;">
+          ${escapeHtml(w.fi)}
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          ${smPos > 0 ? `<button type="button" class="btn" onclick="smPos--; renderSmart();">← Edellinen kortti</button>` : ''}
+          <button type="button" class="btn btn-primary" style="flex:1; max-width:340px; padding:14px;" onclick="advanceSmartPhaseOrItem()">
+            ${smPos < totalN - 1 ? 'Seuraava kortti →' : 'Siirry monivalintoihin (kaikki ' + totalN + ') →'}
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (smPhase === 2) {
+    const options = smMcOptionsByWordId[w.id] || buildMcOptionsForWord(w, smQueue);
+    stepHtml = `
+      <div>
+        <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase; text-align:center;">
+          Vaihe 2/3 • Monivalinta ${smPos + 1} / ${totalN}
+        </div>
+        <div class="word-huge" style="text-align:center; margin: 18px 0;">${escapeHtml(w.fi)}</div>
+        <div class="options-grid" id="sm-options">
+          ${options.map((opt, idx) => `
+            <button type="button" class="option-btn" onclick="handleSmChoice(this, '${opt.id}', '${w.id}')">
+              <span class="opt-key">${idx + 1}</span>
+              <span>${escapeHtml(opt.headword)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="sm-feedback"></div>
+      </div>
+    `;
+  } else if (smPhase === 3) {
+    stepHtml = `
+      <div>
+        <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase; text-align:center;">
+          Vaihe 3/3 • Kirjoitus ${smPos + 1} / ${totalN}
+        </div>
+        <div class="word-huge" style="text-align:center; margin: 16px 0;">${escapeHtml(w.fi)}</div>
+        <div style="text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:12px;">
+          Kirjoita ruotsinkielinen vastine ulkomuistista.
+        </div>
+
+        <form onsubmit="event.preventDefault(); submitSmWrite();">
+          <input type="text" id="sm-input" placeholder="Kirjoita ruotsiksi..." autocomplete="off" style="width:100%;" />
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" style="flex:1;" id="sm-submit-btn">Tarkista vastaus</button>
+            <button type="button" class="btn" onclick="skipSmWrite()">Näytä vastaus</button>
+          </div>
+        </form>
+        <div id="sm-feedback"></div>
+      </div>
+    `;
+  }
+
+  document.getElementById('app-main').innerHTML = `
+    ${renderFilterSelector()}
+    <div class="card">
+      ${topControlsHtml}
+      ${stepperHtml}
+      <div class="batch-progress-track"><div class="batch-progress-fill" style="width:${pct}%;"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:0.85rem; color:var(--muted);">
+        <span>Sanan hallintataso: <strong>${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</strong></span>
+        <span>Kokonaiseteneminen: <strong>${pct}%</strong></span>
+      </div>
+      ${stepHtml}
+    </div>
+  `;
+
+  if (smPhase === 3) {
+    setTimeout(() => document.getElementById('sm-input')?.focus(), 50);
+  }
+}
+
+function handleSmChoice(btn, chosenId, correctId) {
+  if (smAnswered) return;
+  smAnswered = true;
+  const allBtns = document.querySelectorAll('#sm-options .option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosenId === correctId;
+  smRoundMcResults[correctId] = isCorrect;
+  speakSwedish(smQueue[smPos].cleanTarget, 0.92, false);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.xp += 10;
+    saveState();
+    document.getElementById('sm-feedback').innerHTML = `
+      <div class="feedback-box ok">
+        ✅ Oikein (+10 xp)
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">
+            ${smPos < smQueue.length - 1 ? 'Seuraava monivalinta →' : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →'}
+          </button>
+        </div>
+      </div>`;
+  } else {
+    btn.classList.add('wrong');
+    recordAnswer(correctId, false);
+    document.getElementById('sm-feedback').innerHTML = `
+      <div class="feedback-box bad">
+        ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(smQueue[smPos].sv)}</strong>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">
+            ${smPos < smQueue.length - 1 ? 'Seuraava monivalinta →' : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →'}
+          </button>
+        </div>
+      </div>`;
+  }
+}
+
+function submitSmWrite() {
+  const currentWord = smQueue[smPos];
+  if (smAnswered) {
+    advanceSmartPhaseOrItem();
+    return;
+  }
+  const input = document.getElementById('sm-input').value;
+  const res = checkTypedAnswer(input, currentWord);
+  smAnswered = true;
+  speakSwedish(currentWord.cleanTarget, 0.92, false);
+
+  const nextLabel = smPos < smQueue.length - 1
+    ? 'Seuraava kirjoitus →'
+    : 'Näytä kierroksen yhteenveto →';
+
+  if (res.match) {
+    smRoundWriteResults[currentWord.id] = true;
+    recordAnswer(currentWord.id, true, 25);
+    document.getElementById('sm-feedback').innerHTML = `
+      <div class="feedback-box ok">
+        ✅ ${res.exact ? 'Oikein' : `Lähes oikein (tarkka muoto: <strong>${escapeHtml(res.closeTo)}</strong>)`} (+25 xp)<br>
+        <small>Koko merkintä: ${escapeHtml(currentWord.sv)}</small>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
+        </div>
+      </div>`;
+  } else {
+    smRoundWriteResults[currentWord.id] = false;
+    recordAnswer(currentWord.id, false);
+    document.getElementById('sm-feedback').innerHTML = `
+      <div class="feedback-box bad">
+        ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(currentWord.sv)}</strong>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
+        </div>
+      </div>`;
+  }
+}
+
+function skipSmWrite() {
+  const currentWord = smQueue[smPos];
+  if (smAnswered) return;
+  smAnswered = true;
+  smRoundWriteResults[currentWord.id] = false;
+  recordAnswer(currentWord.id, false);
+  speakSwedish(currentWord.cleanTarget, 0.92, false);
+  const nextLabel = smPos < smQueue.length - 1
+    ? 'Seuraava kirjoitus →'
+    : 'Näytä kierroksen yhteenveto →';
+  document.getElementById('sm-feedback').innerHTML = `
+    <div class="feedback-box info">
+      📖 Oikea muoto: <strong>${escapeHtml(currentWord.sv)}</strong>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+/* KÄÄNTÖKORTIT ERISSÄ */
+let fcIndex = 0;
+let fcFlipped = false;
+let fcDirection = 'sv-fi';
+let fcSummaryOpen = false;
+let fcReviewIds = null;
+let fcSessionResults = {};
+
+function getActiveFlashcardItems() {
+  const pool = getFilteredPool();
+  if (Array.isArray(fcReviewIds) && fcReviewIds.length > 0) {
+    const idSet = new Set(fcReviewIds);
+    const rev = VOCAB.filter(w => idSet.has(w.id));
+    if (rev.length > 0) return { items: rev, isReviewSubbatch: true, batchCount: 1, currentBatch: 0 };
+  }
+  const b = getBatchInfo(pool);
+  return { ...b, isReviewSubbatch: false };
+}
+
+function changeBatchSize(newSize) {
+  state.batchSize = Number(newSize);
+  state.batchIndex = 0;
+  fcIndex = 0;
+  fcSummaryOpen = false;
+  fcReviewIds = null;
+  fcSessionResults = {};
+  saveState();
+  renderFlashcards();
+}
+
+function goToBatch(nextIdx) {
+  const pool = getFilteredPool();
+  const b = getBatchInfo(pool);
+  state.batchIndex = Math.max(0, Math.min(b.batchCount - 1, nextIdx));
+  fcIndex = 0;
+  fcFlipped = false;
+  fcSummaryOpen = false;
+  fcReviewIds = null;
+  fcSessionResults = {};
+  saveState();
+  renderFlashcards();
+}
+
+function shuffleCurrentBatch() {
+  const active = getActiveFlashcardItems();
+  if (active.items.length <= 1) return;
+  if (!Array.isArray(fcReviewIds)) {
+    fcReviewIds = active.items.map(w => w.id).sort(() => Math.random() - 0.5);
+  } else {
+    fcReviewIds = [...fcReviewIds].sort(() => Math.random() - 0.5);
+  }
+  fcIndex = 0;
+  fcFlipped = false;
+  fcSummaryOpen = false;
+  renderFlashcards();
+}
+
+function startReviewMissedInBatch() {
+  const missed = Object.entries(fcSessionResults)
+    .filter(([, ok]) => ok === false)
+    .map(([id]) => id);
+  if (missed.length === 0) return;
+  fcReviewIds = missed;
+  fcSessionResults = {};
+  fcIndex = 0;
+  fcFlipped = false;
+  fcSummaryOpen = false;
+  renderFlashcards();
+}
+
+function renderFlashcards() {
+  const active = getActiveFlashcardItems();
+  const deck = active.items;
+
+  if (deck.length === 0) {
+    document.getElementById('app-main').innerHTML = `
+      ${renderFilterSelector()}
+      <div class="card" style="text-align:center; padding:32px;">
+        <h3>Tässä suodattimessa ei ole kortteja</h3>
+        <p style="color:var(--muted); margin:8px 0 16px;">Vaihda harjoittelualueeksi "Kaikki yo-sanat ja fraasit" jatkaaksesi.</p>
+        <button class="btn btn-primary" onclick="changeFilter('all')">Näytä kaikki sanat</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (fcIndex >= deck.length) fcIndex = deck.length - 1;
+  const pct = Math.round(((fcIndex + (fcSummaryOpen ? 1 : 0)) / deck.length) * 100);
+
+  const batchBarHtml = `
+    <div class="batch-bar">
+      <div class="batch-controls">
+        <strong>📦 Eräkoko:</strong>
+        <select onchange="changeBatchSize(this.value)">
+          <option value="15" ${state.batchSize === 15 ? 'selected' : ''}>15 korttia</option>
+          <option value="30" ${state.batchSize === 30 ? 'selected' : ''}>30 korttia (suositus)</option>
+          <option value="50" ${state.batchSize === 50 ? 'selected' : ''}>50 korttia</option>
+          <option value="100" ${state.batchSize === 100 ? 'selected' : ''}>100 korttia</option>
+          <option value="999999" ${state.batchSize === 999999 ? 'selected' : ''}>Kaikki (${getFilteredPool().length})</option>
+        </select>
+
+        ${!active.isReviewSubbatch && active.batchCount > 1 ? `
+          <button class="btn btn-sm" onclick="goToBatch(${active.currentBatch - 1})" ${active.currentBatch === 0 ? 'disabled' : ''}>← Ed. erä</button>
+          <span style="font-weight:700;">Erä ${active.currentBatch + 1}/${active.batchCount}</span>
+          <button class="btn btn-sm" onclick="goToBatch(${active.currentBatch + 1})" ${active.currentBatch >= active.batchCount - 1 ? 'disabled' : ''}>Seur. erä →</button>
+        ` : active.isReviewSubbatch ? `
+          <span class="g-badge note">Kertauspakka (${deck.length} korttia)</span>
+          <button class="btn btn-sm" onclick="fcReviewIds = null; fcIndex = 0; fcSummaryOpen = false; renderFlashcards();">Palaa erään</button>
+        ` : ''}
+      </div>
+
+      <div class="batch-controls">
+        <button type="button" class="btn btn-sm" onclick="state.hideFrontHints = !state.hideFrontHints; saveState(); renderFlashcards();">
+          ${state.hideFrontHints ? '👁️ Näytä vihjeet' : '🙈 Piilota vihjeet'}
+        </button>
+        <button type="button" class="btn btn-sm" onclick="shuffleCurrentBatch()">🔀 Sekoita erä</button>
+      </div>
+    </div>
+    <div class="batch-progress-track"><div class="batch-progress-fill" style="width:${pct}%;"></div></div>
+  `;
+
+  if (fcSummaryOpen) {
+    const okCount = Object.values(fcSessionResults).filter(v => v === true).length;
+    const missedIds = Object.entries(fcSessionResults).filter(([, v]) => v === false).map(([id]) => id);
+    const missedWords = deck.filter(w => missedIds.includes(w.id));
+
+    document.getElementById('app-main').innerHTML = `
+      ${renderFilterSelector()}
+      <div class="card">
+        ${batchBarHtml}
+        <div style="text-align:center; padding:12px 0;">
+          <div style="font-size:2.4rem;">🎯</div>
+          <h2 style="margin:6px 0;">Erä valmis</h2>
+          <p style="color:var(--muted);">Kävit läpi <strong>${deck.length}</strong> korttia tässä erässä.</p>
+
+          <div class="progress-stats" style="max-width:520px; margin:18px auto;">
+            <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${okCount}</div><div class="stat-lbl">Osasin</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--bad);">${missedWords.length}</div><div class="stat-lbl">Kertaukseen</div></div>
+          </div>
+
+          ${missedWords.length > 0 ? `
+            <div style="text-align:left; max-width:600px; margin:0 auto;">
+              <strong style="font-size:0.9rem;">Kertaukseen jääneet sanat:</strong>
+              <div class="missed-chip-list">
+                ${missedWords.map(mw => `<span class="missed-chip">${escapeHtml(mw.headword)} – ${escapeHtml(mw.fi)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px;">
+            ${missedWords.length > 0 ? `
+              <button class="btn btn-warn" onclick="startReviewMissedInBatch()">🔁 Kertaa vaikeat (${missedWords.length})</button>
+            ` : ''}
+            <button class="btn" onclick="fcIndex = 0; fcFlipped = false; fcSummaryOpen = false; fcSessionResults = {}; renderFlashcards();">Kertaa erä alusta</button>
+            ${!active.isReviewSubbatch && active.currentBatch < active.batchCount - 1 ? `
+              <button class="btn btn-primary" onclick="goToBatch(${active.currentBatch + 1})">Seuraava erä (${active.batchCount - active.currentBatch - 1} jäljellä) →</button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const w = deck[fcIndex];
+  const st = getWordStat(w.id);
+
+  const frontMain = fcDirection === 'sv-fi' ? w.headword : w.fi;
+  const frontSub = fcDirection === 'sv-fi'
+    ? (!state.hideFrontHints && w.inflections ? w.inflections : 'Klikkaa korttia kääntääksesi')
+    : 'Käännä ruotsiksi (klikkaa)';
+  const backMain = fcDirection === 'sv-fi' ? w.fi : w.sv;
+  const backSub = fcDirection === 'sv-fi' ? w.sv : w.fi;
+
+  document.getElementById('app-main').innerHTML = `
+    ${renderFilterSelector()}
+    <div class="card">
+      ${batchBarHtml}
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <span style="font-weight:800; color:var(--text);">
+          Kortti ${fcIndex + 1} / ${deck.length}
+          ${!active.isReviewSubbatch && active.batchCount > 1 ? `<span style="color:var(--muted); font-weight:600;">• Erä ${active.currentBatch + 1}/${active.batchCount}</span>` : ''}
+          <span style="color:var(--muted); font-weight:600;">• Taso ${st.box}/5</span>
+        </span>
+        <button class="btn btn-sm" onclick="fcDirection = fcDirection === 'sv-fi' ? 'fi-sv' : 'sv-fi'; fcFlipped = false; renderFlashcards();">
+          Suunta: ${fcDirection === 'sv-fi' ? 'Ruotsi → suomi' : 'Suomi → ruotsi'}
+        </button>
+      </div>
+
+      <div class="flashcard-scene" onclick="flipCard()">
+        <div class="flashcard-3d ${fcFlipped ? 'is-flipped' : ''}" id="fc-card">
+          <div class="fc-face">
+            ${fcDirection === 'sv-fi' ? renderGrammarBadges(w, state.hideFrontHints) : ''}
+            <div class="word-huge">${escapeHtml(frontMain)}</div>
+            <div style="color:var(--muted); font-size:0.95rem;">${escapeHtml(frontSub)}</div>
+            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
+          </div>
+          <div class="fc-face fc-back">
+            ${renderGrammarBadges(w, false)}
+            <div class="word-huge">${escapeHtml(backMain)}</div>
+            <div class="word-inflections">${escapeHtml(backSub)}</div>
+            <div style="margin-top:14px;">
+              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:10px;">
+        <button class="btn" onclick="fcIndex = (fcIndex - 1 + ${deck.length}) % ${deck.length}; fcFlipped = false; renderFlashcards();">← Edellinen</button>
+        <button class="btn btn-bad" onclick="rateFlashcard('${w.id}', false)">❌ En osannut</button>
+        <button class="btn btn-ok" onclick="rateFlashcard('${w.id}', true)">✅ Osasin (+10 xp)</button>
+        <button class="btn" onclick="advanceFlashcard()">Seuraava →</button>
+      </div>
+
+      <div class="shortcut-hint">
+        Pikanäppäimet: <strong>Välilyönti</strong> = käännä • <strong>← / →</strong> = siirry • <strong>1</strong> = en osannut • <strong>2</strong> = osasin
+      </div>
+    </div>
+  `;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  const el = document.getElementById('fc-card');
+  if (el) el.classList.toggle('is-flipped', fcFlipped);
+}
+
+function advanceFlashcard() {
+  const active = getActiveFlashcardItems();
+  const deck = active.items;
+  fcFlipped = false;
+  if (fcIndex >= deck.length - 1) {
+    fcSummaryOpen = true;
+  } else {
+    fcIndex++;
+  }
+  renderFlashcards();
+}
+
+function rateFlashcard(id, ok) {
+  recordAnswer(id, ok, 10);
+  fcSessionResults[id] = ok;
+  advanceFlashcard();
+}
+
+/* KIELIOPPI & SUKU */
+let grWord = null;
+let grAnswered = false;
+
+function renderGrammarDrill() {
+  const nouns = VOCAB.filter(w => w.gender === 'en' || w.gender === 'ett');
+  grWord = nouns[Math.floor(Math.random() * nouns.length)];
+  grAnswered = false;
+  const bareNoun = grWord.headword.replace(/^(en|ett)\s+/i, '');
+
+  document.getElementById('app-main').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase;">
+        Substantiivin suku
+      </div>
+      <p style="color:var(--muted); margin-top:4px;">Kumpi artikkeli kuuluu sanan eteen?</p>
+
+      <div class="word-huge" style="margin: 24px 0 8px;">___ ${escapeHtml(bareNoun)}</div>
+      <div style="font-size:1.1rem; color:var(--muted); margin-bottom:22px;">(${escapeHtml(grWord.fi)})</div>
+
+      <div style="display:flex; justify-content:center; gap:16px; max-width:420px; margin:0 auto;">
+        <button class="btn btn-primary" style="flex:1; padding:18px; font-size:1.3rem;" id="btn-en" onclick="checkGender('en')">EN</button>
+        <button class="btn btn-purple" style="flex:1; padding:18px; font-size:1.3rem;" id="btn-ett" onclick="checkGender('ett')">ETT</button>
+      </div>
+
+      <div id="gr-feedback" style="max-width:520px; margin:16px auto 0;"></div>
+    </div>
+  `;
+}
+
+function checkGender(choice) {
+  if (grAnswered) return;
+  grAnswered = true;
+  document.getElementById('btn-en').disabled = true;
+  document.getElementById('btn-ett').disabled = true;
+
+  const isCorrect = choice === grWord.gender;
+  recordAnswer(grWord.id, isCorrect, 15);
+  speakSwedish(grWord.headword, 0.92, false);
+
+  document.getElementById('gr-feedback').innerHTML = `
+    <div class="feedback-box ${isCorrect ? 'ok' : 'bad'}">
+      ${isCorrect ? '✅ Oikein (+15 xp)' : '❌ Väärin'}<br>
+      Koko taivutussarja: <strong>${escapeHtml(grWord.sv)}</strong>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="renderGrammarDrill()">Seuraava substantiivi →</button>
+      </div>
+    </div>
+  `;
+}
+
+/* 60 SEKUNNIN PIKAHAASTE */
+let arcadeTimer = null;
+let arcadeTimeLeft = 60;
+let arcadeScore = 0;
+let arcadeCombo = 0;
+
+function renderArcadeIntro() {
+  clearInterval(arcadeTimer);
+  document.getElementById('app-main').innerHTML = `
+    ${renderFilterSelector()}
+    <div class="card" style="text-align:center; padding: 36px 24px;">
+      <div style="font-size:3rem; margin-bottom:10px;">⚡</div>
+      <h2>60 sekunnin pikahaaste</h2>
+      <p style="color:var(--muted); max-width:500px; margin:10px auto 20px;">
+        Vastaa mahdollisimman moneen sanaan 60 sekunnissa. Peräkkäiset oikeat vastaukset kasvattavat kombo-kerrointa (enintään 3x).
+      </p>
+      <div style="font-weight:800; color:var(--text); margin-bottom:20px;">
+        🏆 Oma ennätys: ${state.arcadeBest} pistettä
+      </div>
+      <button class="btn btn-warn" style="padding:16px 32px; font-size:1.15rem;" onclick="startArcade()">
+        🚀 Aloita pikahaaste
+      </button>
+    </div>
+  `;
+}
+
+function startArcade() {
+  arcadeTimeLeft = 60;
+  arcadeScore = 0;
+  arcadeCombo = 0;
+  nextArcadeQuestion();
+
+  clearInterval(arcadeTimer);
+  arcadeTimer = setInterval(() => {
+    arcadeTimeLeft--;
+    const tEl = document.getElementById('arc-time');
+    if (tEl) tEl.textContent = arcadeTimeLeft;
+    if (arcadeTimeLeft <= 0) {
+      clearInterval(arcadeTimer);
+      finishArcade();
+    }
+  }, 1000);
+}
+
+function nextArcadeQuestion() {
+  const pool = getFilteredPool();
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const distractors = VOCAB.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+  const multiplier = arcadeCombo >= 6 ? 3 : (arcadeCombo >= 3 ? 2 : 1);
+
+  document.getElementById('app-main').innerHTML = `
+    <div class="arcade-hud">
+      <div>⏱️ Aika: <strong id="arc-time" style="font-size:1.2rem;">${arcadeTimeLeft}</strong>s</div>
+      <div class="combo-badge">🔥 Kombo: ${arcadeCombo} (${multiplier}x)</div>
+      <div>💎 Pisteet: <strong style="font-size:1.2rem;">${arcadeScore}</strong></div>
+    </div>
+
+    <div class="card">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">Valitse oikea käännös</div>
+        <div class="word-huge">${escapeHtml(target.headword)}</div>
+      </div>
+      <div class="options-grid">
+        ${options.map(opt => `
+          <button class="option-btn" onclick="answerArcade('${opt.id}', '${target.id}')">
+            <span>${escapeHtml(opt.fi)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerArcade(chosenId, correctId) {
+  if (chosenId === correctId) {
+    arcadeCombo++;
+    const multiplier = arcadeCombo >= 6 ? 3 : (arcadeCombo >= 3 ? 2 : 1);
+    arcadeScore += 100 * multiplier;
+    recordAnswer(correctId, true, 5);
+  } else {
+    arcadeCombo = 0;
+    arcadeScore = Math.max(0, arcadeScore - 50);
+    recordAnswer(correctId, false);
+  }
+  nextArcadeQuestion();
+}
+
+function finishArcade() {
+  if (arcadeScore > state.arcadeBest) {
+    state.arcadeBest = arcadeScore;
+    saveState();
+  }
+  document.getElementById('app-main').innerHTML = `
+    <div class="card" style="text-align:center; padding:36px 24px;">
+      <div style="font-size:3rem;">🏁</div>
+      <h2>Aika loppui</h2>
+      <div class="word-huge">${arcadeScore} pistettä</div>
+      <p style="color:var(--muted); margin-bottom:20px;">Ennätys: <strong>${state.arcadeBest} pistettä</strong></p>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button class="btn btn-warn" onclick="startArcade()">Pelaa uudelleen 🔄</button>
+        <button class="btn" onclick="switchTab('home')">Etusivulle</button>
+      </div>
+    </div>
+  `;
+}
+
+/* YHDISTELYPELI */
+let matchSelected = null;
+let matchPairsLeft = 0;
+let matchStartTime = 0;
+
+function renderMatchGame() {
+  const pool = getFilteredPool();
+  const chosen = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+  matchPairsLeft = chosen.length;
+  matchSelected = null;
+  matchStartTime = Date.now();
+
+  const tiles = [];
+  chosen.forEach(w => {
+    tiles.push({ pairId: w.id, text: w.headword, lang: 'sv' });
+    tiles.push({ pairId: w.id, text: w.fi, lang: 'fi' });
+  });
+  tiles.sort(() => Math.random() - 0.5);
+
+  document.getElementById('app-main').innerHTML = `
+    ${renderFilterSelector()}
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🧩 Yhdistä sanaparit</h3>
+        <button class="btn btn-sm" onclick="renderMatchGame()">Uusi jako ↻</button>
+      </div>
+      <div class="match-grid" id="match-board">
+        ${tiles.map(t => `
+          <div class="match-tile" data-pair="${t.pairId}" data-lang="${t.lang}" onclick="clickMatchTile(this)">
+            ${escapeHtml(t.text)}
+          </div>
+        `).join('')}
+      </div>
+      <div id="match-done"></div>
+    </div>
+  `;
+}
+
+function clickMatchTile(tile) {
+  if (tile.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    tile.classList.add('selected');
+    matchSelected = tile;
+    return;
+  }
+
+  if (matchSelected === tile) {
+    tile.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+
+  const first = matchSelected;
+  matchSelected = null;
+
+  if (first.dataset.pair === tile.dataset.pair && first.dataset.lang !== tile.dataset.lang) {
+    first.classList.remove('selected');
+    first.classList.add('matched');
+    tile.classList.add('matched');
+    matchPairsLeft--;
+    recordAnswer(tile.dataset.pair, true, 8);
+
+    if (matchPairsLeft === 0) {
+      const secs = ((Date.now() - matchStartTime) / 1000).toFixed(1);
+      document.getElementById('match-done').innerHTML = `
+        <div class="feedback-box ok" style="text-align:center;">
+          ✅ Kaikki parit yhdistetty ajassa <strong>${secs} sekuntia</strong> (+48 xp).
+          <div style="margin-top:10px;">
+            <button class="btn btn-ok" onclick="renderMatchGame()">Pelaa uusi kierros →</button>
+          </div>
+        </div>
+      `;
+    }
+  } else {
+    first.classList.remove('selected');
+    first.classList.add('error');
+    tile.classList.add('error');
+    setTimeout(() => {
+      first.classList.remove('error');
+      tile.classList.remove('error');
+    }, 350);
+  }
+}
+
+/* SANAPANKKI & VARMUUSKOPIOINTI */
+let searchQuery = '';
+
+function renderWordBank() {
+  const q = searchQuery.toLowerCase().trim();
+  const list = VOCAB.filter(w => !q || w.sv.toLowerCase().includes(q) || w.fi.toLowerCase().includes(q) || w.note.toLowerCase().includes(q));
+
+  document.getElementById('app-main').innerHTML = `
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+        <h3>📚 Sanapankki (${list.length} / ${VOCAB.length})</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="exportProgressJson()">⬇️ Lataa varmuuskopio</button>
+          <button class="btn btn-sm btn-bad" onclick="resetAllProgress()">Nollaa edistyminen</button>
+        </div>
+      </div>
+
+      <input type="search" id="bank-search" placeholder="Hae ruotsiksi, suomeksi tai kielioppihuomiolla..."
+             value="${escapeHtml(searchQuery)}" oninput="searchQuery = this.value; renderWordBank(); document.getElementById('bank-search').focus();"
+             style="width:100%; margin-bottom:14px;" />
+
+      <div class="vocab-list">
+        ${list.slice(0, 150).map(w => {
+          const st = getWordStat(w.id);
+          return `
+            <div class="vocab-row">
+              <div class="vocab-row-main">
+                <div class="vocab-sv">${escapeHtml(w.sv)}</div>
+                <div class="vocab-fi">${escapeHtml(w.fi)} ${w.note ? `<span style="color:var(--purple); font-weight:600;">(${escapeHtml(w.note)})</span>` : ''}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span title="Osaamistaso" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
+                <button class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        ${list.length > 150 ? `<div style="text-align:center; padding:12px; color:var(--muted);">Näytetään 150 ensimmäistä osumaa. Tarkenna hakua nähdäksesi loput (${list.length - 150}).</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function exportProgressJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `yo-ruotsi-edistyminen-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetAllProgress() {
+  if (confirm('Haluatko varmasti nollata kaiken edistymisen ja xp-pisteet?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+}
+
+/* NÄPPÄIMISTÖPIKAVALINNAT */
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+  if (state.activeTab === 'smart' && !smRoundSummary && smPhase === 2 && !smAnswered) {
+    if (['1', '2', '3', '4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btns = document.querySelectorAll('#sm-options .option-btn');
+      if (btns[idx]) {
+        e.preventDefault();
+        btns[idx].click();
+      }
+    }
+    return;
+  }
+
+  if (state.activeTab !== 'flashcards' || fcSummaryOpen) return;
+
+  const active = getActiveFlashcardItems();
+  const deck = active.items;
+  if (!deck.length) return;
+  const currentWord = deck[fcIndex];
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    flipCard();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    advanceFlashcard();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    fcIndex = (fcIndex - 1 + deck.length) % deck.length;
+    fcFlipped = false;
+    renderFlashcards();
+  } else if (e.key === '1' && currentWord) {
+    e.preventDefault();
+    rateFlashcard(currentWord.id, false);
+  } else if (e.key === '2' && currentWord) {
+    e.preventDefault();
+    rateFlashcard(currentWord.id, true);
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (initVocabulary()) {
+    loadState();
+    setTheme(state.theme);
+    updateHUD();
+    switchTab(state.activeTab || 'home');
+  }
+});
+</script>
+</body>
+</html>
