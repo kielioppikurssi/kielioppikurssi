@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YO-ruotsi mestari – älykäs sanastovalmentaja</title>
+  <title>YO-ruotsin mestari</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1518,7 +1518,7 @@ function parseVocabItem(raw, index) {
     if (!gender && (svFull.includes('-t, -a') || svFull.includes('-tt, -a'))) {
       pos = 'adjektiivi';
     }
-
+  }
 
   let cleanTarget = headword
     .replace(/^(en|ett)\s+/i, '')
