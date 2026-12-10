@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YO-ruotsin mestari</title>
+  <title>YO-ruotsi mestari – älykäs sanastovalmentaja</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -2801,6 +2801,7 @@ function clickMatchTile(tile) {
 
 /* SANAPANKKI & VARMUUSKOPIOINTI */
 let searchQuery = '';
+let bankNotice = null;
 
 function renderWordBank() {
   const q = searchQuery.toLowerCase().trim();
@@ -2811,10 +2812,19 @@ function renderWordBank() {
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
         <h3>📚 Sanapankki (${list.length} / ${VOCAB.length})</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" onclick="exportProgressJson()">⬇️ Lataa varmuuskopio</button>
-          <button class="btn btn-sm btn-bad" onclick="resetAllProgress()">Nollaa edistyminen</button>
+          <button type="button" class="btn btn-sm" onclick="exportProgressJson()">⬇️ Lataa varmuuskopio</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('import-json-input').click()">⬆️ Palauta varmuuskopio</button>
+          <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="importProgressJson(event)" />
+          <button type="button" class="btn btn-sm btn-bad" onclick="resetAllProgress()">Nollaa edistyminen</button>
         </div>
       </div>
+
+      ${bankNotice ? `
+        <div class="feedback-box ${bankNotice.type}" style="margin-top:0; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span>${escapeHtml(bankNotice.text)}</span>
+          <button type="button" class="btn btn-sm" onclick="bankNotice = null; renderWordBank();">✕</button>
+        </div>
+      ` : ''}
 
       <input type="search" id="bank-search" placeholder="Hae ruotsiksi, suomeksi tai kielioppihuomiolla..."
              value="${escapeHtml(searchQuery)}" oninput="searchQuery = this.value; renderWordBank(); document.getElementById('bank-search').focus();"
@@ -2850,6 +2860,90 @@ function exportProgressJson() {
   a.download = `yo-ruotsi-edistyminen-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function importProgressJson(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(String(e.target?.result || ''));
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Tiedoston rakenne ei ole kelvollinen JSON-objekti.');
+      }
+
+      const hasExpectedField =
+        typeof parsed.xp === 'number' ||
+        (parsed.progress && typeof parsed.progress === 'object' && !Array.isArray(parsed.progress));
+
+      if (!hasExpectedField) {
+        throw new Error('Tiedostosta ei löytynyt tunnistettavia edistymistietoja (xp tai progress).');
+      }
+
+      const validFilters = ['all', 'new', 'due', 'hard', 'word', 'phrase', 'en_ett', 'verbs'];
+      const validThemes = ['light', 'dark', 'sweden', 'web1'];
+
+      const sanitizedProgress = {};
+      if (parsed.progress && typeof parsed.progress === 'object' && !Array.isArray(parsed.progress)) {
+        Object.entries(parsed.progress).forEach(([wordId, entry]) => {
+          if (entry && typeof entry === 'object') {
+            sanitizedProgress[wordId] = {
+              box: Math.min(5, Math.max(0, Number(entry.box) || 0)),
+              correct: Math.max(0, Number(entry.correct) || 0),
+              wrong: Math.max(0, Number(entry.wrong) || 0),
+              nextReview: Math.max(0, Number(entry.nextReview) || 0)
+            };
+          }
+        });
+      }
+
+      state = {
+        ...state,
+        xp: Math.max(0, Number(parsed.xp) || 0),
+        streak: Math.max(1, Number(parsed.streak) || state.streak),
+        lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : state.lastActiveDate,
+        filterMode: validFilters.includes(parsed.filterMode) ? parsed.filterMode : state.filterMode,
+        batchSize: [15, 30, 50, 100, 999999].includes(Number(parsed.batchSize)) ? Number(parsed.batchSize) : state.batchSize,
+        batchIndex: Math.max(0, Number(parsed.batchIndex) || 0),
+        smartSetSize: [6, 8, 10, 12, 15].includes(Number(parsed.smartSetSize)) ? Number(parsed.smartSetSize) : state.smartSetSize,
+        hideFrontHints: typeof parsed.hideFrontHints === 'boolean' ? parsed.hideFrontHints : state.hideFrontHints,
+        soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : state.soundEnabled,
+        theme: validThemes.includes(parsed.theme) ? parsed.theme : state.theme,
+        progress: sanitizedProgress,
+        arcadeBest: Math.max(0, Number(parsed.arcadeBest) || 0)
+      };
+
+      setTheme(state.theme);
+      saveState();
+
+      const restoredWordCount = Object.keys(sanitizedProgress).length;
+      bankNotice = {
+        type: 'ok',
+        text: `✅ Varmuuskopio palautettu! Ladattiin ${restoredWordCount} sanan edistyminen ja ${state.xp} XP-pistettä.`
+      };
+    } catch (err) {
+      bankNotice = {
+        type: 'bad',
+        text: `❌ Varmuuskopion palautus epäonnistui: ${err.message || 'Virheellinen JSON-tiedosto.'}`
+      };
+    } finally {
+      event.target.value = '';
+      renderWordBank();
+    }
+  };
+
+  reader.onerror = () => {
+    bankNotice = {
+      type: 'bad',
+      text: '❌ Tiedoston lukeminen epäonnistui.'
+    };
+    event.target.value = '';
+    renderWordBank();
+  };
+
+  reader.readAsText(file);
 }
 
 function resetAllProgress() {
