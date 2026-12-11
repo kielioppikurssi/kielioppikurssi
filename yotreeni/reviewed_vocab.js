@@ -113,9 +113,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v16",
-    "sv": "allmänbildande (tpm)",
+    "sv": "allmänbildande",
     "fi": "yleissivistävä",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -204,9 +204,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v29",
-    "sv": "annorlunda (tpm)",
+    "sv": "annorlunda",
     "fi": "erilainen, toisenlainen, toisin",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -575,9 +575,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v82",
-    "sv": "besvärande (tpm)",
+    "sv": "besvärande",
     "fi": "kiusallinen, rasittava",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -731,28 +731,28 @@ const INITIAL_VOCAB = [
     "id": "v104",
     "sv": "blivande",
     "fi": "tuleva",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v105",
     "sv": "givande",
     "fi": "antoisa",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v106",
     "sv": "tilltagande",
     "fi": "kasvava",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v107",
     "sv": "avtagande",
     "fi": "vähenevä",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -899,7 +899,7 @@ const INITIAL_VOCAB = [
     "id": "v129",
     "sv": "brådskande",
     "fi": "kiireellinen",
-    "note": "taipumaton",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -1347,7 +1347,7 @@ const INITIAL_VOCAB = [
     "id": "v193",
     "sv": "dåvarande",
     "fi": "silloinen",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -3367,13 +3367,6 @@ const INITIAL_VOCAB = [
     "kind": "word"
   },
   {
-    "id": "v482",
-    "sv": "en reportermicrofon",
-    "fi": "reportterimikrofoni",
-    "note": "",
-    "kind": "word"
-  },
-  {
     "id": "v483",
     "sv": "en resa, resan, resor, resorna 1",
     "fi": "matka",
@@ -4257,9 +4250,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v609",
-    "sv": "enstaka (tpm)",
+    "sv": "enstaka",
     "fi": "yksittäinen",
-    "note": "",
+    "note": "sana on tpm + monikkomuoto",
     "kind": "word"
   },
   {
@@ -4621,9 +4614,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v661",
-    "sv": "gyllene (tpm)",
+    "sv": "gyllene",
     "fi": "kultainen",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -4769,13 +4762,6 @@ const INITIAL_VOCAB = [
   {
     "id": "v682",
     "sv": "ett land, landet, länder, länderna 3",
-    "fi": "maa",
-    "note": "",
-    "kind": "word"
-  },
-  {
-    "id": "v683",
-    "sv": "ett land, landet, länder, länderna",
     "fi": "maa",
     "note": "",
     "kind": "word"
@@ -5658,8 +5644,8 @@ const INITIAL_VOCAB = [
   {
     "id": "v809",
     "sv": "framträdande",
-    "fi": "huomattava, näkyvä, tärkeä, merkittävä",
-    "note": "",
+    "fi": "huomattava, merkittävä",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -5868,7 +5854,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v839",
     "sv": "få, får, fick, fått sömnproblem",
-    "fi": "tulla uniongelmia",
+    "fi": "saada uniongelmia",
     "note": "taivutus IV",
     "kind": "word"
   },
@@ -5881,8 +5867,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v841",
-    "sv": "färre turister åker till Finland",
-    "fi": "harvemmat turistit matkustavat suomeen",
+    "sv": "färre turister åker till Tyskland",
+    "fi": "harvemmat turistit matkustavat Saksaan",
     "note": "",
     "kind": "phrase"
   },
@@ -5895,10 +5881,10 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v843",
-    "sv": "fängslande (tpm)",
+    "sv": "fängslande",
     "fi": "kiehtova, koukuttava",
-    "note": "",
-    "kind": "phrase"
+    "note": "tpm",
+    "kind": "word"
   },
   {
     "id": "v844",
@@ -6252,10 +6238,10 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v894",
-    "sv": "förstående (tpm)",
+    "sv": "förstående",
     "fi": "ymmärtäväinen",
-    "note": "",
-    "kind": "phrase"
+    "note": "tpm",
+    "kind": "word"
   },
   {
     "id": "v895",
@@ -6371,9 +6357,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v911",
-    "sv": "gammaldags (tpm)",
+    "sv": "gammaldags",
     "fi": "vanhanaikainen",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -7491,8 +7477,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1071",
-    "sv": "Hyvinvointi",
-    "fi": "Välbefinnande",
+    "sv": "välbefinnande, -t",
+    "fi": "hyvinvointi",
     "note": "",
     "kind": "word"
   },
@@ -7941,19 +7927,19 @@ const INITIAL_VOCAB = [
     "id": "v1135",
     "sv": "imponerande",
     "fi": "vaikuttava",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v1136",
-    "sv": "inblandad",
+    "sv": "inblandad, inblandat, inblandade",
     "fi": "sekaantunut",
     "note": "",
     "kind": "word"
   },
   {
     "id": "v1137",
-    "sv": "inflytelserik",
+    "sv": "inflytelserik, -t, -a",
     "fi": "vaikutusvaltainen",
     "note": "",
     "kind": "word"
@@ -7962,7 +7948,7 @@ const INITIAL_VOCAB = [
     "id": "v1138",
     "sv": "inför",
     "fi": "ennen",
-    "note": "",
+    "note": "prepositio",
     "kind": "word"
   },
   {
@@ -7982,7 +7968,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v1141",
     "sv": "inget speciellt knep för det",
-    "fi": "ei mitään erityistä niksiä siihen",
+    "fi": "siihen ei ole mitään erityistä niksiä",
     "note": "",
     "kind": "phrase"
   },
@@ -8158,7 +8144,7 @@ const INITIAL_VOCAB = [
     "id": "v1167",
     "sv": "iögonfallande",
     "fi": "silmäänpistävä",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -8753,7 +8739,7 @@ const INITIAL_VOCAB = [
     "id": "v1253",
     "sv": "kännetecknande för",
     "fi": "tunnusomaista, tyypillistä jollekin",
-    "note": "",
+    "note": "tpm",
     "kind": "phrase"
   },
   {
@@ -8821,9 +8807,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1263",
-    "sv": "lagom (tpm)",
+    "sv": "lagom",
     "fi": "kohtuullinen, sopiva",
-    "note": "",
+    "note": "tpm",
     "kind": "phrase"
   },
   {
@@ -8844,21 +8830,21 @@ const INITIAL_VOCAB = [
     "id": "v1266",
     "sv": "leende",
     "fi": "hymyilevä, hymyillen",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v1267",
     "sv": "gående",
     "fi": "kävelevä, kävellen",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v1268",
     "sv": "strålande",
     "fi": "loistava, loistavasti",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -8907,14 +8893,14 @@ const INITIAL_VOCAB = [
     "id": "v1276",
     "sv": "liknande",
     "fi": "samantapainen, vastaava",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v1277",
-    "sv": "lila (tpm)",
+    "sv": "lila",
     "fi": "violetti",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -9606,13 +9592,13 @@ const INITIAL_VOCAB = [
   {
     "id": "v1379",
     "sv": "motsvarande",
-    "fi": "(jotakin) vastaava, (samankaltainen, yhdenmukainen)",
-    "note": "",
+    "fi": "(jotakin) vastaava",
+    "note": "tpm",
     "kind": "word"
   },
   {
     "id": "v1380",
-    "sv": "motsägelsefull",
+    "sv": "motsägelsefull, -t, -a",
     "fi": "ristiriitainen",
     "note": "",
     "kind": "word"
@@ -9626,8 +9612,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1382",
-    "sv": "Andra familjemedlemmar och släktingar",
-    "fi": "Muita perheenjäseniä ja sukulaisia",
+    "sv": "familjemedlemmar och släktingar",
+    "fi": "perheenjäseniä ja sukulaisia",
     "note": "",
     "kind": "phrase"
   },
@@ -9637,20 +9623,6 @@ const INITIAL_VOCAB = [
     "fi": "musiikki",
     "note": "",
     "kind": "word"
-  },
-  {
-    "id": "v1384",
-    "sv": "Musik, sport, datorer ‒ eller något annat?",
-    "fi": "Musiikki, urheilu, tietokoneet - vai jotakin muuta?",
-    "note": "",
-    "kind": "phrase"
-  },
-  {
-    "id": "v1385",
-    "sv": "Andra intressen",
-    "fi": "Muut harrastukset",
-    "note": "",
-    "kind": "phrase"
   },
   {
     "id": "v1386",
@@ -9675,7 +9647,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1389",
-    "sv": "myndig",
+    "sv": "myndig, myndigt, myndiga",
     "fi": "täysi-ikäinen",
     "note": "",
     "kind": "word"
@@ -9759,7 +9731,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1401",
-    "sv": "mänsklig",
+    "sv": "mänsklig, mänskligt, mänskliga",
     "fi": "inhimillinen, ihmismäinen",
     "note": "",
     "kind": "word"
@@ -9786,13 +9758,6 @@ const INITIAL_VOCAB = [
     "kind": "word"
   },
   {
-    "id": "v1405",
-    "sv": "mätt, -, -a",
-    "fi": "kylläinen",
-    "note": "",
-    "kind": "word"
-  },
-  {
     "id": "v1406",
     "sv": "mätt, mätt, mätta",
     "fi": "kylläinen, täysi",
@@ -9810,7 +9775,7 @@ const INITIAL_VOCAB = [
     "id": "v1408",
     "sv": "möjliggöra, möjliggör, möjliggjorde, möjliggjort",
     "fi": "mahdollistaa",
-    "note": "taivutus II",
+    "note": "taivutus IV",
     "kind": "word"
   },
   {
@@ -9864,7 +9829,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1416",
-    "sv": "norrsken",
+    "sv": "norrsken, norsskenet",
     "fi": "revontulet",
     "note": "",
     "kind": "word"
@@ -9894,7 +9859,7 @@ const INITIAL_VOCAB = [
     "id": "v1420",
     "sv": "nysa, nyser, nös, nyst",
     "fi": "aivastaa",
-    "note": "verbi",
+    "note": "IV-taivutus",
     "kind": "word"
   },
   {
@@ -9935,7 +9900,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v1428",
     "sv": "när jag inte längre var rädd för ngt",
-    "fi": "kun en enää pelännyt tehdä jtkn",
+    "fi": "kun en enää pelännyt jtkn",
     "note": "",
     "kind": "phrase"
   },
@@ -9962,7 +9927,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1432",
-    "sv": "nödvändig",
+    "sv": "nödvändig, -t, -a",
     "fi": "välttämätön, tarpeellinen, tärkeä",
     "note": "",
     "kind": "word"
@@ -9971,7 +9936,7 @@ const INITIAL_VOCAB = [
     "id": "v1433",
     "sv": "nödvändigtvis",
     "fi": "välttämättä",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -9997,7 +9962,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1438",
-    "sv": "obegriplig",
+    "sv": "obegriplig, -t, -a",
     "fi": "käsittämätön, uskomaton",
     "note": "",
     "kind": "word"
@@ -10005,13 +9970,6 @@ const INITIAL_VOCAB = [
   {
     "id": "v1439",
     "sv": "obligatorisk, -t, -a",
-    "fi": "pakollinen",
-    "note": "",
-    "kind": "word"
-  },
-  {
-    "id": "v1440",
-    "sv": "oblikatorisk",
     "fi": "pakollinen",
     "note": "",
     "kind": "word"
@@ -10031,13 +9989,6 @@ const INITIAL_VOCAB = [
     "kind": "word"
   },
   {
-    "id": "v1443",
-    "sv": "offentlig",
-    "fi": "julkinen (allmän, publik)",
-    "note": "",
-    "kind": "word"
-  },
-  {
     "id": "v1444",
     "sv": "offentlig, -t, -a",
     "fi": "julkinen",
@@ -10053,8 +10004,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1446",
-    "sv": "oftast blir det kött",
-    "fi": "useimmiten (syön) lihaa",
+    "sv": "oftast blir det potatis",
+    "fi": "useimmiten syön perunaa",
     "note": "",
     "kind": "phrase"
   },
@@ -10137,9 +10088,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1458",
-    "sv": "omge, omger, omgav, omgett (ep.)",
+    "sv": "omge, omger, omgav, omgett",
     "fi": "ympäröidä",
-    "note": "taivutus IV; epäsäännöllinen",
+    "note": "taivutus IV",
     "kind": "word"
   },
   {
@@ -10221,14 +10172,14 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1470",
-    "sv": "orange (tpm)",
+    "sv": "orange",
     "fi": "oranssi",
-    "note": "",
+    "note": "tpm",
     "kind": "phrase"
   },
   {
     "id": "v1471",
-    "sv": "ordentlig",
+    "sv": "ordentlig, ordentligt, ordentliga",
     "fi": "kunnon, kunnollinen, rehellinen",
     "note": "",
     "kind": "word"
@@ -10244,13 +10195,6 @@ const INITIAL_VOCAB = [
     "id": "v1473",
     "sv": "orka, orkar, orkade, orkat",
     "fi": "jaksaa",
-    "note": "taivutus I",
-    "kind": "word"
-  },
-  {
-    "id": "v1474",
-    "sv": "orsaka, orsakar, orsakade, orsakat",
-    "fi": "aiheuttaa",
     "note": "taivutus I",
     "kind": "word"
   },
@@ -10809,9 +10753,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1557",
-    "sv": "Radio ja tv",
-    "fi": "Radio och tv",
-    "note": "",
+    "sv": "på radion och på tv:n",
+    "fi": "radiossa ja telkussa",
+    "note": "på-prepositio",
     "kind": "phrase"
   },
   {
@@ -10858,7 +10802,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1564",
-    "sv": "regelbunden",
+    "sv": "regelbunden, regelbundet, regelbundna",
     "fi": "säännöllinen",
     "note": "",
     "kind": "word"
@@ -10914,8 +10858,8 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1572",
-    "sv": "rimlig",
-    "fi": "mahdollinen, kohtuullinen, hyväksyttävä, kohtalainen, kelvollinen",
+    "sv": "rimlig, rimligt, rimliga",
+    "fi": "kohtuullinen",
     "note": "",
     "kind": "word"
   },
@@ -10949,9 +10893,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1577",
-    "sv": "rosa (tpm)",
+    "sv": "rosa",
     "fi": "vaaleanpunainen",
-    "note": "",
+    "note": "tpm",
     "kind": "phrase"
   },
   {
@@ -11572,9 +11516,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1666",
-    "sv": "välsmakande (tpm)",
+    "sv": "välsmakande",
     "fi": "maukas",
-    "note": "",
+    "note": "tpm",
     "kind": "word"
   },
   {
@@ -13239,16 +13183,16 @@ const INITIAL_VOCAB = [
   {
     "id": "v1904",
     "sv": "underbar",
-    "fi": "ihmeellinen, ihana, kiva, mukava, upea, hieno",
+    "fi": "ihmeellinen, ihana",
     "note": "",
     "kind": "word"
   },
   {
     "id": "v1905",
-    "sv": "underhållande (tpm)",
+    "sv": "underhållande",
     "fi": "viihdyttävä",
-    "note": "",
-    "kind": "phrase"
+    "note": "tpm",
+    "kind": "word"
   },
   {
     "id": "v1906",
@@ -14323,10 +14267,10 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v2061",
-    "sv": "äkta (tpm)",
+    "sv": "äkta",
     "fi": "aito",
-    "note": "",
-    "kind": "phrase"
+    "note": "tpm",
+    "kind": "word"
   },
   {
     "id": "v2062",
