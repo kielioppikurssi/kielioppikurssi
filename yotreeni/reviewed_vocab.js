@@ -14855,9 +14855,9 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v2145",
-    "sv": "-, ska, skulle, -",
-    "fi": "pitää, tulee tehdä",
-    "note": "",
+    "sv": "ska",
+    "fi": "pitää/aikoa",
+    "note": "muodostaa futuurin",
     "kind": "word"
   },
   {
