@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Svenska Ordle – YO-ruotsin sanapeli</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --border: #e2e8f0;
+      --correct: #16a34a;
+      --correct-text: #ffffff;
+      --present: #eab308;
+      --present-text: #0f172a;
+      --absent: #64748b;
+      --absent-text: #ffffff;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --border: #334155;
+      --correct: #22c55e;
+      --present: #eab308;
+      --absent: #475569;
+    }
+
+    [data-theme="sweden"] {
+      --bg: #004b87;
+      --surface: #005aa7;
+      --surface-2: #003d73;
+      --text: #fecc00;
+      --muted: #fde68a;
+      --primary: #fecc00;
+      --primary-hover: #eab308;
+      --primary-text: #00386b;
+      --border: #fecc00;
+      --correct: #16a34a;
+      --present: #f97316;
+      --absent: #1e3a5f;
+    }
+
+    [data-theme="web1"] {
+      --bg: #e6dac3;
+      --surface: #f4ecd8;
+      --surface-2: #dfd1b5;
+      --text: #1c140d;
+      --muted: #574836;
+      --primary: #000080;
+      --primary-hover: #0000ee;
+      --primary-text: #ffff00;
+      --border: #8c7b5b;
+      --correct: #007700;
+      --present: #d98200;
+      --absent: #7c6f5b;
+      --radius: 0px;
+      --shadow: 4px 4px 0px #8c7b5b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 720px;
+      width: 100%;
+      margin: 18px auto 36px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    select, .btn {
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    select {
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .vibe-banner {
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .hint-box {
+      text-align: center;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .hint-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+
+    .row {
+      display: grid;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tile {
+      width: 54px;
+      height: 54px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (max-width: 460px) {
+      .tile {
+        width: 44px;
+        height: 44px;
+        font-size: 1.25rem;
+      }
+    }
+
+    .tile.filled {
+      border-color: var(--primary);
+      transform: scale(1.03);
+    }
+
+    .tile.correct {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: var(--correct-text);
+    }
+
+    .tile.present {
+      background: var(--present);
+      border-color: var(--present);
+      color: var(--present-text);
+    }
+
+    .tile.absent {
+      background: var(--absent);
+      border-color: var(--absent);
+      color: var(--absent-text);
+    }
+
+    .shake {
+      animation: shakeRow 0.3s ease;
+    }
+
+    @keyframes shakeRow {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .status-msg {
+      min-height: 52px;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .key {
+      min-width: 34px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key.wide {
+      min-width: 56px;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 500px) {
+      .key {
+        min-width: 26px;
+        height: 40px;
+        padding: 0 4px;
+        font-size: 0.78rem;
+      }
+      .key.wide {
+        min-width: 44px;
+        font-size: 0.7rem;
+      }
+    }
+
+    .key.correct {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: var(--correct-text);
+    }
+
+    .key.present {
+      background: var(--present);
+      border-color: var(--present);
+      color: var(--present-text);
+    }
+
+    .key.absent {
+      background: var(--absent);
+      border-color: var(--absent);
+      color: var(--absent-text);
+      opacity: 0.72;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="yo.html" class="back-link">← Etusivulle</a>
+        <div class="title-wrap">
+          <span class="badge">ORDLE</span>
+          <span>🇸🇪 Svenska Ordle</span>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="pill">🔥 Putki: <span id="hud-streak">0</span></div>
+        <div class="pill">⭐ XP: <span id="hud-xp">0</span> (Taso <span id="hud-level">1</span>)</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="top-controls">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="length-select" style="font-size:0.88rem; font-weight:800;">📏 Sanan pituus:</label>
+          <select id="length-select" onchange="changeWordLength(this.value)">
+            <option value="4">4 kirjainta</option>
+            <option value="5" selected>5 kirjainta</option>
+            <option value="6">6 kirjainta</option>
+          </select>
+          <span id="pool-count" style="font-size:0.8rem; color:var(--muted); font-weight:700;"></span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="hint-btn" onclick="revealMeaningHint()">💡 Suomennosvihje</button>
+          <button type="button" class="btn btn-primary" onclick="startNewWord()">🎲 Uusi sana</button>
+        </div>
+      </div>
+
+      <div class="vibe-banner" id="vibe-banner">
+        ✨ Arvaa ruotsinkielinen YO-sana 6 yrityksellä! Å, Ä ja Ö kuuluvat messiin!
+      </div>
+
+      <div class="hint-box">
+        <div>🟢 Oikea kirjain &amp; paikka • 🟡 Kirjain sanassa, eri paikka • ⬜ Ei sanassa</div>
+        <div id="hint-display"></div>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div class="status-msg" id="status-msg">
+        Kirjoita näppäimistöllä tai ruudun näppäimillä ja paina <strong>Enter</strong>! 🚀
+      </div>
+
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </main>
+
+  <script src="reviewed_vocab.js"></script>
+  <script>
+    const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+    const MAX_GUESSES = 6;
+    const SWEDISH_LETTERS = /^[a-zåäö]+$/i;
+
+    const KB_ROWS = [
+      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Å'],
+      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ä', 'Ö'],
+      ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
+    ];
+
+    const WIN_LINES = [
+      '🎉 Snyggt jobbat! Ruotsi rullaa kuin volvo alamäessä! 🚗💨',
+      '🔥 Rätt svar! Abiturientti-moodi päällä, täysi kymppi! 🧠✨',
+      '🏆 Fantastiskt! Sana napattu suoraan haaviin! 🎣👏',
+      '😎 BOOM! Sanasto hallussa kuin syntyperäisellä! 🌟'
+    ];
+
+    const LOSE_LINES = [
+      '😅 Nästan! Ei hätää — jokainen moka on vain yksi askel lähempänä L:ää! 💪',
+      '🐢 Tällä kertaa sana karkasi, mutta uusi haaste odottaa heti nurkan takana! 🎲',
+      '🧭 Hyvä yritys! Kurkkaa suomennos ja ota revanssi uudella sanalla! 🔥'
+    ];
+
+    let appState = {
+      xp: 0,
+      streak: 1,
+      lastActiveDate: new Date().toDateString(),
+      theme: 'light',
+      progress: {},
+      ordleWinStreak: 0
+    };
+
+    let wordsByLength = { 4: [], 5: [], 6: [] };
+    let wordLength = 5;
+    let secretEntry = null;
+    let secretWord = '';
+    let guesses = [];
+    let currentGuess = '';
+    let gameOver = false;
+    let hintShown = false;
+    let keyStates = {}; // letter -> 'correct' | 'present' | 'absent'
+
+    function loadAppState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && typeof raw === 'object') {
+          appState = {
+            ...appState,
+            ...raw,
+            xp: Math.max(0, Number(raw.xp) || 0),
+            progress: (raw.progress && typeof raw.progress === 'object') ? raw.progress : {},
+            ordleWinStreak: Math.max(0, Number(raw.ordleWinStreak) || 0)
+          };
+        }
+      } catch (e) {
+        console.warn('LocalStorage-luku epäonnistui:', e);
+      }
+
+      if (appState.theme && appState.theme !== 'light') {
+        document.documentElement.setAttribute('data-theme', appState.theme);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      updateHud();
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('LocalStorage-tallennus epäonnistui:', e);
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      const level = Math.floor((appState.xp || 0) / 250) + 1;
+      document.getElementById('hud-streak').textContent = appState.ordleWinStreak || 0;
+      document.getElementById('hud-xp').textContent = appState.xp || 0;
+      document.getElementById('hud-level').textContent = level;
+    }
+
+    function extractCleanWord(rawItem, idx) {
+      if (!rawItem || typeof rawItem.sv !== 'string') return null;
+      if (rawItem.kind === 'phrase') return null;
+
+      let text = rawItem.sv.trim();
+      // Ohita pidemmät fraasit ja monisanaiset ilmaisut
+      if (text.includes('?')) return null;
+
+      // Poista mahdollinen taivutusosa pilkun jälkeen
+      if (text.includes(',')) {
+        text = text.split(',')[0].trim();
+      }
+
+      // Poista sulut ja numerot
+      text = text.replace(/\(.*?\)/g, '').replace(/\d+$/g, '').trim();
+
+      // Jätä artikkelit (en / ett) huomiotta
+      text = text.replace(/^(en|ett)\s+/i, '').trim();
+
+      // Jos jäljellä on yhä välilyöntejä tai väliviivoja, kyseessä on fraasi tai yhdyssana-ilmaus -> ohita
+      if (/\s/.test(text) || text.includes('-')) return null;
+
+      // Tarkista että koostuu vain ruotsin kirjaimista
+      const cleanLower = text.toLowerCase();
+      if (!SWEDISH_LETTERS.test(cleanLower)) return null;
+
+      const len = [...cleanLower].length;
+      if (len < 4 || len > 6) return null;
+
+      return {
+        id: rawItem.id || `ordle_${idx}`,
+        word: cleanLower,
+        displaySv: rawItem.sv.trim(),
+        fi: (rawItem.fi || '').trim(),
+        len
+      };
+    }
+
+    function buildWordPools() {
+      wordsByLength = { 4: [], 5: [], 6: [] };
+      const seen = { 4: new Set(), 5: new Set(), 6: new Set() };
+
+      if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
+        return;
+      }
+
+      INITIAL_VOCAB.forEach((item, idx) => {
+        const parsed = extractCleanWord(item, idx);
+        if (!parsed) return;
+        if (!seen[parsed.len].has(parsed.word)) {
+          seen[parsed.len].add(parsed.word);
+          wordsByLength[parsed.len].push(parsed);
+        }
+      });
+    }
+
+    function changeWordLength(val) {
+      wordLength = Number(val);
+      if (![4, 5, 6].includes(wordLength)) wordLength = 5;
+      startNewWord();
+    }
+
+    function startNewWord() {
+      const pool = wordsByLength[wordLength] || [];
+      document.getElementById('pool-count').textContent = `(${pool.length} sanaa)`;
+
+      if (!pool.length) {
+        secretEntry = null;
+        secretWord = '';
+        gameOver = true;
+        setStatus(`⚠️ ${wordLength}-kirjaimisia sanoja ei löytynyt sanastosta. Vaihda pituutta valikosta!`);
+        renderBoard();
+        renderKeyboard();
+        return;
+      }
+
+      secretEntry = pool[Math.floor(Math.random() * pool.length)];
+      secretWord = secretEntry.word;
+      guesses = [];
+      currentGuess = '';
+      gameOver = false;
+      hintShown = false;
+      keyStates = {};
+
+      document.getElementById('hint-display').innerHTML = '';
+      document.getElementById('hint-btn').disabled = false;
+      document.getElementById('vibe-banner').textContent =
+        `✨ ${wordLength} kirjainta • 6 yritystä • Sanasto: reviewed_vocab.js`;
+      setStatus('Kirjoita sana ja paina <strong>Enter</strong>! 🎯');
+
+      renderBoard();
+      renderKeyboard();
+    }
+
+    function revealMeaningHint() {
+      if (!secretEntry || hintShown) return;
+      hintShown = true;
+      document.getElementById('hint-btn').disabled = true;
+      document.getElementById('hint-display').innerHTML =
+        `<span class="hint-pill">💡 Suomennosvihje: <strong>${escapeHtml(secretEntry.fi || 'ei suomennosta')}</strong></span>`;
+      setStatus('💡 Vihje paljastettu! Nyt nimi lehteen! ✨');
+    }
+
+    function setStatus(html) {
+      document.getElementById('status-msg').innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // Tarkka Wordle-väritys (huomioi toistuvat kirjaimet oikein)
+    function evaluateGuess(guess, target) {
+      const gChars = [...guess];
+      const tChars = [...target];
+      const result = Array(gChars.length).fill('absent');
+      const remaining = {};
+
+      for (let i = 0; i < tChars.length; i++) {
+        if (gChars[i] === tChars[i]) {
+          result[i] = 'correct';
+        } else {
+          remaining[tChars[i]] = (remaining[tChars[i]] || 0) + 1;
+        }
+      }
+
+      for (let i = 0; i < gChars.length; i++) {
+        if (result[i] === 'correct') continue;
+        const ch = gChars[i];
+        if (remaining[ch] > 0) {
+          result[i] = 'present';
+          remaining[ch]--;
+        }
+      }
+
+      return result;
+    }
+
+    function updateKeyboardStates(guess, evals) {
+      const priority = { absent: 1, present: 2, correct: 3 };
+      const gChars = [...guess];
+      gChars.forEach((ch, idx) => {
+        const nextState = evals[idx];
+        const prevState = keyStates[ch];
+        if (!prevState || priority[nextState] > priority[prevState]) {
+          keyStates[ch] = nextState;
+        }
+      });
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      for (let r = 0; r < MAX_GUESSES; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'row';
+        rowEl.style.gridTemplateColumns = `repeat(${wordLength}, max-content)`;
+        rowEl.id = `row-${r}`;
+
+        const pastGuess = guesses[r];
+        const pastEvals = pastGuess ? evaluateGuess(pastGuess, secretWord) : null;
+
+        for (let c = 0; c < wordLength; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+
+          if (pastGuess) {
+            const ch = [...pastGuess][c] || '';
+            tile.textContent = ch.toUpperCase();
+            tile.classList.add(pastEvals[c]);
+          } else if (r === guesses.length && !gameOver) {
+            const ch = [...currentGuess][c] || '';
+            if (ch) {
+              tile.textContent = ch.toUpperCase();
+              tile.classList.add('filled');
+            }
+          }
+          rowEl.appendChild(tile);
+        }
+
+        board.appendChild(rowEl);
+      }
+    }
+
+    function renderKeyboard() {
+      const kb = document.getElementById('keyboard');
+      kb.innerHTML = '';
+
+      KB_ROWS.forEach(rowKeys => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kb-row';
+
+        rowKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'key';
+          if (k === 'ENTER' || k === '⌫') btn.classList.add('wide');
+          btn.textContent = k;
+
+          const lower = k.toLowerCase();
+          if (keyStates[lower]) {
+            btn.classList.add(keyStates[lower]);
+          }
+
+          btn.addEventListener('click', () => handleKeyInput(k));
+          rowDiv.appendChild(btn);
+        });
+
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function shakeCurrentRow() {
+      const rowEl = document.getElementById(`row-${guesses.length}`);
+      if (!rowEl) return;
+      rowEl.classList.remove('shake');
+      void rowEl.offsetWidth;
+      rowEl.classList.add('shake');
+    }
+
+    function awardWinProgress(attemptsUsed) {
+      const xpGain = Math.max(15, (MAX_GUESSES + 1 - attemptsUsed) * 10);
+      appState.xp = (appState.xp || 0) + xpGain;
+      appState.ordleWinStreak = (appState.ordleWinStreak || 0) + 1;
+
+      if (secretEntry && secretEntry.id) {
+        const st = appState.progress[secretEntry.id] || { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+        st.correct = (st.correct || 0) + 1;
+        st.box = Math.min(5, (st.box || 0) + 1);
+        st.nextReview = Date.now() + 2 * 86400000;
+        appState.progress[secretEntry.id] = st;
+      }
+
+      saveAppState();
+      return xpGain;
+    }
+
+    function recordLossProgress() {
+      appState.ordleWinStreak = 0;
+      if (secretEntry && secretEntry.id) {
+        const st = appState.progress[secretEntry.id] || { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+        st.wrong = (st.wrong || 0) + 1;
+        st.box = Math.max(0, (st.box || 0) - 1);
+        appState.progress[secretEntry.id] = st;
+      }
+      saveAppState();
+    }
+
+    function submitGuess() {
+      if (gameOver || !secretWord) return;
+
+      const len = [...currentGuess].length;
+      if (len < wordLength) {
+        shakeCurrentRow();
+        setStatus(`✋ Tarvitset vielä ${wordLength - len} kirjainta!`);
+        return;
+      }
+
+      const guessLower = currentGuess.toLowerCase();
+      const evals = evaluateGuess(guessLower, secretWord);
+      guesses.push(guessLower);
+      updateKeyboardStates(guessLower, evals);
+      currentGuess = '';
+
+      if (guessLower === secretWord) {
+        gameOver = true;
+        const xpGain = awardWinProgress(guesses.length);
+        const line = WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)];
+        renderBoard();
+        renderKeyboard();
+        setStatus(
+          `${line}<br>` +
+          `Sana: <strong>${escapeHtml(secretEntry.displaySv)}</strong> (${escapeHtml(secretEntry.fi)}) • <strong>+${xpGain} XP</strong>!`
+        );
+        return;
+      }
+
+      if (guesses.length >= MAX_GUESSES) {
+        gameOver = true;
+        recordLossProgress();
+        const line = LOSE_LINES[Math.floor(Math.random() * LOSE_LINES.length)];
+        renderBoard();
+        renderKeyboard();
+        setStatus(
+          `${line}<br>` +
+          `Oikea sana oli: <strong>${escapeHtml(secretEntry.displaySv)}</strong> (${escapeHtml(secretEntry.fi)})`
+        );
+        return;
+      }
+
+      const left = MAX_GUESSES - guesses.length;
+      renderBoard();
+      renderKeyboard();
+      setStatus(`🔍 ${left} yritystä jäljellä — jatketaan!`);
+    }
+
+    function handleKeyInput(rawKey) {
+      if (gameOver) return;
+
+      if (rawKey === 'ENTER') {
+        submitGuess();
+        return;
+      }
+
+      if (rawKey === '⌫' || rawKey === 'BACKSPACE') {
+        const chars = [...currentGuess];
+        chars.pop();
+        currentGuess = chars.join('');
+        renderBoard();
+        return;
+      }
+
+      const lower = rawKey.toLowerCase();
+      if (SWEDISH_LETTERS.test(lower) && [...lower].length === 1) {
+        if ([...currentGuess].length < wordLength) {
+          currentGuess += lower;
+          renderBoard();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleKeyInput('ENTER');
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleKeyInput('BACKSPACE');
+      } else if (SWEDISH_LETTERS.test(e.key) && [...e.key].length === 1) {
+        handleKeyInput(e.key);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      buildWordPools();
+      startNewWord();
+    });
+  </script>
+</body>
+</html>
