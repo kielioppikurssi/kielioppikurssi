@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAMMALDAGS TETRIS 3.1 – YO-ruotsi</title>
+  <style>
+    :root {
+      --win-gray: #c0c0c0;
+      --win-light: #ffffff;
+      --win-dark: #808080;
+      --win-black: #000000;
+      --win-navy: #000080;
+      --win-teal: #008080;
+      --neon-pink: #ff00ff;
+      --neon-cyan: #00ffff;
+      --neon-lime: #39ff14;
+      --neon-yellow: #ffff00;
+      --neon-orange: #ff6600;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'MS Sans Serif', 'Tahoma', 'Segoe UI', Arial, sans-serif;
+      background-color: #090014;
+      background-image:
+        linear-gradient(rgba(255, 0, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 255, 0.14) 1px, transparent 1px),
+        radial-gradient(circle at 50% 20%, #240046 0%, #090014 75%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      user-select: none;
+    }
+
+    /* WINDOWS 3.1 KLASSINEN IKKUNA */
+    .win31-window {
+      width: 100%;
+      max-width: 920px;
+      background: var(--win-gray);
+      border-top: 3px solid var(--win-light);
+      border-left: 3px solid var(--win-light);
+      border-right: 3px solid var(--win-black);
+      border-bottom: 3px solid var(--win-black);
+      box-shadow:
+        inset 1px 1px 0 #dfdfdf,
+        inset -1px -1px 0 var(--win-dark),
+        0 0 28px rgba(255, 0, 255, 0.45),
+        0 0 50px rgba(0, 255, 255, 0.25);
+    }
+
+    .win31-titlebar {
+      background: linear-gradient(90deg, #000080 0%, #800080 55%, #ff00aa 100%);
+      color: #ffffff;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      text-shadow: 1px 1px 0 #000000;
+    }
+
+    .win31-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .win31-sysbox {
+      width: 20px;
+      height: 20px;
+      background: var(--win-gray);
+      color: #000;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-black);
+      border-bottom: 2px solid var(--win-black);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-shadow: none;
+    }
+
+    .win31-menubar {
+      background: var(--win-gray);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 5px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .win31-btn {
+      background: var(--win-gray);
+      color: #000000;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 5px 12px;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-black);
+      border-bottom: 2px solid var(--win-black);
+      box-shadow: inset -1px -1px 0 var(--win-dark);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win31-btn:active:not(:disabled) {
+      border-top: 2px solid var(--win-black);
+      border-left: 2px solid var(--win-black);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: none;
+      transform: translate(1px, 1px);
+    }
+
+    .win31-btn:disabled {
+      color: var(--win-dark);
+      cursor: not-allowed;
+    }
+
+    .win31-btn.neon-go {
+      background: #ffff00;
+      color: #000080;
+      font-weight: 900;
+    }
+
+    .win31-panel-inset {
+      background: #070012;
+      border-top: 3px solid var(--win-dark);
+      border-left: 3px solid var(--win-dark);
+      border-right: 3px solid var(--win-light);
+      border-bottom: 3px solid var(--win-light);
+    }
+
+    .game-body {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .game-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .board-frame {
+      padding: 6px;
+      background: #120024;
+      border-top: 3px solid var(--win-dark);
+      border-left: 3px solid var(--win-dark);
+      border-right: 3px solid var(--win-light);
+      border-bottom: 3px solid var(--win-light);
+      box-shadow: 0 0 18px rgba(0, 255, 255, 0.35);
+    }
+
+    canvas#tetris-canvas {
+      display: block;
+      background: #05000d;
+      width: 270px;
+      height: 540px;
+    }
+
+    .side-col {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #0a001a;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 8px 10px;
+      color: var(--neon-cyan);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff77ff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffff00;
+      text-shadow: 0 0 8px rgba(255, 255, 0, 0.6);
+      margin-top: 2px;
+    }
+
+    .next-and-info {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .next-box {
+      background: #0a001a;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#next-canvas {
+      background: #05000d;
+      margin-top: 6px;
+      border: 1px solid #330066;
+    }
+
+    .rules-box {
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+
+    .rules-box strong {
+      color: #000080;
+    }
+
+    .log-box {
+      background: #070012;
+      color: #39ff14;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      padding: 10px;
+      min-height: 76px;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .touch-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .touch-controls .win31-btn {
+      justify-content: center;
+      padding: 10px 6px;
+      font-size: 0.9rem;
+    }
+
+    /* MONIVALINTADIALOGI (WIN 3.1 POPUP) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 0, 20, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-win {
+      width: 100%;
+      max-width: 540px;
+      background: var(--win-gray);
+      border-top: 3px solid var(--win-light);
+      border-left: 3px solid var(--win-light);
+      border-right: 3px solid var(--win-black);
+      border-bottom: 3px solid var(--win-black);
+      box-shadow:
+        inset 1px 1px 0 #dfdfdf,
+        inset -1px -1px 0 var(--win-dark),
+        0 0 36px rgba(255, 0, 255, 0.7);
+    }
+
+    .dialog-titlebar {
+      background: linear-gradient(90deg, #000080, #ff0080);
+      color: #ffffff;
+      padding: 6px 10px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dialog-titlebar.line-clear {
+      background: linear-gradient(90deg, #008000, #ff00ff, #ff9900);
+      color: #ffff00;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .dialog-body {
+      padding: 16px;
+    }
+
+    .prompt-card {
+      background: #080016;
+      color: #00ffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 14px;
+      margin: 10px 0 14px;
+      text-align: center;
+    }
+
+    .prompt-tag {
+      display: inline-block;
+      background: #ff00ff;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .prompt-sv {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #ffff00;
+      text-shadow: 0 0 10px rgba(255, 255, 0, 0.55);
+      line-height: 1.35;
+    }
+
+    .prompt-sv.is-phrase {
+      font-size: 1.12rem;
+      color: #39ff14;
+      text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--win-gray);
+      color: #000000;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-top: 3px solid var(--win-light);
+      border-left: 3px solid var(--win-light);
+      border-right: 3px solid var(--win-black);
+      border-bottom: 3px solid var(--win-black);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #ffffcc;
+    }
+
+    .choice-btn.ok {
+      background: #39ff14 !important;
+      color: #000000 !important;
+    }
+
+    .choice-btn.bad {
+      background: #ff2a6d !important;
+      color: #ffffff !important;
+    }
+
+    .choice-key {
+      background: #000080;
+      color: #ffff00;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 900;
+      padding: 2px 7px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .dialog-feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      min-height: 22px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="win31-window">
+    <div class="win31-titlebar">
+      <div class="win31-title-left">
+        <span class="win31-sysbox">▬</span>
+        <span>GAMMALDAGS_TETRIS_3.11.EXE</span>
+      </div>
+      <div style="font-family:'Courier New',monospace; font-size:0.82rem;">[SVENSKA.DLL]</div>
+    </div>
+
+    <div class="win31-menubar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <a href="yo.html" class="win31-btn">← Pääsivulle</a>
+        <button type="button" class="win31-btn neon-go" onclick="startNewGame()">▶ Uusi peli</button>
+        <button type="button" class="win31-btn" id="pause-btn" onclick="togglePause()">⏸ Tauko</button>
+      </div>
+      <div style="font-weight:700; color:#000080;">
+        ⭐ Taso <span id="hud-level">1</span> • <span id="hud-xp">0</span> XP
+      </div>
+    </div>
+
+    <div class="game-body">
+      <div class="board-frame">
+        <canvas id="tetris-canvas" width="270" height="540"></canvas>
+      </div>
+
+      <div class="side-col">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Pisteet</div>
+            <div class="stat-val" id="stat-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Täydet rivit</div>
+            <div class="stat-val" id="stat-lines">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Taso / Nopeus</div>
+            <div class="stat-val" id="stat-speed">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ennätys</div>
+            <div class="stat-val" id="stat-best">0</div>
+          </div>
+        </div>
+
+        <div class="next-and-info">
+          <div class="next-box">
+            <div class="stat-label">Seuraava pala</div>
+            <canvas id="next-canvas" width="96" height="96"></canvas>
+          </div>
+          <div class="rules-box">
+            <strong>🕹️ Säännöt:</strong><br>
+            • <strong>Pala osuu maahan:</strong> Käännä ruotsin sana (2 vaihtoehtoa). Väärästä vastauksesta putoaa ylimääräinen roskarivi!<br>
+            • <strong>Täysi rivi häviää:</strong> Käännä <strong>pitkä ruotsin fraasi</strong> (2 pitkää vaihtoehtoa) +tuplapisteet!
+          </div>
+        </div>
+
+        <div class="touch-controls">
+          <button type="button" class="win31-btn" onclick="movePiece(-1)">◀ Vasen</button>
+          <button type="button" class="win31-btn" onclick="rotatePiece()">↻ Käännä</button>
+          <button type="button" class="win31-btn" onclick="movePiece(1)">Oikea ▶</button>
+          <button type="button" class="win31-btn" onclick="hardDrop()">⬇ Pudota</button>
+        </div>
+
+        <div class="log-box" id="game-log">
+          C:\YO_RUOTSI&gt; Gammaldags Tetris 3.11 valmiina!<br>
+          C:\YO_RUOTSI&gt; Ohjaa nuolinäppäimillä, Välilyönti pudottaa.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONIVALINTADIALOGI -->
+  <div class="modal-backdrop" id="quiz-modal">
+    <div class="dialog-win">
+      <div class="dialog-titlebar" id="dialog-titlebar">
+        <span id="dialog-title-text">🧱 PALA LUKITTUI – SANATARKISTUS</span>
+        <span>[?]</span>
+      </div>
+      <div class="dialog-body">
+        <div style="font-size:0.86rem; font-weight:700;" id="dialog-subtitle">
+          Valitse oikea suomennos (pikanäppäin 1 tai 2):
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-tag" id="prompt-tag">SANA</div>
+          <div class="prompt-sv" id="prompt-sv">ett äpple</div>
+        </div>
+
+        <div class="choice-stack" id="choice-stack"></div>
+        <div class="dialog-feedback" id="dialog-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="reviewed_vocab.js"></script>
+  <script>
+    const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+    const COLS = 10;
+    const ROWS = 20;
+    const BLOCK = 27;
+
+    // Kirkkaat Windows 3.1 + 90-luvun neonvärit
+    const NEON_COLORS = {
+      I: { main: '#00ffff', light: '#b3ffff', dark: '#008b8b' }, // Neon Cyan
+      J: { main: '#3b82ff', light: '#a8ccff', dark: '#002db3' }, // Electric Blue
+      L: { main: '#ff6600', light: '#ffc299', dark: '#993d00' }, // Neon Orange
+      O: { main: '#ffff00', light: '#ffffb3', dark: '#999900' }, // Laser Yellow
+      S: { main: '#39ff14', light: '#b8ffab', dark: '#178000' }, // Neon Lime
+      T: { main: '#ff00ff', light: '#ffb3ff', dark: '#800080' }, // Hot Magenta
+      Z: { main: '#ff1e56', light: '#ffa3ba', dark: '#8f0024' }, // Neon Red-Pink
+      G: { main: '#9d4edd', light: '#e0aaff', dark: '#3c096c' }  // Penalty Junk Block
+    };
+
+    const SHAPES = {
+      I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+      J: [[1,0,0],[1,1,1],[0,0,0]],
+      L: [[0,0,1],[1,1,1],[0,0,0]],
+      O: [[1,1],[1,1]],
+      S: [[0,1,1],[1,1,0],[0,0,0]],
+      T: [[0,1,0],[1,1,1],[0,0,0]],
+      Z: [[1,1,0],[0,1,1],[0,0,0]]
+    };
+
+    const PIECE_KEYS = Object.keys(SHAPES);
+
+    let appState = {
+      xp: 0,
+      streak: 1,
+      lastActiveDate: new Date().toDateString(),
+      progress: {},
+      tetrisBest: 0
+    };
+
+    let WORD_POOL = [];
+    let LONG_PHRASE_POOL = [];
+
+    const canvas = document.getElementById('tetris-canvas');
+    const ctx = canvas.getContext('2d');
+    const nextCanvas = document.getElementById('next-canvas');
+    const nextCtx = nextCanvas.getContext('2d');
+
+    let board = [];
+    let currentPiece = null;
+    let nextPieceType = 'T';
+    let score = 0;
+    let linesCleared = 0;
+    let level = 1;
+    let dropCounter = 0;
+    let dropInterval = 850;
+    let lastTime = 0;
+    let paused = false;
+    let gameOver = false;
+    let modalOpen = false;
+    let pendingQuestion = null;
+    let animId = null;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function loadAppState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && typeof raw === 'object') {
+          appState = {
+            ...appState,
+            ...raw,
+            xp: Math.max(0, Number(raw.xp) || 0),
+            progress: (raw.progress && typeof raw.progress === 'object') ? raw.progress : {},
+            tetrisBest: Math.max(0, Number(raw.tetrisBest) || 0)
+          };
+        }
+      } catch (e) {}
+      updateHud();
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateHud();
+    }
+
+    function recordVocabAnswer(item, isCorrect, xpGain) {
+      if (!item || !item.id) return;
+      const st = appState.progress[item.id] || { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+      if (isCorrect) {
+        st.correct = (st.correct || 0) + 1;
+        st.box = Math.min(5, (st.box || 0) + 1);
+        st.nextReview = Date.now() + 2 * 86400000;
+        appState.xp = (appState.xp || 0) + xpGain;
+      } else {
+        st.wrong = (st.wrong || 0) + 1;
+        st.box = Math.max(0, (st.box || 0) - 1);
+        appState.xp = (appState.xp || 0) + 2;
+      }
+      appState.progress[item.id] = st;
+      saveAppState();
+    }
+
+    function updateHud() {
+      const xpLevel = Math.floor((appState.xp || 0) / 250) + 1;
+      document.getElementById('hud-level').textContent = xpLevel;
+      document.getElementById('hud-xp').textContent = appState.xp || 0;
+      document.getElementById('stat-score').textContent = score;
+      document.getElementById('stat-lines').textContent = linesCleared;
+      document.getElementById('stat-speed').textContent = level;
+      document.getElementById('stat-best').textContent = appState.tetrisBest || 0;
+    }
+
+    function setLog(line1, line2 = '') {
+      const box = document.getElementById('game-log');
+      box.innerHTML = `C:\\YO_RUOTSI&gt; ${escapeHtml(line1)}` + (line2 ? `<br>C:\\YO_RUOTSI&gt; ${escapeHtml(line2)}` : '');
+    }
+
+    function initVocabPools() {
+      if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
+        WORD_POOL = [
+          { id: 'f1', sv: 'ett äpple', fi: 'omena' },
+          { id: 'f2', sv: 'en bok', fi: 'kirja' },
+          { id: 'f3', sv: 'vacker', fi: 'kaunis' },
+          { id: 'f4', sv: 'snabb', fi: 'nopea' }
+        ];
+        LONG_PHRASE_POOL = [
+          { id: 'p1', sv: 'Det är viktigt att lära sig nya språk i skolan.', fi: 'On tärkeää oppia uusia kieliä koulussa.' },
+          { id: 'p2', sv: 'Jag skulle vilja resa till Sverige nästa sommar.', fi: 'Haluaisin matkustaa Ruotsiin ensi kesänä.' }
+        ];
+        return;
+      }
+
+      const words = [];
+      const allPhrases = [];
+
+      INITIAL_VOCAB.forEach((raw, idx) => {
+        const sv = (raw.sv || '').trim();
+        const fi = (raw.fi || '').trim();
+        if (!sv || !fi) return;
+
+        const id = raw.id || `tet_${idx}`;
+        const kind = raw.kind || 'word';
+        const wordCount = sv.split(/\s+/).length;
+
+        if (kind === 'phrase' || wordCount >= 3) {
+          allPhrases.push({ id, sv, fi, svLen: sv.length, fiLen: fi.length });
+        } else {
+          const headword = sv.includes(',') ? sv.split(',')[0].trim() : sv;
+          words.push({ id, sv: headword, fi });
+        }
+      });
+
+      // Järjestä fraasit pituuden mukaan ja ota pisimmät kärkeen
+      allPhrases.sort((a, b) => (b.svLen + b.fiLen) - (a.svLen + a.fiLen));
+      const longOnes = allPhrases.filter(p => p.sv.length >= 22 || p.fi.length >= 22);
+      LONG_PHRASE_POOL = longOnes.length >= 6 ? longOnes : allPhrases;
+      WORD_POOL = words.length >= 6 ? words : allPhrases;
+    }
+
+    function createEmptyBoard() {
+      return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    }
+
+    function randomPieceType() {
+      return PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)];
+    }
+
+    function spawnPiece() {
+      const type = nextPieceType || randomPieceType();
+      nextPieceType = randomPieceType();
+      const matrix = SHAPES[type].map(row => [...row]);
+      currentPiece = {
+        type,
+        matrix,
+        x: Math.floor(COLS / 2) - Math.ceil(matrix[0].length / 2),
+        y: 0
+      };
+      drawNextPiece();
+
+      if (collides(board, currentPiece)) {
+        triggerGameOver();
+      }
+    }
+
+    function collides(grid, piece) {
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+          if (!piece.matrix[r][c]) continue;
+          const nx = piece.x + c;
+          const ny = piece.y + r;
+          if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+          if (ny >= 0 && grid[ny][nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function mergePiece() {
+      for (let r = 0; r < currentPiece.matrix.length; r++) {
+        for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+          if (currentPiece.matrix[r][c]) {
+            const ny = currentPiece.y + r;
+            const nx = currentPiece.x + c;
+            if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+              board[ny][nx] = currentPiece.type;
+            }
+          }
+        }
+      }
+    }
+
+    function clearCompletedLines() {
+      let cleared = 0;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (board[r].every(cell => cell !== null)) {
+          board.splice(r, 1);
+          board.unshift(Array(COLS).fill(null));
+          cleared++;
+          r++;
+        }
+      }
+      return cleared;
+    }
+
+    function addJunkRow() {
+      // Jos ylin rivi on jo täynnä, peli päättyy
+      if (board[0].some(cell => cell !== null)) {
+        triggerGameOver();
+        return;
+      }
+      board.shift();
+      const hole = Math.floor(Math.random() * COLS);
+      const junkRow = Array.from({ length: COLS }, (_, idx) => (idx === hole ? null : 'G'));
+      board.push(junkRow);
+    }
+
+    function pickWordQuestion() {
+      const target = WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)];
+      let wrong = WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)];
+      let guard = 0;
+      while ((wrong.id === target.id || wrong.fi.toLowerCase() === target.fi.toLowerCase()) && guard < 30) {
+        wrong = WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)];
+        guard++;
+      }
+      const options = Math.random() < 0.5
+        ? [{ text: target.fi, correct: true }, { text: wrong.fi, correct: false }]
+        : [{ text: wrong.fi, correct: false }, { text: target.fi, correct: true }];
+
+      return {
+        mode: 'word',
+        item: target,
+        prompt: target.sv,
+        options
+      };
+    }
+
+    function pickLongPhraseQuestion() {
+      const pool = LONG_PHRASE_POOL.length >= 2 ? LONG_PHRASE_POOL : WORD_POOL;
+      const target = pool[Math.floor(Math.random() * pool.length)];
+
+      // Valikoi vääräksi vaihtoehdoksi nimenomaan PITKÄ fraasi
+      const longDistractors = pool.filter(p => p.id !== target.id && p.fi.length >= 24);
+      const fallbackPool = longDistractors.length > 0 ? longDistractors : pool.filter(p => p.id !== target.id);
+      const wrong = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || target;
+
+      const options = Math.random() < 0.5
+        ? [{ text: target.fi, correct: true }, { text: wrong.fi, correct: false }]
+        : [{ text: wrong.fi, correct: false }, { text: target.fi, correct: true }];
+
+      return {
+        mode: 'phrase',
+        item: target,
+        prompt: target.sv,
+        options
+      };
+    }
+
+    function openQuestionModal(qData, clearedCount = 0) {
+      modalOpen = true;
+      pendingQuestion = { ...qData, clearedCount, answered: false };
+
+      const titlebar = document.getElementById('dialog-titlebar');
+      const titleText = document.getElementById('dialog-title-text');
+      const subtitle = document.getElementById('dialog-subtitle');
+      const tag = document.getElementById('prompt-tag');
+      const promptSv = document.getElementById('prompt-sv');
+      const stack = document.getElementById('choice-stack');
+      const feedback = document.getElementById('dialog-feedback');
+
+      feedback.textContent = '';
+
+      if (qData.mode === 'phrase') {
+        titlebar.classList.add('line-clear');
+        titleText.textContent = `💥 ${clearedCount} RIVIÄ POIS! – FRAASIBONUS`;
+        subtitle.textContent = 'Valitse pitkän ruotsin fraasin oikea suomennos (1 tai 2):';
+        tag.textContent = 'PITKÄ FRAASI • TUPLABONUS';
+        promptSv.classList.add('is-phrase');
+      } else {
+        titlebar.classList.remove('line-clear');
+        titleText.textContent = '🧱 PALA OSUMAAN – SANATARKISTUS';
+        subtitle.textContent = 'Valitse sanan oikea suomennos (1 tai 2):';
+        tag.textContent = 'RUOTSIN SANA';
+        promptSv.classList.remove('is-phrase');
+      }
+
+      promptSv.textContent = qData.prompt;
+
+      stack.innerHTML = qData.options.map((opt, idx) => `
+        <button type="button" class="choice-btn" onclick="answerModalChoice(this, ${idx})">
+          <span class="choice-key">${idx + 1}</span>
+          <span>${escapeHtml(opt.text)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quiz-modal').classList.add('open');
+    }
+
+    function answerModalChoice(btn, idx) {
+      if (!pendingQuestion || pendingQuestion.answered) return;
+      pendingQuestion.answered = true;
+
+      const btns = document.querySelectorAll('#choice-stack .choice-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (pendingQuestion.options[i].correct) {
+          b.classList.add('ok');
+        }
+      });
+
+      const chosen = pendingQuestion.options[idx];
+      const isPhrase = pendingQuestion.mode === 'phrase';
+      const fb = document.getElementById('dialog-feedback');
+
+      if (chosen.correct) {
+        const xpGain = isPhrase ? 25 : 10;
+        const ptsGain = isPhrase ? (250 * Math.max(1, pendingQuestion.clearedCount)) : 50;
+        score += ptsGain;
+        recordVocabAnswer(pendingQuestion.item, true, xpGain);
+        fb.style.color = '#006600';
+        fb.textContent = `✅ OIKEIN! +${ptsGain} pistettä & +${xpGain} XP!`;
+        setLog(`Oikein: "${pendingQuestion.prompt}"`, `+${ptsGain} p, +${xpGain} XP`);
+      } else {
+        btn.classList.add('bad');
+        recordVocabAnswer(pendingQuestion.item, false, 0);
+        fb.style.color = '#990000';
+        if (isPhrase) {
+          fb.textContent = '❌ Väärin! Fraasibonus jäi saamatta, peli jatkuu.';
+          setLog(`Väärin fraasissa: "${pendingQuestion.prompt}"`, 'Ei bonuspisteitä.');
+        } else {
+          fb.textContent = '❌ Väärin! Pohjalle ilmestyy ylimääräinen roskarivi!';
+          addJunkRow();
+          setLog(`Väärin sanassa: "${pendingQuestion.prompt}"`, 'VAROITUS: Roskarivi lisätty!');
+        }
+      }
+
+      if (score > appState.tetrisBest) {
+        appState.tetrisBest = score;
+        saveAppState();
+      }
+      updateHud();
+
+      setTimeout(() => {
+        document.getElementById('quiz-modal').classList.remove('open');
+        modalOpen = false;
+        pendingQuestion = null;
+        if (!gameOver) {
+          spawnPiece();
+          lastTime = performance.now();
+        }
+      }, chosen.correct ? 700 : 1150);
+    }
+
+    function handlePieceLanded() {
+      mergePiece();
+      const cleared = clearCompletedLines();
+
+      if (cleared > 0) {
+        linesCleared += cleared;
+        score += cleared * 100 * level;
+        level = Math.floor(linesCleared / 4) + 1;
+        dropInterval = Math.max(180, 850 - (level - 1) * 65);
+        updateHud();
+
+        const phraseQ = pickLongPhraseQuestion();
+        openQuestionModal(phraseQ, cleared);
+      } else {
+        score += 15;
+        updateHud();
+        const wordQ = pickWordQuestion();
+        openQuestionModal(wordQ, 0);
+      }
+    }
+
+    function movePiece(dir) {
+      if (paused || gameOver || modalOpen || !currentPiece) return;
+      currentPiece.x += dir;
+      if (collides(board, currentPiece)) {
+        currentPiece.x -= dir;
+      }
+    }
+
+    function rotateMatrix(matrix) {
+      const N = matrix.length;
+      const rotated = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          rotated[c][N - 1 - r] = matrix[r][c];
+        }
+      }
+      return rotated;
+    }
+
+    function rotatePiece() {
+      if (paused || gameOver || modalOpen || !currentPiece) return;
+      const prev = currentPiece.matrix;
+      const prevX = currentPiece.x;
+      currentPiece.matrix = rotateMatrix(prev);
+
+      // Seinäpotkut (wall kicks)
+      const kicks = [0, -1, 1, -2, 2];
+      let valid = false;
+      for (const k of kicks) {
+        currentPiece.x = prevX + k;
+        if (!collides(board, currentPiece)) {
+          valid = true;
+          break;
+        }
+      }
+      if (!valid) {
+        currentPiece.matrix = prev;
+        currentPiece.x = prevX;
+      }
+    }
+
+    function softDrop() {
+      if (paused || gameOver || modalOpen || !currentPiece) return;
+      currentPiece.y++;
+      if (collides(board, currentPiece)) {
+        currentPiece.y--;
+        handlePieceLanded();
+      }
+      dropCounter = 0;
+    }
+
+    function hardDrop() {
+      if (paused || gameOver || modalOpen || !currentPiece) return;
+      while (!collides(board, currentPiece)) {
+        currentPiece.y++;
+      }
+      currentPiece.y--;
+      handlePieceLanded();
+      dropCounter = 0;
+    }
+
+    function drawWin31NeonBlock(context, x, y, size, typeKey, ghost = false) {
+      const pal = NEON_COLORS[typeKey] || NEON_COLORS.T;
+      const px = x * size;
+      const py = y * size;
+
+      if (ghost) {
+        context.save();
+        context.strokeStyle = pal.main;
+        context.globalAlpha = 0.35;
+        context.lineWidth = 2;
+        context.strokeRect(px + 2, py + 2, size - 4, size - 4);
+        context.restore();
+        return;
+      }
+
+      context.fillStyle = pal.main;
+      context.fillRect(px, py, size, size);
+
+      // Windows 3.1 3D-viisteet
+      const bev = 3;
+      context.fillStyle = pal.light;
+      context.beginPath();
+      context.moveTo(px, py);
+      context.lineTo(px + size, py);
+      context.lineTo(px + size - bev, py + bev);
+      context.lineTo(px + bev, py + bev);
+      context.lineTo(px + bev, py + size - bev);
+      context.lineTo(px, py + size);
+      context.closePath();
+      context.fill();
+
+      context.fillStyle = pal.dark;
+      context.beginPath();
+      context.moveTo(px + size, py);
+      context.lineTo(px + size, py + size);
+      context.lineTo(px, py + size);
+      context.lineTo(px + bev, py + size - bev);
+      context.lineTo(px + size - bev, py + size - bev);
+      context.lineTo(px + size - bev, py + bev);
+      context.closePath();
+      context.fill();
+
+      context.strokeStyle = '#05000d';
+      context.lineWidth = 1;
+      context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+    }
+
+    function drawBoard() {
+      ctx.fillStyle = '#05000d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Hento neonruudukko
+      ctx.strokeStyle = 'rgba(255, 0, 255, 0.14)';
+      ctx.lineWidth = 1;
+      for (let r = 0; r <= ROWS; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * BLOCK);
+        ctx.lineTo(COLS * BLOCK, r * BLOCK);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * BLOCK, 0);
+        ctx.lineTo(c * BLOCK, ROWS * BLOCK);
+        ctx.stroke();
+      }
+
+      // Lukitut palikat
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (board[r][c]) {
+            drawWin31NeonBlock(ctx, c, r, BLOCK, board[r][c], false);
+          }
+        }
+      }
+
+      // Haamuvarjo ja aktiivinen pala
+      if (currentPiece && !gameOver) {
+        const ghost = {
+          type: currentPiece.type,
+          matrix: currentPiece.matrix,
+          x: currentPiece.x,
+          y: currentPiece.y
+        };
+        while (!collides(board, ghost)) {
+          ghost.y++;
+        }
+        ghost.y--;
+
+        for (let r = 0; r < ghost.matrix.length; r++) {
+          for (let c = 0; c < ghost.matrix[r].length; c++) {
+            if (ghost.matrix[r][c] && ghost.y + r >= 0) {
+              drawWin31NeonBlock(ctx, ghost.x + c, ghost.y + r, BLOCK, ghost.type, true);
+            }
+          }
+        }
+
+        for (let r = 0; r < currentPiece.matrix.length; r++) {
+          for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+            if (currentPiece.matrix[r][c] && currentPiece.y + r >= 0) {
+              drawWin31NeonBlock(ctx, currentPiece.x + c, currentPiece.y + r, BLOCK, currentPiece.type, false);
+            }
+          }
+        }
+      }
+
+      if (paused && !gameOver && !modalOpen) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffff00';
+        ctx.font = '900 24px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAUKO', canvas.width / 2, canvas.height / 2);
+      }
+
+      if (gameOver) {
+        ctx.fillStyle = 'rgba(10, 0, 20, 0.84)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff00ff';
+        ctx.font = '900 26px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER!', canvas.width / 2, canvas.height / 2 - 18);
+        ctx.fillStyle = '#00ffff';
+        ctx.font = '700 15px "Courier New", monospace';
+        ctx.fillText(`Pisteet: ${score}`, canvas.width / 2, canvas.height / 2 + 12);
+        ctx.fillStyle = '#ffff00';
+        ctx.fillText('Paina "Uusi peli"', canvas.width / 2, canvas.height / 2 + 40);
+      }
+    }
+
+    function drawNextPiece() {
+      nextCtx.fillStyle = '#05000d';
+      nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+      const m = SHAPES[nextPieceType];
+      if (!m) return;
+      const s = 20;
+      const offsetX = Math.floor((nextCanvas.width / s - m[0].length) / 2);
+      const offsetY = Math.floor((nextCanvas.height / s - m.length) / 2);
+      for (let r = 0; r < m.length; r++) {
+        for (let c = 0; c < m[r].length; c++) {
+          if (m[r][c]) {
+            drawWin31NeonBlock(nextCtx, offsetX + c, offsetY + r, s, nextPieceType, false);
+          }
+        }
+      }
+    }
+
+    function triggerGameOver() {
+      gameOver = true;
+      if (score > appState.tetrisBest) {
+        appState.tetrisBest = score;
+        saveAppState();
+      }
+      updateHud();
+      setLog(`GAME OVER! Lopputulos: ${score} pistettä.`, 'Paina "Uusi peli" ottaaksesi revanssin!');
+      drawBoard();
+    }
+
+    function togglePause() {
+      if (gameOver || modalOpen) return;
+      paused = !paused;
+      document.getElementById('pause-btn').textContent = paused ? '▶ Jatka' : '⏸ Tauko';
+      drawBoard();
+    }
+
+    function update(time = 0) {
+      const dt = time - lastTime;
+      lastTime = time;
+
+      if (!paused && !gameOver && !modalOpen) {
+        dropCounter += dt;
+        if (dropCounter >= dropInterval) {
+          softDrop();
+        }
+      }
+
+      drawBoard();
+      animId = requestAnimationFrame(update);
+    }
+
+    function startNewGame() {
+      if (animId) cancelAnimationFrame(animId);
+      board = createEmptyBoard();
+      score = 0;
+      linesCleared = 0;
+      level = 1;
+      dropInterval = 850;
+      dropCounter = 0;
+      paused = false;
+      gameOver = false;
+      modalOpen = false;
+      pendingQuestion = null;
+      document.getElementById('quiz-modal').classList.remove('open');
+      document.getElementById('pause-btn').textContent = '⏸ Tauko';
+
+      nextPieceType = randomPieceType();
+      spawnPiece();
+      updateHud();
+      setLog('Uusi kierros käynnissä! Onnea matkaan!', 'Pala maahan = sana, täysi rivi = pitkä fraasi.');
+
+      lastTime = performance.now();
+      animId = requestAnimationFrame(update);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (modalOpen && pendingQuestion && !pendingQuestion.answered) {
+        if (e.key === '1') {
+          e.preventDefault();
+          const btn = document.querySelectorAll('#choice-stack .choice-btn')[0];
+          if (btn) btn.click();
+        } else if (e.key === '2') {
+          e.preventDefault();
+          const btn = document.querySelectorAll('#choice-stack .choice-btn')[1];
+          if (btn) btn.click();
+        }
+        return;
+      }
+
+      if (paused || gameOver || modalOpen) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        movePiece(-1);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        movePiece(1);
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        softDrop();
+      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        rotatePiece();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        hardDrop();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      initVocabPools();
+      startNewGame();
+    });
+  </script>
+</body>
+</html>
