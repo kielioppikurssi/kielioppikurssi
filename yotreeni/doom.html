@@ -370,7 +370,7 @@
             <div class="seal-timer-fill" id="seal-timer-fill"></div>
           </div>
           <div class="seal-prompt-fi" id="seal-prompt-fi">kokemus</div>
-          <div class="seal-hint" id="seal-hint">Ingen artikel eller böjning krävs – en giltig form räcker.</div>
+          <div class="seal-hint" id="seal-hint">Böjningar, frasdelar och små stavfel godkänns – ungefär rätt räcker.</div>
           <form id="seal-form" onsubmit="submitSealWord(event)">
             <input
               type="text"
@@ -396,7 +396,7 @@
         <div class="screen-desc" id="screen-desc">
           Åtta bossar vaktar labyrinten.<br>
           Skjut ner dem, lås fast dem med rätt svenskt ord innan klockan rinner ut – missar du eller blir sen så reser de sig igen med mer kraft.<br>
-          Artiklar och böjningar spelar ingen roll, och ett alternativ räcker när det finns flera.
+          Böjningar, hela fraser och små stavfel spelar ingen roll – ett alternativ eller ungefär rätt form räcker.
         </div>
         <button type="button" class="btn-doom" style="font-size:1.05rem; padding:12px 26px;" onclick="startDoomGame()">
           In i labyrinten
@@ -865,40 +865,173 @@
     ];
 
     // --- ARMOLINEN VASTAUKSEN TARKISTUS ---
+    const STOP_WORDS = new Set([
+      'en', 'ett', 'den', 'det', 'de', 'att', 'till', 'pa', 'på', 'om', 'i',
+      'for', 'för', 'med', 'av', 'och', 'eller', 'som', 'sig', 'sin', 'sitt', 'sina'
+    ]);
+
+    function normalizeBase(rawStr) {
+      return String(rawStr || '')
+        .toLowerCase()
+        .replace(/\(.*?\)/g, ' ')
+        .replace(/["'“”„»«]/g, '')
+        .replace(/[?!.…,:;]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function stripGrammarFluff(rawStr) {
-      let s = String(rawStr || '').toLowerCase().trim();
-      s = s.replace(/\(.*?\)/g, ' ');
-      s = s.replace(/^(en|ett|den|det|de|att|till|på|om|i|för)\s+/i, '');
-      s = s.replace(/[?!.…]+$/g, '').replace(/\s+/g, ' ').trim();
+      let s = normalizeBase(rawStr);
+      let prev = '';
+      while (s && s !== prev) {
+        prev = s;
+        s = s.replace(/^(en|ett|den|det|de|att|till|på|pa|om|i|för|for|med|av)\s+/i, '').trim();
+      }
       return s;
     }
 
-    function generateAcceptableAnswers(svFull) {
-      const accepted = new Set();
-      const parts = String(svFull || '')
-        .split(/[,/|]/)
+    function stemWord(word) {
+      let w = String(word || '').toLowerCase().replace(/[^a-zåäö-]/g, '');
+      if (w.length <= 2) return w;
+      w = w.replace(/(arna|orna|erna|ande|ende|aste|ast|are|aren|arna|erna|orna|en|et|n|t|ar|er|or|s)$/i, '');
+      if (w.length > 3) {
+        w = w.replace(/(ade|te|de|at|it)$/i, '');
+      }
+      if (w.length >= 4 && w[w.length - 1] === w[w.length - 2]) {
+        w = w.slice(0, -1);
+      }
+      return w;
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isWordCloseEnough(userWord, targetWord) {
+      const u = String(userWord || '').toLowerCase().trim();
+      const t = String(targetWord || '').toLowerCase().trim();
+      if (!u || !t) return false;
+      if (u === t) return true;
+
+      const uStem = stemWord(u);
+      const tStem = stemWord(t);
+      if (uStem && tStem && uStem === tStem) return true;
+
+      // Vartalon alkuosuma: esim. "upplev" tai "upplevel" -> "upplevelse"
+      const minStemLen = Math.min(uStem.length, tStem.length);
+      if (minStemLen >= 4 && (uStem.startsWith(tStem) || tStem.startsWith(uStem))) {
+        return true;
+      }
+
+      // Pieni kirjoitusvirhe ("sinnepäin"), varoen lyhyitä sanoja
+      const maxLen = Math.max(u.length, t.length);
+      const maxStemLen = Math.max(uStem.length, tStem.length);
+      if (maxLen >= 5 || maxStemLen >= 5) {
+        const distRaw = levenshteinDistance(u, t);
+        const distStem = levenshteinDistance(uStem, tStem);
+        const allowed = maxLen >= 8 ? 2 : 1;
+        if (Math.min(distRaw, distStem) <= allowed) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function buildAnswerVariants(svFull) {
+      const variants = [];
+      const rawParts = String(svFull || '')
+        .split(/[,/|;]/)
         .map(p => p.trim())
         .filter(Boolean);
 
-      if (parts.length === 0) parts.push(String(svFull || '').trim());
+      const sources = rawParts.length > 0 ? rawParts : [String(svFull || '').trim()];
 
-      for (const part of parts) {
+      for (const part of sources) {
         const cleaned = stripGrammarFluff(part);
-        if (cleaned) accepted.add(cleaned);
+        const fullNorm = normalizeBase(part);
+        const candidates = [cleaned, fullNorm].filter(Boolean);
 
-        if (cleaned && !cleaned.includes(' ')) {
-          const stems = [
-            cleaned,
-            cleaned.replace(/(arna|orna|erna|en|et|n|t|ar|er|or|s)$/i, ''),
-            cleaned.replace(/(ade|te|de|at|it)$/i, '')
-          ];
-          for (const st of stems) {
-            if (st && st.length >= 2) accepted.add(st);
+        for (const cand of candidates) {
+          const tokens = cand.split(/\s+/).filter(Boolean);
+          const contentTokens = tokens.filter(tok => {
+            const st = stemWord(tok);
+            return st.length >= 2 && !STOP_WORDS.has(tok) && !STOP_WORDS.has(st);
+          });
+
+          variants.push({
+            phrase: cand,
+            tokens,
+            contentTokens: contentTokens.length > 0 ? contentTokens : tokens
+          });
+        }
+      }
+
+      return variants;
+    }
+
+    function isForgivingMatch(userRaw, vocabEntry) {
+      const cleanedUser = stripGrammarFluff(userRaw);
+      const normUser = normalizeBase(userRaw);
+      const inputs = [cleanedUser, normUser].filter(Boolean);
+      if (inputs.length === 0) return false;
+
+      const variants = Array.isArray(vocabEntry.variants)
+        ? vocabEntry.variants
+        : buildAnswerVariants(vocabEntry.svDisplay);
+
+      for (const inp of inputs) {
+        const userTokens = inp.split(/\s+/).filter(Boolean);
+        const userContent = userTokens.filter(tok => {
+          const st = stemWord(tok);
+          return !STOP_WORDS.has(tok) && !STOP_WORDS.has(st);
+        });
+        const activeUserTokens = userContent.length > 0 ? userContent : userTokens;
+
+        for (const v of variants) {
+          if (inp === v.phrase) return true;
+
+          // Yksittäinen sana tai lyhyt syöte: riittää kun vastaa yhtä vaihtoehdon avainsanaa
+          if (activeUserTokens.length === 1) {
+            const uTok = activeUserTokens[0];
+            if (v.contentTokens.some(tTok => isWordCloseEnough(uTok, tTok))) {
+              return true;
+            }
+          } else {
+            // Fraasi: riittää, että suurin osa vaihtoehdon avainsanoista löytyy sinnepäin
+            // (esim. 1 sanan fraasissa 1/1, 2 sanan fraasissa 1/2 tai 2/2, 3+ sanan fraasissa >= 60%)
+            let matchedCount = 0;
+            for (const tTok of v.contentTokens) {
+              if (activeUserTokens.some(uTok => isWordCloseEnough(uTok, tTok))) {
+                matchedCount++;
+              }
+            }
+            const needed = v.contentTokens.length <= 2 ? 1 : Math.ceil(v.contentTokens.length * 0.6);
+            if (matchedCount >= needed) {
+              return true;
+            }
           }
         }
       }
 
-      return accepted;
+      return false;
     }
 
     let HARD_VOCAB_POOL = [];
@@ -911,13 +1044,13 @@
           const fiRaw = (item.fi || '').trim();
           if (!svRaw || !fiRaw) return;
 
-          const accepted = generateAcceptableAnswers(svRaw);
-          if (accepted.size > 0) {
+          const variants = buildAnswerVariants(svRaw);
+          if (variants.length > 0) {
             list.push({
               id: item.id || `doom_${idx}`,
               svDisplay: svRaw,
               fi: fiRaw,
-              accepted
+              variants
             });
           }
         });
@@ -939,7 +1072,7 @@
             id: f.id || `fb_${i}`,
             svDisplay: f.sv,
             fi: f.fi,
-            accepted: generateAcceptableAnswers(f.sv)
+            variants: buildAnswerVariants(f.sv)
           });
         });
       }
@@ -1252,7 +1385,7 @@
 
       document.getElementById('seal-prompt-fi').textContent = boss.vocab.fi;
       document.getElementById('seal-hint').textContent =
-        `${boss.name} • Ingen artikel eller böjning behövs – ett alternativ räcker.`;
+        `${boss.name} • Böjningar, fraser och små stavfel godkänns.`;
 
       const input = document.getElementById('seal-input');
       input.value = '';
@@ -1262,22 +1395,6 @@
         input.value = '';
         input.focus();
       }, 40);
-    }
-
-    function isForgivingMatch(userRaw, vocabEntry) {
-      const cleanedUser = stripGrammarFluff(userRaw);
-      if (!cleanedUser) return false;
-      if (vocabEntry.accepted.has(cleanedUser)) return true;
-
-      if (!cleanedUser.includes(' ')) {
-        const userStem = cleanedUser.replace(/(arna|orna|erna|en|et|n|t|ar|er|or|s|ade|te|de|at|it)$/i, '');
-        for (const cand of vocabEntry.accepted) {
-          if (!cand.includes(' ') && userStem.length >= 3 && cand.startsWith(userStem)) {
-            return true;
-          }
-        }
-      }
-      return false;
     }
 
     function submitSealWord(e) {
