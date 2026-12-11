@@ -6336,10 +6336,10 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v908",
-    "sv": "föråldras || föräldas",
-    "fi": "vanhentua || jalostua, jalostetaan",
+    "sv": "föråldras, föråldras, föråldrades, föråldrats",
+    "fi": "vanhentua,
     "note": "",
-    "kind": "phrase"
+    "kind": "word"
   },
   {
     "id": "v909",
@@ -15413,4 +15413,5 @@ const INITIAL_VOCAB = [
     "note": "",
     "kind": "word"
   },
+
 ];
