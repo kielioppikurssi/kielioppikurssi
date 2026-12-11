@@ -335,7 +335,7 @@
 
   <div class="doom-frame">
     <div class="top-bar">
-      <div class="title"> <span class="accent">UNDERGÅNGEN VÄNTAR PÅ DIG</span></div>
+      <div class="title"> <span class="accent">UNDERGÅNGEN VÄNTAR PÅ DIG...</span></div>
       <div class="top-actions">
         <div class="xp-badge">XP: <span id="top-xp">0</span></div>
         <button type="button" class="btn-doom" id="weapon-btn" onclick="cycleWeapon()">Vapen: Hagelgevär [1/2]</button>
@@ -377,7 +377,7 @@
 
       <!-- ALOITUS- / LOPPURUUTU -->
       <div class="screen-overlay" id="screen-overlay">
-        <div class="screen-title" id="screen-title">SVENSKA UNDERGÅNG</div>
+        <div class="screen-title" id="screen-title">UNDERGÅNGEN</div>
         <div class="screen-desc" id="screen-desc">
           Åtta bossar vaktar labyrinten.<br>
           Skjut ner dem, lås fast dem med rätt svenskt ord innan klockan rinner ut – missar du eller blir sen så reser de sig igen med mer kraft.<br>
@@ -523,6 +523,20 @@
     // --- WEB AUDIO ÄÄNIEFWEKTIT ---
     let audioCtx = null;
     let soundEnabled = true;
+    let noiseBuffer = null;
+    let meleeDamageSoundCooldown = 0;
+
+    function getNoiseBuffer(ac) {
+      if (noiseBuffer) return noiseBuffer;
+      const length = ac.sampleRate * 1.0;
+      const buffer = ac.createBuffer(1, length, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buffer;
+      return noiseBuffer;
+    }
 
     function ensureAudio() {
       if (!soundEnabled) return null;
@@ -582,8 +596,105 @@
       playTone(587, 0.08, 'sine', 0.11, 880);
     }
 
-    function playDamageSound() {
-      playTone(125, 0.16, 'sawtooth', 0.15, 55);
+    // 1) Bossin mörähdys, kun se ilmaantuu ekan kerran pelaajan näkyville
+    function playBossGrowlSound(bossIndex = 0) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const pitchShift = 0.86 + ((bossIndex % 4) * 0.06);
+      const dur = 0.52;
+
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const filter = ac.createBiquadFilter();
+      const gain = ac.createGain();
+
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(118 * pitchShift, now);
+      osc1.frequency.linearRampToValueAtTime(132 * pitchShift, now + 0.11);
+      osc1.frequency.exponentialRampToValueAtTime(48 * pitchShift, now + dur);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(62 * pitchShift, now);
+      osc2.frequency.exponentialRampToValueAtTime(34 * pitchShift, now + dur);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+      filter.frequency.exponentialRampToValueAtTime(145, now + dur);
+      filter.Q.setValueAtTime(3.5, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur);
+      osc2.stop(now + dur);
+
+      // Matala kurkkuääni / karhea suodettu kohina
+      const noise = ac.createBufferSource();
+      noise.buffer = getNoiseBuffer(ac);
+      const nFilter = ac.createBiquadFilter();
+      nFilter.type = 'bandpass';
+      nFilter.frequency.setValueAtTime(240 * pitchShift, now);
+      nFilter.Q.setValueAtTime(2.2, now);
+
+      const nGain = ac.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.85);
+
+      noise.connect(nFilter);
+      nFilter.connect(nGain);
+      nGain.connect(ac.destination);
+      noise.start(now);
+      noise.stop(now + dur * 0.85);
+    }
+
+    // 2) Ääni kun pelaaja ottaa damagea
+    function playDamageSound(intensity = 1.0) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const vol = Math.min(0.26, 0.16 * intensity);
+
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(46, now + 0.22);
+
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.23);
+
+      // Lyhyt iskuääni (filtered noise burst)
+      const noise = ac.createBufferSource();
+      noise.buffer = getNoiseBuffer(ac);
+      const filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(950, now);
+      filter.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+
+      const nGain = ac.createGain();
+      nGain.gain.setValueAtTime(vol * 0.85, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ac.destination);
+      noise.start(now);
+      noise.stop(now + 0.15);
     }
 
     function playSealSuccessSound() {
@@ -848,6 +959,7 @@
           speed: arch.speed + (waveNum - 1) * 0.1,
           vocab,
           sealed: false,
+          spotted: false,
           attackCooldown: 1.5 + Math.random() * 1.5,
           charging: false,
           hitFlash: 0,
@@ -872,6 +984,7 @@
 
     function startDoomGame() {
       ensureAudio();
+      meleeDamageSoundCooldown = 0;
       player = {
         x: 12.0,
         y: 12.0,
@@ -1121,6 +1234,9 @@
       if (challengeCooldown > 0) {
         challengeCooldown = Math.max(0, challengeCooldown - dt);
       }
+      if (meleeDamageSoundCooldown > 0) {
+        meleeDamageSoundCooldown = Math.max(0, meleeDamageSoundCooldown - dt);
+      }
 
       if (activeSealBoss) {
         sealTimeLeft -= dt;
@@ -1194,6 +1310,11 @@
         const dist = Math.hypot(dx, dy);
 
         if (dist < 12 && hasLineOfSight(b.x, b.y, player.x, player.y)) {
+          if (!b.spotted) {
+            b.spotted = true;
+            playBossGrowlSound(b.id);
+          }
+
           b.charging = b.attackCooldown > 0 && b.attackCooldown < 0.35;
 
           if (!b.charging && dist > 1.25) {
@@ -1204,6 +1325,10 @@
           } else if (dist <= 1.25) {
             player.hp -= 14 * dt;
             damageFlash = 0.4;
+            if (meleeDamageSoundCooldown <= 0) {
+              playDamageSound(0.75);
+              meleeDamageSoundCooldown = 0.38;
+            }
             updateHud();
           }
 
@@ -1240,7 +1365,7 @@
           player.hp -= 13;
           damageFlash = 0.85;
           screenShake = 0.3;
-          playDamageSound();
+          playDamageSound(1.1);
           fireballs.splice(i, 1);
           updateHud();
         }
