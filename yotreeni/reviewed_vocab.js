@@ -6337,7 +6337,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v908",
     "sv": "föråldras, föråldras, föråldrades, föråldrats",
-    "fi": "vanhentua,
+    "fi": "vanhentua",
     "note": "",
     "kind": "word"
   },
