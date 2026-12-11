@@ -128,9 +128,9 @@
         repeating-linear-gradient(0deg, rgba(140, 123, 91, 0.06) 0px, rgba(140, 123, 91, 0.06) 1px, transparent 1px, transparent 4px);
     }
 
-      [data-theme="sweden"] body {
+    [data-theme="sweden"] body {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-      }
+    }
 
     /* HEADER & GAMIFICATION BAR */
     header {
@@ -194,7 +194,7 @@
       border: 2px outset #fff8e7;
       background: #dfd1b5;
     }
-        [data-theme="sweden"] .portal-link {
+    [data-theme="sweden"] .portal-link {
       font-family: "Palatino Linotype", Times, Georgia, serif;
     }
     
@@ -351,15 +351,15 @@
       padding: 6px 20px;
     }
 
-   .nav-inner {
-  max-width: 980px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 6px;
-}
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px;
+    }
 
     .nav-btn {
       background: none;
@@ -481,9 +481,9 @@
       border-color: var(--primary);
     }
 
-     [data-theme="sweden"] .theme-chip {
+    [data-theme="sweden"] .theme-chip {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-     }
+    }
 
     [data-theme="web1"] .theme-chip {
       border-radius: 0;
@@ -686,9 +686,8 @@
       font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif;
     }
 
-     [data-theme="sweden"] .batch-bar {
+    [data-theme="sweden"] .batch-bar {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-
     }
 
     .batch-bar {
@@ -895,10 +894,9 @@
     .btn-purple { background: var(--purple); color: #ffffff; border-color: var(--purple); }
     .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
 
- [data-theme="sweden"] .btn {
+    [data-theme="sweden"] .btn {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-
- }
+    }
     
     [data-theme="web1"] .btn {
       border-radius: 0;
@@ -1137,9 +1135,9 @@
       color: var(--bad-text) !important;
     }
     
-      [data-theme="sweden"] .option-btn {
+    [data-theme="sweden"] .option-btn {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-      }
+    }
     
     [data-theme="web1"] .option-btn {
       border-radius: 0;
@@ -1247,6 +1245,14 @@
     .feedback-box.ok { background: var(--ok-soft); color: var(--ok-text); border: 1px solid var(--ok); }
     .feedback-box.bad { background: var(--bad-soft); color: var(--bad-text); border: 1px solid var(--bad); }
     .feedback-box.info { background: var(--primary-soft); color: var(--text); border: 1px solid var(--primary); }
+
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
 
     [data-theme="web1"] .feedback-box {
       border-radius: 0;
@@ -1366,9 +1372,8 @@
       border-style: ridge;
     }
 
-     [data-theme="sweden"] .arcade-flash {
+    [data-theme="sweden"] .arcade-flash {
       font-family: "Palatino Linotype", Times, Georgia, serif;
-
     }
     
     @keyframes arcadePop {
@@ -1743,7 +1748,7 @@ function signWeb1Guestbook() {
     '📝 Viimeisin merkintä (28.10.1999 klo 18:12): "Vau miten nopea sivu, latautui modeemilla alle minuutissa! Jag älskar svenska!"',
     '📝 Viimeisin merkintä (03.12.1999 klo 23:05): "Magee sivu ja paras sanastopeli koko Internetissä!!"',
     '📝 Viimeisin merkintä (13.02.1999 klo 12:51): "Svenska är bäst<3"',
-  '📝 Viimeisin merkintä (05.11.1999 klo 07:20): "Vähäx hyvä sivu... mie saan ihan varmmaan lautaatturin xDD NO EN SAA t. studerande"'
+    '📝 Viimeisin merkintä (05.11.1999 klo 07:20): "Vähäx hyvä sivu... mie saan ihan varmmaan lautaatturin xDD NO EN SAA t. studerande"'
   ];
   const pick = messages[Math.floor(Math.random() * messages.length)];
   box.style.display = 'block';
@@ -1808,6 +1813,22 @@ function recordAnswer(id, isCorrect, xpGain = 15) {
     st.nextReview = now;
     state.xp += 2;
   }
+  saveState();
+}
+
+/* Korjaa aiemmin vääräksi merkityn suorituksen oikeaksi ("Olin oikeassa") */
+function overrideWrongAsRight(id, xpGain = 15) {
+  const st = getWordStat(id);
+  const now = Date.now();
+  const intervals = [0, 10 * 60000, 12 * 3600000, 2 * 86400000, 5 * 86400000, 14 * 86400000];
+
+  if (st.wrong > 0) st.wrong--;
+  state.xp = Math.max(0, state.xp - 2);
+
+  st.correct++;
+  st.box = Math.min(5, st.box + 1);
+  st.nextReview = now + intervals[st.box];
+  state.xp += xpGain;
   saveState();
 }
 
@@ -2077,55 +2098,55 @@ function renderHome() {
         <div class="mode-card" onclick="switchTab('arcade')">
           <div>
             <div class="mode-icon">⚡</div>
-            <div class="mode-title">60 sekunnin pikahaaste <span class="web1-only web1-new-tag">HOT!</span></div>
+            <div class="mode-title">60 sekunnin pikahaaste <span class="web1-only web1-new-tag">NYTT!</span></div>
             <div class="mode-desc">Vastaa mahdollisimman moneen sanaan minuutissa ja kasvata kombo-kerrointa.</div>
           </div>
           <span class="mode-tag">Aikahaaste</span>
         </div>
 
         <div class="mode-card" onclick="window.location.href='fiskespelet.html'">
-  <div>
-    <div class="mode-icon">🎣</div>
-    <div class="mode-title">Fiskespelet <span class="web1-only web1-new-tag">UUTTA!</span></div>
-    <div class="mode-desc">Auta norjalaista Olavia kalastamaan sanoja ja oppimaan ruotsia! Oikeat vastaukset kasvattavat XP:tä ja sanastotähtiä (0–5★) suoraan tähän edistymiseen.</div>
-  </div>
-  <span class="mode-tag">Kalastuspeli</span>
-</div>
-<div class="mode-card" onclick="window.location.href='ordle.html'">
-  <div>
-    <div class="mode-icon">🟩</div>
-    <div class="mode-title">Svenska Ordle <span class="web1-only web1-new-tag">UUTTA!</span></div>
-    <div class="mode-desc">Arvaa 4–6-kirjaimisia sanoja ruotsiksi ja kerää XP:tä</div>
-  </div>
-  <span class="mode-tag">Tuttu sanapeli, 4–6 kirjaimisia sanoja</span>
-</div>
+          <div>
+            <div class="mode-icon">🎣</div>
+            <div class="mode-title">Fiskespelet <span class="web1-only web1-new-tag">SUPERKUL!</span></div>
+            <div class="mode-desc">Auta norjalaista Olavia kalastamaan sanoja ja oppimaan ruotsia! Oikeat vastaukset kasvattavat XP:tä ja sanastotähtiä (0–5★) suoraan tähän edistymiseen.</div>
+          </div>
+          <span class="mode-tag">Kalastuspeli</span>
+        </div>
+        <div class="mode-card" onclick="window.location.href='ordle.html'">
+          <div>
+            <div class="mode-icon">🟩</div>
+            <div class="mode-title">Ordspelet <span class="web1-only web1-new-tag">NYTT!</span></div>
+            <div class="mode-desc">Arvaa 4–6-kirjaimisia sanoja ruotsiksi ja kerää XP:tä</div>
+          </div>
+          <span class="mode-tag">Tuttu sanapeli, 4–6 kirjaimisia sanoja</span>
+        </div>
 
-<div class="mode-card" onclick="window.location.href='tetris.html'">
-  <div>
-    <div class="mode-icon">🟦</div>
-    <div class="mode-title">Gammaldags Tetris 3.11 <span class="web1-only web1-new-tag">UUTTA!</span></div>
-    <div class="mode-desc">Retrohenkinen tetris! Käännä ruotsin sanoja palikoiden laskeutuessa ja nappaa tuplapisteitä pitkistä fraaseista.</div>
-  </div>
-  <span class="mode-tag">Arcadepeli • Sanat &amp; fraasit</span>
-</div>
+        <div class="mode-card" onclick="window.location.href='tetris.html'">
+          <div>
+            <div class="mode-icon">🟦</div>
+            <div class="mode-title">Gammaldags Tetris 3.11 <span class="web1-only web1-new-tag">NYTT!</span></div>
+            <div class="mode-desc">Retrohenkinen tetris! Käännä ruotsin sanoja palikoiden laskeutuessa ja nappaa tuplapisteitä pitkistä fraaseista.</div>
+          </div>
+          <span class="mode-tag">Arcadepeli • Sanat &amp; fraasit</span>
+        </div>
 
-<div class="mode-card" onclick="window.location.href='doom.html'">
-  <div>
-    <div class="mode-icon">👹</div>
-    <div class="mode-title">Undergången <span class="web1-only web1-new-tag">UUTTA!</span></div>
-    <div class="mode-desc">Doom-henkinen peli. VAIN ROHKEILLE RUOTSIN MESTAREILLE!</div>
-  </div>
-  <span class="mode-tag">Yksi sivuston vaikeimmista peleistä!</span>
-</div>
+        <div class="mode-card" onclick="window.location.href='doom.html'">
+          <div>
+            <div class="mode-icon">👹</div>
+            <div class="mode-title">Undergången <span class="web1-only web1-new-tag">OJDÅ!</span></div>
+            <div class="mode-desc">Doom-henkinen peli. VAIN ROHKEILLE RUOTSIN MESTAREILLE!</div>
+          </div>
+          <span class="mode-tag">Yksi sivuston vaikeimmista peleistä!</span>
+        </div>
 
-<div class="mode-card" onclick="switchTab('match')">
-  <div>
-    <div class="mode-icon">🧩</div>
-    <div class="mode-title">Yhdistelypeli</div>
-    <div class="mode-desc">Yhdistä ruotsin- ja suomenkieliset parit mahdollisimman nopeasti.</div>
-  </div>
-  <span class="mode-tag">Sanaparit</span>
-</div>
+        <div class="mode-card" onclick="switchTab('match')">
+          <div>
+            <div class="mode-icon">🧩</div>
+            <div class="mode-title">Yhdistelypeli</div>
+            <div class="mode-desc">Yhdistä ruotsin- ja suomenkieliset parit mahdollisimman nopeasti.</div>
+          </div>
+          <span class="mode-tag">Sanaparit</span>
+        </div>
         <div class="mode-card" onclick="switchTab('bank')">
           <div>
             <div class="mode-icon">📚</div>
@@ -2209,6 +2230,41 @@ function advanceSmartPhaseOrItem() {
   } else {
     smRoundSummary = true;
   }
+  renderSmart();
+}
+
+/* Käsittelee "Olin oikeassa" -napin painalluksen Älytreenissä */
+function claimSmartRight(modeType, wordId, xpGain) {
+  const word = smQueue.find(w => w.id === wordId) || smQueue[smPos];
+  if (!word) return;
+
+  if (modeType === 'mc') {
+    if (smRoundMcResults[word.id] === true) return;
+    smRoundMcResults[word.id] = true;
+  } else {
+    if (smRoundWriteResults[word.id] === true) return;
+    smRoundWriteResults[word.id] = true;
+  }
+
+  overrideWrongAsRight(word.id, xpGain);
+  speakSwedish(word.cleanTarget, 0.92, false);
+
+  const nextLabel = modeType === 'mc'
+    ? (smPos < smQueue.length - 1 ? 'Seuraava monivalinta →' : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →')
+    : (smPos < smQueue.length - 1 ? 'Seuraava kirjoitus →' : 'Näytä kierroksen yhteenveto →');
+
+  const btnClass = modeType === 'mc' ? 'btn-ok' : 'btn-ok';
+  const fb = document.getElementById('sm-feedback');
+  if (fb) {
+    fb.innerHTML = `
+      <div class="feedback-box ok">
+        🙋‍♂️ Merkitty oikeaksi! (+${xpGain} xp, vastaus: <strong>${escapeHtml(word.sv)}</strong>)
+        <div class="feedback-actions">
+          <button type="button" class="btn ${btnClass}" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
+        </div>
+      </div>`;
+  }
+
   renderSmart();
 }
 
@@ -2310,8 +2366,8 @@ function renderSmart() {
         <div class="word-huge">${escapeHtml(w.headword)}</div>
         ${w.inflections ? `<div class="word-inflections">Taivutus: <strong>${escapeHtml(w.inflections)}</strong></div>` : ''}
         <div style="margin: 14px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button>
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.65, true)">🐢 Hitaasti</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.65, true)">🐢 Hitaasti</button>
         </div>
         <div style="font-size:1.3rem; font-weight:700; color:var(--ok-text); background:var(--ok-soft); border:1px solid var(--ok); padding:14px; border-radius:12px; margin:16px 0;">
           ${escapeHtml(w.fi)}
@@ -2326,6 +2382,12 @@ function renderSmart() {
     `;
   } else if (smPhase === 2) {
     const options = smMcOptionsByWordId[w.id] || buildMcOptionsForWord(w, smQueue);
+    const alreadyAnsweredMc = smAnswered && smRoundMcResults[w.id] !== undefined;
+    const isMcOk = smRoundMcResults[w.id] === true;
+    const nextMcLabel = smPos < smQueue.length - 1
+      ? 'Seuraava monivalinta →'
+      : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →';
+
     stepHtml = `
       <div>
         <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase; text-align:center;">
@@ -2333,17 +2395,47 @@ function renderSmart() {
         </div>
         <div class="word-huge" style="text-align:center; margin: 18px 0;">${escapeHtml(w.fi)}</div>
         <div class="options-grid" id="sm-options">
-          ${options.map((opt, idx) => `
-            <button type="button" class="option-btn" onclick="handleSmChoice(this, '${opt.id}', '${w.id}')">
-              <span class="opt-key">${idx + 1}</span>
-              <span>${escapeHtml(opt.headword)}</span>
-            </button>
-          `).join('')}
+          ${options.map((opt, idx) => {
+            let extraCls = '';
+            if (alreadyAnsweredMc) {
+              if (opt.id === w.id && isMcOk) extraCls = 'correct';
+              else if (opt.id === w.id && !isMcOk) extraCls = 'correct';
+            }
+            return `
+              <button type="button" class="option-btn ${extraCls}" ${alreadyAnsweredMc ? 'disabled' : ''} onclick="handleSmChoice(this, '${opt.id}', '${w.id}')">
+                <span class="opt-key">${idx + 1}</span>
+                <span>${escapeHtml(opt.headword)}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
-        <div id="sm-feedback"></div>
+        <div id="sm-feedback">
+          ${alreadyAnsweredMc ? (isMcOk ? `
+            <div class="feedback-box ok">
+              ✅ Oikein (+15 xp)
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">${nextMcLabel}</button>
+              </div>
+            </div>
+          ` : `
+            <div class="feedback-box bad">
+              ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(w.sv)}</strong>
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-warn" onclick="claimSmartRight('mc', '${w.id}', 15)">🙋‍♂️ Olin oikeassa</button>
+                <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextMcLabel}</button>
+              </div>
+            </div>
+          `) : ''}
+        </div>
       </div>
     `;
   } else if (smPhase === 3) {
+    const alreadyAnsweredWrite = smAnswered && smRoundWriteResults[w.id] !== undefined;
+    const isWriteOk = smRoundWriteResults[w.id] === true;
+    const nextWriteLabel = smPos < smQueue.length - 1
+      ? 'Seuraava kirjoitus →'
+      : 'Näytä kierroksen yhteenveto →';
+
     stepHtml = `
       <div>
         <div style="font-size:0.85rem; font-weight:800; color:var(--muted); text-transform:uppercase; text-align:center;">
@@ -2355,13 +2447,31 @@ function renderSmart() {
         </div>
 
         <form onsubmit="event.preventDefault(); submitSmWrite();">
-          <input type="text" id="sm-input" placeholder="Kirjoita ruotsiksi..." autocomplete="off" dir="ltr" style="width:100%;" />
+          <input type="text" id="sm-input" placeholder="Kirjoita ruotsiksi..." autocomplete="off" dir="ltr" style="width:100%;" ${alreadyAnsweredWrite ? 'disabled' : ''} />
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary" style="flex:1;" id="sm-submit-btn">Tarkista vastaus</button>
-            <button type="button" class="btn" onclick="skipSmWrite()">Näytä vastaus</button>
+            <button type="submit" class="btn btn-primary" style="flex:1;" id="sm-submit-btn" ${alreadyAnsweredWrite ? 'disabled' : ''}>Tarkista vastaus</button>
+            <button type="button" class="btn" onclick="skipSmWrite()" ${alreadyAnsweredWrite ? 'disabled' : ''}>Näytä vastaus</button>
           </div>
         </form>
-        <div id="sm-feedback"></div>
+        <div id="sm-feedback">
+          ${alreadyAnsweredWrite ? (isWriteOk ? `
+            <div class="feedback-box ok">
+              ✅ Oikein (+25 xp)<br>
+              <small>Koko merkintä: ${escapeHtml(w.sv)}</small>
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">${nextWriteLabel}</button>
+              </div>
+            </div>
+          ` : `
+            <div class="feedback-box bad">
+              ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(w.sv)}</strong>
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-warn" onclick="claimSmartRight('write', '${w.id}', 25)">🙋‍♂️ Olin oikeassa</button>
+                <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextWriteLabel}</button>
+              </div>
+            </div>
+          `) : ''}
+        </div>
       </div>
     `;
   }
@@ -2380,7 +2490,7 @@ function renderSmart() {
     </div>
   `;
 
-  if (smPhase === 3) {
+  if (smPhase === 3 && !smAnswered) {
     setTimeout(() => document.getElementById('sm-input')?.focus(), 50);
   }
 }
@@ -2395,31 +2505,33 @@ function handleSmChoice(btn, chosenId, correctId) {
   smRoundMcResults[correctId] = isCorrect;
   speakSwedish(smQueue[smPos].cleanTarget, 0.92, false);
 
+  const nextLabel = smPos < smQueue.length - 1
+    ? 'Seuraava monivalinta →'
+    : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →';
+
   if (isCorrect) {
     btn.classList.add('correct');
-    state.xp += 10;
-    saveState();
+    recordAnswer(correctId, true, 15);
     document.getElementById('sm-feedback').innerHTML = `
       <div class="feedback-box ok">
-        ✅ Oikein (+10 xp)
-        <div style="margin-top:10px;">
-          <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">
-            ${smPos < smQueue.length - 1 ? 'Seuraava monivalinta →' : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →'}
-          </button>
+        ✅ Oikein (+15 xp)
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
         </div>
       </div>`;
+    renderSmart();
   } else {
     btn.classList.add('wrong');
     recordAnswer(correctId, false);
     document.getElementById('sm-feedback').innerHTML = `
       <div class="feedback-box bad">
         ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(smQueue[smPos].sv)}</strong>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">
-            ${smPos < smQueue.length - 1 ? 'Seuraava monivalinta →' : 'Siirry kirjoituksiin (kaikki ' + smQueue.length + ') →'}
-          </button>
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-warn" onclick="claimSmartRight('mc', '${correctId}', 15)">🙋‍♂️ Olin oikeassa</button>
+          <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
         </div>
       </div>`;
+    renderSmart();
   }
 }
 
@@ -2445,20 +2557,23 @@ function submitSmWrite() {
       <div class="feedback-box ok">
         ✅ ${res.exact ? 'Oikein' : `Lähes oikein (tarkka muoto: <strong>${escapeHtml(res.closeTo)}</strong>)`} (+25 xp)<br>
         <small>Koko merkintä: ${escapeHtml(currentWord.sv)}</small>
-        <div style="margin-top:12px;">
+        <div class="feedback-actions">
           <button type="button" class="btn btn-ok" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
         </div>
       </div>`;
+    renderSmart();
   } else {
     smRoundWriteResults[currentWord.id] = false;
     recordAnswer(currentWord.id, false);
     document.getElementById('sm-feedback').innerHTML = `
       <div class="feedback-box bad">
         ❌ Ei aivan. Oikea vastaus: <strong>${escapeHtml(currentWord.sv)}</strong>
-        <div style="margin-top:12px;">
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-warn" onclick="claimSmartRight('write', '${currentWord.id}', 25)">🙋‍♂️ Olin oikeassa</button>
           <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
         </div>
       </div>`;
+    renderSmart();
   }
 }
 
@@ -2475,10 +2590,12 @@ function skipSmWrite() {
   document.getElementById('sm-feedback').innerHTML = `
     <div class="feedback-box info">
       📖 Oikea muoto: <strong>${escapeHtml(currentWord.sv)}</strong>
-      <div style="margin-top:12px;">
+      <div class="feedback-actions">
+        <button type="button" class="btn btn-warn" onclick="claimSmartRight('write', '${currentWord.id}', 25)">🙋‍♂️ Olin oikeassa</button>
         <button type="button" class="btn btn-primary" onclick="advanceSmartPhaseOrItem()">${nextLabel}</button>
       </div>
     </div>`;
+  renderSmart();
 }
 
 /* KÄÄNTÖKORTIT ERISSÄ */
@@ -2677,14 +2794,14 @@ function renderFlashcards() {
             ${fcDirection === 'sv-fi' ? renderGrammarBadges(w, state.hideFrontHints) : ''}
             <div class="word-huge">${escapeHtml(frontMain)}</div>
             <div style="color:var(--muted); font-size:0.95rem;">${escapeHtml(frontSub)}</div>
-            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
+            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
           </div>
           <div class="fc-face fc-back">
             ${renderGrammarBadges(w, false)}
             <div class="word-huge">${escapeHtml(backMain)}</div>
             <div class="word-inflections">${escapeHtml(backSub)}</div>
             <div style="margin-top:14px;">
-              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
+              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
             </div>
           </div>
         </div>
@@ -2854,7 +2971,7 @@ function nextArcadeQuestion() {
       </div>
       <div class="options-grid" id="arc-options">
         ${options.map(opt => `
-          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\'")}')">
+          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\\'")}')">
             <span>${escapeHtml(opt.fi)}</span>
           </button>
         `).join('')}
@@ -3115,7 +3232,7 @@ function updateBankListOnly() {
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
-            <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
+            <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
           </div>
         </div>
       `;
@@ -3206,7 +3323,7 @@ function renderWordBank() {
                   </div>
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
-                    <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
+                    <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
                   </div>
                 </div>
               `;
@@ -3363,7 +3480,6 @@ document.addEventListener('keydown', (e) => {
     rateFlashcard(currentWord.id, true);
   }
 });
-
 
 function syncExternalProgress() {
   try {
