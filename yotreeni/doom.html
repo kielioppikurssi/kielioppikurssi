@@ -11,23 +11,30 @@
       padding: 0;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background:
         radial-gradient(circle at 50% -10%, #3b101b 0%, #12090d 48%, #060405 100%);
       color: #f8fafc;
       font-family: 'Courier New', Courier, monospace;
-      min-height: 100vh;
+      user-select: none;
+    }
+
+    body {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      user-select: none;
+      padding: 6px;
     }
 
     .doom-frame {
       width: 100%;
-      max-width: 1040px;
+      height: 100%;
+      max-width: 1760px;
+      display: flex;
+      flex-direction: column;
       background: linear-gradient(180deg, #271a20 0%, #140e12 100%);
       border: 2px solid #9f1239;
       border-radius: 10px;
@@ -39,18 +46,19 @@
     }
 
     .top-bar {
+      flex-shrink: 0;
       background: linear-gradient(90deg, #1b0910 0%, #5c1426 50%, #1b0910 100%);
       border-bottom: 2px solid #9f1239;
-      padding: 10px 16px;
+      padding: 7px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .title {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 900;
       color: #ffe4e6;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
@@ -72,9 +80,9 @@
       background: rgba(15, 10, 14, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fbbf24;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 5px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 900;
     }
 
@@ -83,10 +91,10 @@
       color: #ffe4e6;
       border: 1px solid #e11d48;
       border-radius: 5px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-family: inherit;
       font-weight: 900;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       text-decoration: none;
       text-transform: uppercase;
@@ -105,16 +113,21 @@
 
     .viewport-wrap {
       position: relative;
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      aspect-ratio: 16 / 9;
       background: #060406;
       overflow: hidden;
       border-bottom: 2px solid #4c1d2b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     canvas#doom-canvas {
       width: 100%;
       height: 100%;
+      object-fit: fill;
       display: block;
       image-rendering: pixelated;
     }
@@ -261,11 +274,12 @@
     }
 
     .doom-hud {
+      flex-shrink: 0;
       background: #171014;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 8px;
-      padding: 10px 12px;
+      padding: 7px 12px;
       text-align: center;
     }
 
@@ -285,11 +299,11 @@
       background: #0d090b;
       border: 1px solid #3b242c;
       border-radius: 5px;
-      padding: 8px 6px;
+      padding: 6px 6px;
     }
 
     .hud-val {
-      font-size: 1.38rem;
+      font-size: 1.25rem;
       font-weight: 900;
       color: #fb7185;
     }
@@ -307,18 +321,19 @@
     }
 
     .hud-label {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       color: #94a3b8;
       font-weight: 700;
       letter-spacing: 0.08em;
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .controls-footer {
+      flex-shrink: 0;
       background: #0f0a0c;
       border-top: 1px solid #2b1a20;
-      padding: 9px 16px;
-      font-size: 0.8rem;
+      padding: 6px 14px;
+      font-size: 0.76rem;
       color: #94a3b8;
       display: flex;
       flex-wrap: wrap;
@@ -338,7 +353,7 @@
       <div class="title"> <span class="accent">UNDERGÅNGEN VÄNTAR PÅ DIG...</span></div>
       <div class="top-actions">
         <div class="xp-badge">XP: <span id="top-xp">0</span></div>
-        <button type="button" class="btn-doom" id="weapon-btn" onclick="cycleWeapon()">Vapen: Hagelgevär [1/2]</button>
+        <button type="button" class="btn-doom" id="weapon-btn" onclick="cycleWeapon()">Vapen: Hagelgevär [1/2/3]</button>
         <button type="button" class="btn-doom" id="sound-btn" onclick="toggleSound()">Ljud: PÅ</button>
         <a href="yo.html" class="btn-doom">← Tillbaka</a>
       </div>
@@ -350,7 +365,7 @@
       <!-- SINETÖINTIMODAALI -->
       <div class="seal-overlay" id="seal-overlay">
         <div class="seal-box">
-          <div class="seal-alert">FÖRSEGling PÅGÅR – SKRIV PÅ SVENSKA INNAN DEN STÅR UPP</div>
+          <div class="seal-alert">FÖRSEGLING PÅGÅR – SKRIV PÅ SVENSKA INNAN DEN STÅR UPP</div>
           <div class="seal-timer-bar">
             <div class="seal-timer-fill" id="seal-timer-fill"></div>
           </div>
@@ -400,7 +415,7 @@
       </div>
       <div class="hud-cell">
         <div class="hud-val cyan" id="hud-weapon">HAGEL</div>
-        <div class="hud-label">VAPEN [1/2]</div>
+        <div class="hud-label">VAPEN [1/2/3]</div>
       </div>
       <div class="hud-cell">
         <div class="hud-val mint" id="hud-bosses">0 / 8</div>
@@ -418,7 +433,7 @@
 
     <div class="controls-footer">
       <span><strong>Rörelse:</strong> WASD / Pilar • <strong>Sikta:</strong> Q / E / Vänster-Höger</span>
-      <span><strong>Byt vapen:</strong> 1 eller 2 • <strong>Skjut:</strong> Mellanslag</span>
+      <span><strong>Byt vapen:</strong> 1, 2 eller 3 • <strong>Anfall:</strong> Mellanslag</span>
     </div>
   </div>
 
@@ -426,12 +441,15 @@
   <script>
     const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
     const canvas = document.getElementById('doom-canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const W = canvas.width;
     const H = canvas.height;
 
     const POST_CHALLENGE_DELAY = 1.45;
     const TEX_SIZE = 64;
+
+    let ignoreSpaceUntilRelease = false;
+    let sealOpenedAt = 0;
 
     // --- PROSEDUURAALISET TEKSTUURIT (64x64 RGBA) ---
     function createTexture(drawFn) {
@@ -518,13 +536,15 @@
     });
 
     const frameImg = ctx.createImageData(W, H);
-    const frameBuf = frameImg.data;
+    const frameBuf32 = new Uint32Array(frameImg.data.buffer);
+    const zBuffer = new Float32Array(W);
 
-    // --- WEB AUDIO ÄÄNIEFWEKTIT ---
+    // --- WEB AUDIO ÄÄNIEFEKTIT ---
     let audioCtx = null;
     let soundEnabled = true;
     let noiseBuffer = null;
     let meleeDamageSoundCooldown = 0;
+    let chainsawSoundCooldown = 0;
 
     function getNoiseBuffer(ac) {
       if (noiseBuffer) return noiseBuffer;
@@ -588,6 +608,45 @@
       playTone(1240, 0.06, 'triangle', 0.07, 460);
     }
 
+    function playChainsawSound(isHitting = false) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const dur = 0.14;
+
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const filter = ac.createBiquadFilter();
+      const gain = ac.createGain();
+
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(isHitting ? 148 : 112, now);
+      osc1.frequency.linearRampToValueAtTime(isHitting ? 195 : 135, now + dur * 0.5);
+      osc1.frequency.linearRampToValueAtTime(isHitting ? 132 : 104, now + dur);
+
+      osc2.type = 'square';
+      osc2.frequency.setValueAtTime(isHitting ? 74 : 56, now);
+      osc2.frequency.linearRampToValueAtTime(isHitting ? 96 : 68, now + dur);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(isHitting ? 680 : 440, now);
+      filter.Q.setValueAtTime(2.4, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(isHitting ? 0.19 : 0.13, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur);
+      osc2.stop(now + dur);
+    }
+
     function playHitBossSound() {
       playTone(340, 0.07, 'triangle', 0.12, 170);
     }
@@ -596,7 +655,6 @@
       playTone(587, 0.08, 'sine', 0.11, 880);
     }
 
-    // 1) Bossin mörähdys, kun se ilmaantuu ekan kerran pelaajan näkyville
     function playBossGrowlSound(bossIndex = 0) {
       const ac = ensureAudio();
       if (!ac) return;
@@ -637,7 +695,6 @@
       osc1.stop(now + dur);
       osc2.stop(now + dur);
 
-      // Matala kurkkuääni / karhea suodettu kohina
       const noise = ac.createBufferSource();
       noise.buffer = getNoiseBuffer(ac);
       const nFilter = ac.createBiquadFilter();
@@ -657,7 +714,6 @@
       noise.stop(now + dur * 0.85);
     }
 
-    // 2) Ääni kun pelaaja ottaa damagea
     function playDamageSound(intensity = 1.0) {
       const ac = ensureAudio();
       if (!ac) return;
@@ -678,7 +734,6 @@
       osc.start(now);
       osc.stop(now + 0.23);
 
-      // Lyhyt iskuääni (filtered noise burst)
       const noise = ac.createBufferSource();
       noise.buffer = getNoiseBuffer(ac);
       const filter = ac.createBiquadFilter();
@@ -765,6 +820,27 @@
       [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
     ];
+
+    const mmScale = 4;
+    const minimapBg = document.createElement('canvas');
+    minimapBg.width = MAP_SIZE * mmScale + 6;
+    minimapBg.height = MAP_SIZE * mmScale + 6;
+    (function buildMinimapBg() {
+      const mctx = minimapBg.getContext('2d');
+      mctx.fillStyle = 'rgba(10, 6, 9, 0.84)';
+      mctx.fillRect(0, 0, minimapBg.width, minimapBg.height);
+      mctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+      mctx.lineWidth = 1;
+      mctx.strokeRect(0.5, 0.5, minimapBg.width - 1, minimapBg.height - 1);
+      mctx.fillStyle = '#881337';
+      for (let r = 0; r < MAP_SIZE; r++) {
+        for (let c = 0; c < MAP_SIZE; c++) {
+          if (WORLD_MAP[r][c] > 0) {
+            mctx.fillRect(3 + c * mmScale, 3 + r * mmScale, mmScale, mmScale);
+          }
+        }
+      }
+    })();
 
     const BOSS_SPAWNS = [
       { x: 3.5, y: 3.5 },
@@ -873,8 +949,9 @@
 
     // --- PELITILA ---
     const WEAPONS = {
-      1: { name: 'HAGEL', label: 'Hagelbössa', cooldown: 0.42, ammoCost: 1, dmgMin: 42, dmgMax: 58, color: '#fbbf24' },
-      2: { name: 'PLASMA', label: 'Plasmagevär', cooldown: 0.24, ammoCost: 1, dmgMin: 26, dmgMax: 36, color: '#38bdf8' }
+      1: { name: 'HAGEL', label: 'Hagelgevär', cooldown: 0.42, ammoCost: 1, dmgMin: 42, dmgMax: 58, color: '#fbbf24' },
+      2: { name: 'PLASMA', label: 'Plasmagevär', cooldown: 0.24, ammoCost: 1, dmgMin: 26, dmgMax: 36, color: '#38bdf8' },
+      3: { name: 'MOTORSÅG', label: 'Motorsåg', cooldown: 0.12, ammoCost: 0, dmgMin: 16, dmgMax: 24, color: '#fb7185' }
     };
 
     let player = {
@@ -892,13 +969,14 @@
     let bosses = [];
     let fireballs = [];
     let pickups = [];
-    let zBuffer = new Array(W);
     let keys = {};
     let wave = 1;
     let sealedCount = 0;
     let reviveCount = 0;
     let weaponKick = 0;
     let muzzleFlash = 0;
+    let chainsawThrust = 0;
+    let chainsawSparkTimer = 0;
     let damageFlash = 0;
     let screenShake = 0;
     let running = false;
@@ -913,17 +991,41 @@
       if (!WEAPONS[id]) return;
       player.weaponId = id;
       updateHud();
-      playTone(id === 2 ? 740 : 320, 0.06, 'triangle', 0.08);
+      if (id === 3) {
+        playChainsawSound(false);
+      } else {
+        playTone(id === 2 ? 740 : 320, 0.06, 'square', 0.08);
+      }
     }
 
     function cycleWeapon() {
-      selectWeapon(player.weaponId === 1 ? 2 : 1);
+      const nextId = player.weaponId === 1 ? 2 : (player.weaponId === 2 ? 3 : 1);
+      selectWeapon(nextId);
     }
 
+    // Epäonnistuneet sanat saavat hieman suuremman painoarvon uudelleenarvonnassa
     function pickUniqueVocab(usedIds) {
       const candidates = HARD_VOCAB_POOL.filter(v => !usedIds.has(v.id));
       const pool = candidates.length > 0 ? candidates : HARD_VOCAB_POOL;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+      let totalWeight = 0;
+      const weights = pool.map(v => {
+        const wrongCount = Math.max(0, Number(appState.progress?.[v.id]?.wrong) || 0);
+        const w = 1 + wrongCount * 0.65;
+        totalWeight += w;
+        return w;
+      });
+
+      let r = Math.random() * totalWeight;
+      let chosen = pool[pool.length - 1];
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          chosen = pool[i];
+          break;
+        }
+      }
+
       usedIds.add(chosen.id);
       return chosen;
     }
@@ -974,9 +1076,9 @@
     function updateHud() {
       const wpn = WEAPONS[player.weaponId] || WEAPONS[1];
       document.getElementById('hud-hp').textContent = `${Math.max(0, Math.round(player.hp))}%`;
-      document.getElementById('hud-ammo').textContent = player.ammo;
+      document.getElementById('hud-ammo').textContent = player.weaponId === 3 ? '∞' : player.ammo;
       document.getElementById('hud-weapon').textContent = wpn.name;
-      document.getElementById('weapon-btn').textContent = `Vapen: ${wpn.label} [1/2]`;
+      document.getElementById('weapon-btn').textContent = `Vapen: ${wpn.label} [1/2/3]`;
       document.getElementById('hud-bosses').textContent = `${sealedCount} / ${bosses.length}`;
       document.getElementById('hud-wave').textContent = wave;
       document.getElementById('hud-revives').textContent = reviveCount;
@@ -985,6 +1087,7 @@
     function startDoomGame() {
       ensureAudio();
       meleeDamageSoundCooldown = 0;
+      chainsawSoundCooldown = 0;
       player = {
         x: 12.0,
         y: 12.0,
@@ -999,6 +1102,7 @@
       reviveCount = 0;
       challengeCooldown = 0;
       activeSealBoss = null;
+      ignoreSpaceUntilRelease = false;
       document.getElementById('seal-overlay').classList.remove('active');
       document.getElementById('screen-overlay').classList.add('hidden');
       initWave(1);
@@ -1008,12 +1112,14 @@
     }
 
     function rotatePlayer(angle) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
       const oldDirX = player.dirX;
-      player.dirX = player.dirX * Math.cos(angle) - player.dirY * Math.sin(angle);
-      player.dirY = oldDirX * Math.sin(angle) + player.dirY * Math.cos(angle);
+      player.dirX = player.dirX * cos - player.dirY * sin;
+      player.dirY = oldDirX * sin + player.dirY * cos;
       const oldPlaneX = player.planeX;
-      player.planeX = player.planeX * Math.cos(angle) - player.planeY * Math.sin(angle);
-      player.planeY = oldPlaneX * Math.sin(angle) + player.planeY * Math.cos(angle);
+      player.planeX = player.planeX * cos - player.planeY * sin;
+      player.planeY = oldPlaneX * sin + player.planeY * cos;
     }
 
     function canWalkTo(nx, ny) {
@@ -1047,10 +1153,73 @@
       return true;
     }
 
+    function findTargetBoss(maxRange, hitConeMultiplier) {
+      let bestBoss = null;
+      let bestDist = Infinity;
+      const invDet = 1.0 / (player.planeX * player.dirY - player.dirX * player.planeY);
+
+      for (const b of bosses) {
+        if (b.sealed || b.hp <= 0) continue;
+        const dx = b.x - player.x;
+        const dy = b.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRange) continue;
+
+        const transformX = invDet * (player.dirY * dx - player.dirX * dy);
+        const transformY = invDet * (-player.planeY * dx + player.planeX * dy);
+
+        if (transformY <= 0.15) continue;
+        const screenX = (W / 2) * (1 + transformX / transformY);
+        const hitRadius = Math.max(32, (H / transformY) * hitConeMultiplier);
+
+        if (Math.abs(screenX - W / 2) <= hitRadius && hasLineOfSight(player.x, player.y, b.x, b.y)) {
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestBoss = b;
+          }
+        }
+      }
+      return bestBoss;
+    }
+
+    function applyBossDamage(boss, dmg) {
+      boss.hp = Math.max(0, boss.hp - dmg);
+      boss.hitFlash = 1.0;
+      playHitBossSound();
+
+      if (boss.hp === 0) {
+        if (challengeCooldown > 0) {
+          boss.hp = 15;
+        } else {
+          openSealChallenge(boss);
+        }
+      }
+    }
+
     function shootWeapon() {
       if (!running || activeSealBoss || weaponKick > 0.12) return;
       const wpn = WEAPONS[player.weaponId] || WEAPONS[1];
       if (player.ammo < wpn.ammoCost) return;
+
+      if (player.weaponId === 3) {
+        weaponKick = 0.65;
+        chainsawThrust = 1.0;
+        screenShake = 0.22;
+
+        const target = findTargetBoss(2.25, 0.36);
+        if (chainsawSoundCooldown <= 0) {
+          playChainsawSound(Boolean(target));
+          chainsawSoundCooldown = 0.13;
+        }
+
+        if (target) {
+          chainsawSparkTimer = 0.18;
+          screenShake = 0.34;
+          const dmg = wpn.dmgMin + Math.floor(Math.random() * (wpn.dmgMax - wpn.dmgMin + 1));
+          applyBossDamage(target, dmg);
+        }
+        return;
+      }
 
       player.ammo -= wpn.ammoCost;
       weaponKick = 1.0;
@@ -1064,51 +1233,22 @@
       }
       updateHud();
 
-      let bestBoss = null;
-      let bestDist = Infinity;
-
-      for (const b of bosses) {
-        if (b.sealed || b.hp <= 0) continue;
-        const dx = b.x - player.x;
-        const dy = b.y - player.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 15) continue;
-
-        const invDet = 1.0 / (player.planeX * player.dirY - player.dirX * player.planeY);
-        const transformX = invDet * (player.dirY * dx - player.dirX * dy);
-        const transformY = invDet * (-player.planeY * dx + player.planeX * dy);
-
-        if (transformY <= 0.2) continue;
-        const screenX = (W / 2) * (1 + transformX / transformY);
-        const hitRadius = Math.max(28, (H / transformY) * (player.weaponId === 1 ? 0.27 : 0.21));
-
-        if (Math.abs(screenX - W / 2) <= hitRadius && hasLineOfSight(player.x, player.y, b.x, b.y)) {
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestBoss = b;
-          }
-        }
-      }
-
+      const bestBoss = findTargetBoss(15, player.weaponId === 1 ? 0.27 : 0.21);
       if (bestBoss) {
         const dmg = wpn.dmgMin + Math.floor(Math.random() * (wpn.dmgMax - wpn.dmgMin + 1));
-        bestBoss.hp = Math.max(0, bestBoss.hp - dmg);
-        bestBoss.hitFlash = 1.0;
-        playHitBossSound();
-
-        if (bestBoss.hp === 0) {
-          if (challengeCooldown > 0) {
-            bestBoss.hp = 15;
-          } else {
-            openSealChallenge(bestBoss);
-          }
-        }
+        applyBossDamage(bestBoss, dmg);
       }
     }
 
     function openSealChallenge(boss) {
       activeSealBoss = boss;
       sealTimeLeft = SEAL_MAX_TIME;
+
+      if (keys['Space']) {
+        ignoreSpaceUntilRelease = true;
+      }
+      sealOpenedAt = performance.now();
+      keys = {};
 
       document.getElementById('seal-prompt-fi').textContent = boss.vocab.fi;
       document.getElementById('seal-hint').textContent =
@@ -1118,7 +1258,10 @@
       input.value = '';
       document.getElementById('seal-feedback').textContent = '';
       document.getElementById('seal-overlay').classList.add('active');
-      setTimeout(() => input.focus(), 30);
+      setTimeout(() => {
+        input.value = '';
+        input.focus();
+      }, 40);
     }
 
     function isForgivingMatch(userRaw, vocabEntry) {
@@ -1237,6 +1380,12 @@
       if (meleeDamageSoundCooldown > 0) {
         meleeDamageSoundCooldown = Math.max(0, meleeDamageSoundCooldown - dt);
       }
+      if (chainsawSoundCooldown > 0) {
+        chainsawSoundCooldown = Math.max(0, chainsawSoundCooldown - dt);
+      }
+      if (chainsawSparkTimer > 0) {
+        chainsawSparkTimer = Math.max(0, chainsawSparkTimer - dt);
+      }
 
       if (activeSealBoss) {
         sealTimeLeft -= dt;
@@ -1246,6 +1395,10 @@
           resurrectBoss(`TIDEN UTE! Rätt ord var "${activeSealBoss.vocab.svDisplay}" – den står upp igen!`);
         }
         return;
+      }
+
+      if (player.weaponId === 3 && keys['Space'] && weaponKick <= 0.12) {
+        shootWeapon();
       }
 
       const moveSpeed = 3.5 * dt;
@@ -1279,6 +1432,7 @@
       if (keys['KeyE'] || keys['ArrowRight']) rotatePlayer(rotSpeed);
 
       weaponKick = Math.max(0, weaponKick - dt * 3.8);
+      chainsawThrust = Math.max(0, chainsawThrust - dt * 4.2);
       muzzleFlash = Math.max(0, muzzleFlash - dt * 9.0);
       damageFlash = Math.max(0, damageFlash - dt * 2.6);
       screenShake = Math.max(0, screenShake - dt * 2.8);
@@ -1376,64 +1530,63 @@
       }
     }
 
-    function renderTexturedFloorAndCeiling() {
-      const halfH = H / 2;
+    function renderWorldToBuffer() {
+      const halfH = H >> 1;
       const rayDirX0 = player.dirX - player.planeX;
       const rayDirY0 = player.dirY - player.planeY;
       const rayDirX1 = player.dirX + player.planeX;
       const rayDirY1 = player.dirY + player.planeY;
       const posZ = 0.5 * H;
+      const invW = 1 / W;
+      const stepDX = (rayDirX1 - rayDirX0) * invW;
+      const stepDY = (rayDirY1 - rayDirY0) * invW;
 
-      for (let y = 0; y < H; y++) {
-        const isFloor = y > halfH;
-        const p = isFloor ? (y - halfH) : (halfH - y);
-        if (p === 0) continue;
+      for (let y = 0; y < halfH; y++) {
+        const p = halfH - y;
         const rowDistance = posZ / p;
-        const shade = Math.max(0.16, Math.min(1, 1 - rowDistance / 15));
+        let shade = 1 - rowDistance / 15;
+        if (shade < 0.16) shade = 0.16;
+        else if (shade > 1) shade = 1;
 
-        const floorStepX = rowDistance * (rayDirX1 - rayDirX0) / W;
-        const floorStepY = rowDistance * (rayDirY1 - rayDirY0) / W;
+        const r = (24 * shade) | 0;
+        const g = (11 * shade) | 0;
+        const b = (18 * shade) | 0;
+        const packed = 0xFF000000 | (b << 16) | (g << 8) | r;
+        const rowStart = y * W;
+        frameBuf32.fill(packed, rowStart, rowStart + W);
+      }
 
+      frameBuf32.fill(0xFF060405, halfH * W, (halfH + 1) * W);
+      for (let y = halfH + 1; y < H; y++) {
+        const p = y - halfH;
+        const rowDistance = posZ / p;
+        let shade = 1 - rowDistance / 15;
+        if (shade < 0.16) shade = 0.16;
+        else if (shade > 1) shade = 1;
+
+        const floorStepX = rowDistance * stepDX;
+        const floorStepY = rowDistance * stepDY;
         let floorX = player.x + rowDistance * rayDirX0;
         let floorY = player.y + rowDistance * rayDirY0;
+        let pIdx = y * W;
 
         for (let x = 0; x < W; x++) {
-          const tx = Math.floor((floorX - Math.floor(floorX)) * TEX_SIZE) & (TEX_SIZE - 1);
-          const ty = Math.floor((floorY - Math.floor(floorY)) * TEX_SIZE) & (TEX_SIZE - 1);
-          const tIdx = (ty * TEX_SIZE + tx) * 4;
-          const pIdx = (y * W + x) * 4;
+          const tx = ((floorX * TEX_SIZE) | 0) & (TEX_SIZE - 1);
+          const ty = ((floorY * TEX_SIZE) | 0) & (TEX_SIZE - 1);
+          const tIdx = ((ty << 6) + tx) << 2;
 
-          if (isFloor) {
-            frameBuf[pIdx] = Math.floor(FLOOR_TEXTURE[tIdx] * shade);
-            frameBuf[pIdx + 1] = Math.floor(FLOOR_TEXTURE[tIdx + 1] * shade);
-            frameBuf[pIdx + 2] = Math.floor(FLOOR_TEXTURE[tIdx + 2] * shade);
-          } else {
-            frameBuf[pIdx] = Math.floor(24 * shade);
-            frameBuf[pIdx + 1] = Math.floor(11 * shade);
-            frameBuf[pIdx + 2] = Math.floor(18 * shade);
-          }
-          frameBuf[pIdx + 3] = 255;
+          const r = (FLOOR_TEXTURE[tIdx] * shade) | 0;
+          const g = (FLOOR_TEXTURE[tIdx + 1] * shade) | 0;
+          const b = (FLOOR_TEXTURE[tIdx + 2] * shade) | 0;
+          frameBuf32[pIdx++] = 0xFF000000 | (b << 16) | (g << 8) | r;
 
           floorX += floorStepX;
           floorY += floorStepY;
         }
       }
 
-      ctx.putImageData(frameImg, 0, 0);
-    }
-
-    function renderScene() {
-      ctx.save();
-      if (screenShake > 0.01) {
-        const sx = (Math.random() - 0.5) * 10 * screenShake;
-        const sy = (Math.random() - 0.5) * 10 * screenShake;
-        ctx.translate(sx, sy);
-      }
-
-      renderTexturedFloorAndCeiling();
-
       for (let x = 0; x < W; x++) {
-        const cameraX = (2 * x) / W - 1;
+        const cameraX = (2 * x) * invW - 1;
         const rayDirX = player.dirX + player.planeX * cameraX;
         const rayDirY = player.dirY + player.planeY * cameraX;
 
@@ -1471,38 +1624,200 @@
             mapY += stepY;
             side = 1;
           }
-          if (WORLD_MAP[mapY] && WORLD_MAP[mapY][mapX] > 0) {
-            hit = WORLD_MAP[mapY][mapX];
+          const row = WORLD_MAP[mapY];
+          if (row && row[mapX] > 0) {
+            hit = row[mapX];
           }
         }
 
         const perpWallDist = Math.max(0.05, side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY));
         zBuffer[x] = perpWallDist;
 
-        const lineHeight = Math.floor(H / perpWallDist);
-        const drawStart = Math.max(0, Math.floor(-lineHeight / 2 + H / 2));
-        const drawEnd = Math.min(H - 1, Math.floor(lineHeight / 2 + H / 2));
+        const lineHeight = (H / perpWallDist) | 0;
+        let drawStart = (-lineHeight >> 1) + halfH;
+        if (drawStart < 0) drawStart = 0;
+        let drawEnd = (lineHeight >> 1) + halfH;
+        if (drawEnd >= H) drawEnd = H - 1;
 
         let wallX = side === 0 ? (player.y + perpWallDist * rayDirY) : (player.x + perpWallDist * rayDirX);
         wallX -= Math.floor(wallX);
-        let texX = Math.floor(wallX * TEX_SIZE);
+        let texX = (wallX * TEX_SIZE) | 0;
         if (side === 0 && rayDirX > 0) texX = TEX_SIZE - texX - 1;
         if (side === 1 && rayDirY < 0) texX = TEX_SIZE - texX - 1;
-        texX = Math.max(0, Math.min(TEX_SIZE - 1, texX));
+        if (texX < 0) texX = 0;
+        else if (texX >= TEX_SIZE) texX = TEX_SIZE - 1;
 
         const tex = WALL_TEXTURES[hit] || WALL_TEXTURES[1];
-        const shade = Math.max(0.22, Math.min(1, 1 - perpWallDist / 16)) * (side === 1 ? 0.74 : 1.0);
+        let shade = 1 - perpWallDist / 16;
+        if (shade < 0.22) shade = 0.22;
+        else if (shade > 1) shade = 1;
+        if (side === 1) shade *= 0.74;
+
         const step = TEX_SIZE / lineHeight;
-        let texPos = (drawStart - H / 2 + lineHeight / 2) * step;
+        let texPos = (drawStart - halfH + (lineHeight >> 1)) * step;
+        let pIdx = drawStart * W + x;
 
         for (let y = drawStart; y < drawEnd; y++) {
-          const texY = Math.floor(texPos) & (TEX_SIZE - 1);
+          const texY = (texPos | 0) & (TEX_SIZE - 1);
           texPos += step;
-          const idx = (texY * TEX_SIZE + texX) * 4;
-          ctx.fillStyle = `rgb(${Math.floor(tex[idx] * shade)},${Math.floor(tex[idx + 1] * shade)},${Math.floor(tex[idx + 2] * shade)})`;
-          ctx.fillRect(x, y, 1, 1);
+          const idx = ((texY << 6) + texX) << 2;
+          const r = (tex[idx] * shade) | 0;
+          const g = (tex[idx + 1] * shade) | 0;
+          const b = (tex[idx + 2] * shade) | 0;
+          frameBuf32[pIdx] = 0xFF000000 | (b << 16) | (g << 8) | r;
+          pIdx += W;
         }
       }
+
+      ctx.putImageData(frameImg, 0, 0);
+    }
+
+    function drawChainsawWeapon(gunX, gunY) {
+      const isSawing = chainsawThrust > 0.05 || (keys['Space'] && !activeSealBoss);
+      const isMoving = Boolean(keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'] || keys['ArrowUp'] || keys['ArrowDown']);
+
+      const walkBobX = isMoving ? Math.sin(animClock * 9) * 8 : 0;
+      const walkBobY = isMoving ? Math.abs(Math.cos(animClock * 9)) * 5 : 0;
+      const engineVibX = Math.sin(animClock * 48) * (isSawing ? 2.6 : 1.1);
+      const engineVibY = Math.cos(animClock * 44) * (isSawing ? 2.2 : 0.9);
+
+      const thrust = Math.sin(chainsawThrust * Math.PI);
+      const sawStrokeX = isSawing ? Math.sin(animClock * 36) * 14 - thrust * 16 : -thrust * 12;
+      const sawStrokeY = isSawing ? Math.cos(animClock * 36) * 8 - thrust * 20 : -thrust * 16;
+
+      const baseX = gunX + 26 + walkBobX + engineVibX + sawStrokeX;
+      const baseY = gunY - 34 + walkBobY + engineVibY + sawStrokeY;
+
+      const rootX = baseX + 18;
+      const rootY = baseY + 6;
+      const barLen = 58;
+      const barHalfThick = 5.5;
+      const angle = isSawing ? (-2.28 + Math.sin(animClock * 24) * 0.09) : -2.22;
+
+      const ux = Math.cos(angle);
+      const uy = Math.sin(angle);
+      const nx = -uy;
+      const ny = ux;
+
+      const tipX = rootX + ux * barLen;
+      const tipY = rootY + uy * barLen;
+
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rootX + nx * (barHalfThick + 2), rootY + ny * (barHalfThick + 2));
+      ctx.lineTo(tipX + nx * barHalfThick, tipY + ny * barHalfThick);
+      ctx.arc(tipX, tipY, barHalfThick, angle + Math.PI * 0.5, angle - Math.PI * 0.5, true);
+      ctx.lineTo(rootX - nx * (barHalfThick + 2), rootY - ny * (barHalfThick + 2));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rootX + ux * 6, rootY + uy * 6);
+      ctx.lineTo(tipX - ux * 3, tipY - uy * 3);
+      ctx.stroke();
+
+      const perimeter = barLen * 2 + Math.PI * barHalfThick;
+      const chainSpeed = isSawing ? 185 : 55;
+      const spacing = 11;
+      const toothLen = isSawing ? 4.5 : 3.5;
+      const offset = (animClock * chainSpeed) % spacing;
+
+      ctx.fillStyle = '#f8fafc';
+      for (let d = offset; d < perimeter; d += spacing) {
+        let px, py, outX, outY;
+        if (d < barLen) {
+          px = rootX + ux * d + nx * (barHalfThick + 0.5);
+          py = rootY + uy * d + ny * (barHalfThick + 0.5);
+          outX = nx;
+          outY = ny;
+        } else if (d < barLen + Math.PI * barHalfThick) {
+          const arcDist = d - barLen;
+          const a = angle + Math.PI * 0.5 - (arcDist / barHalfThick);
+          outX = Math.cos(a);
+          outY = Math.sin(a);
+          px = tipX + outX * (barHalfThick + 0.5);
+          py = tipY + outY * (barHalfThick + 0.5);
+        } else {
+          const backDist = d - (barLen + Math.PI * barHalfThick);
+          px = tipX - ux * backDist - nx * (barHalfThick + 0.5);
+          py = tipY - uy * backDist - ny * (barHalfThick + 0.5);
+          outX = -nx;
+          outY = -ny;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(px - ux * 2, py - uy * 2);
+        ctx.lineTo(px + outX * toothLen, py + outY * toothLen);
+        ctx.lineTo(px + ux * 2, py + uy * 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#090507';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(baseX, baseY, 48, 38, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(baseX + 4, baseY + 3, 34, 9);
+      ctx.fillStyle = '#1e293b';
+      for (let r = 0; r < 3; r++) {
+        ctx.fillRect(baseX + 8 + r * 9, baseY + 17, 5, 13);
+      }
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(baseX + 6, baseY + 18);
+      ctx.lineTo(baseX - 8, baseY + 4);
+      ctx.lineTo(baseX + 26, baseY - 6);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(baseX + 44, baseY + 6, 12, 34);
+      ctx.strokeStyle = '#090507';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(baseX + 44, baseY + 6, 12, 34);
+
+      if (chainsawSparkTimer > 0) {
+        const sparkOriginX = tipX + ux * 4;
+        const sparkOriginY = tipY + uy * 4;
+
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(sparkOriginX, sparkOriginY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let s = 0; s < 8; s++) {
+          const ang = (Math.PI * 2 * s) / 8 + animClock * 19;
+          const dist = 6 + Math.random() * 20;
+          const sx = sparkOriginX + Math.cos(ang) * dist;
+          const sy = sparkOriginY + Math.sin(ang) * dist;
+          ctx.fillStyle = s % 2 === 0 ? '#fde047' : '#fb923c';
+          ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        }
+      }
+    }
+
+    function renderScene() {
+      ctx.save();
+      if (screenShake > 0.01) {
+        const sx = (Math.random() - 0.5) * 10 * screenShake;
+        const sy = (Math.random() - 0.5) * 10 * screenShake;
+        ctx.translate(sx, sy);
+      }
+
+      renderWorldToBuffer();
 
       const sprites = [];
       for (const p of pickups) {
@@ -1640,26 +1955,13 @@
         }
       }
 
-      const mmScale = 4;
       const mmX = W - MAP_SIZE * mmScale - 12;
       const mmY = 12;
-      ctx.fillStyle = 'rgba(10, 6, 9, 0.84)';
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
-      ctx.lineWidth = 1;
-      ctx.fillRect(mmX - 3, mmY - 3, MAP_SIZE * mmScale + 6, MAP_SIZE * mmScale + 6);
-      ctx.strokeRect(mmX - 3, mmY - 3, MAP_SIZE * mmScale + 6, MAP_SIZE * mmScale + 6);
+      ctx.drawImage(minimapBg, mmX - 3, mmY - 3);
 
-      for (let r = 0; r < MAP_SIZE; r++) {
-        for (let c = 0; c < MAP_SIZE; c++) {
-          if (WORLD_MAP[r][c] > 0) {
-            ctx.fillStyle = '#881337';
-            ctx.fillRect(mmX + c * mmScale, mmY + r * mmScale, mmScale, mmScale);
-          }
-        }
-      }
+      ctx.fillStyle = '#fbbf24';
       for (const b of bosses) {
         if (!b.sealed) {
-          ctx.fillStyle = '#fbbf24';
           ctx.fillRect(mmX + b.x * mmScale - 2, mmY + b.y * mmScale - 2, 4, 4);
         }
       }
@@ -1683,11 +1985,11 @@
       ctx.lineTo(W / 2, H / 2 + 11);
       ctx.stroke();
 
-      const kickY = Math.sin(weaponKick * Math.PI) * 26;
+      const kickY = player.weaponId === 3 ? 0 : Math.sin(weaponKick * Math.PI) * 26;
       const gunX = W / 2 - 42;
       const gunY = H - 90 + kickY;
 
-      if (muzzleFlash > 0.1) {
+      if (muzzleFlash > 0.1 && player.weaponId !== 3) {
         ctx.fillStyle = player.weaponId === 2 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(251, 191, 36, 0.88)';
         ctx.beginPath();
         ctx.arc(W / 2, gunY - 8, 30 * muzzleFlash, 0, Math.PI * 2);
@@ -1702,7 +2004,7 @@
         ctx.fillRect(gunX + 18, gunY + 46, 44, 46);
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(gunX + 38, gunY + 12, 4, 28);
-      } else {
+      } else if (player.weaponId === 2) {
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(gunX + 20, gunY - 6, 40, 96);
         ctx.fillStyle = '#0284c7';
@@ -1710,6 +2012,8 @@
         ctx.fillRect(gunX + 48, gunY - 12, 6, 68);
         ctx.fillStyle = '#38bdf8';
         ctx.fillRect(gunX + 36, gunY + 6, 8, 42);
+      } else {
+        drawChainsawWeapon(gunX, gunY);
       }
 
       if (damageFlash > 0.05) {
@@ -1730,6 +2034,26 @@
       requestAnimationFrame(gameLoop);
     }
 
+    const sealInputEl = document.getElementById('seal-input');
+    sealInputEl.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        if (ignoreSpaceUntilRelease || e.repeat || (performance.now() - sealOpenedAt) < 350) {
+          e.preventDefault();
+          return;
+        }
+        const val = sealInputEl.value;
+        if (val.length === 0 || val.endsWith(' ')) {
+          e.preventDefault();
+        }
+      }
+    });
+
+    sealInputEl.addEventListener('input', () => {
+      if (sealInputEl.value.startsWith(' ')) {
+        sealInputEl.value = sealInputEl.value.replace(/^\s+/, '');
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (activeSealBoss) return;
       keys[e.code] = true;
@@ -1737,6 +2061,8 @@
         selectWeapon(1);
       } else if (e.code === 'Digit2') {
         selectWeapon(2);
+      } else if (e.code === 'Digit3') {
+        selectWeapon(3);
       } else if (e.code === 'Space') {
         e.preventDefault();
         shootWeapon();
@@ -1745,6 +2071,9 @@
 
     document.addEventListener('keyup', (e) => {
       keys[e.code] = false;
+      if (e.code === 'Space') {
+        ignoreSpaceUntilRelease = false;
+      }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
