@@ -12648,13 +12648,7 @@ const INITIAL_VOCAB = [
     "note": "",
     "kind": "phrase"
   },
-  {
-    "id": "v1828",
-    "sv": "Till Sverige - varför inte?",
-    "fi": "Ruotsiin - miksi ei?",
-    "note": "",
-    "kind": "phrase"
-  },
+
   {
     "id": "v1829",
     "sv": "till Sverige",
