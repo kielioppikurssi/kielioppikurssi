@@ -11866,7 +11866,7 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v1716",
-    "sv": "storslagen, -t, -na",
+    "sv": "storslagen, storslaget, storslagna",
     "fi": "suurenmoinen",
     "note": "",
     "kind": "word"
@@ -14206,7 +14206,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v2052",
     "sv": "åldras, åldras, åldrades, åldrats",
-    "fi": "vanhentua",
+    "fi": "ikääntyä",
     "note": "taivutus I",
     "kind": "word"
   },
@@ -15407,5 +15407,39 @@ const INITIAL_VOCAB = [
     "note": "",
     "kind": "word"
   },
-
+  {
+    "id": "v2226",
+    "sv": "rinnande vatten",
+    "fi": "juokseva vesi",
+    "note": "",
+    "kind": "phrase"
+  },
+    {
+    "id": "v2227",
+    "sv": "titta snett på någon",
+    "fi": "katsoa jotakuta kieroon",
+    "note": "",
+    "kind": "phrase"
+  },
+    {
+    "id": "v2228",
+    "sv": "skjuta med gevär",
+    "fi": "ampua kiväärillä",
+    "note": "IV-taivutus",
+    "kind": "phrase"
+  },
+    {
+    "id": "v2229",
+    "sv": "ett gevär, geväret, gevär, gevären 5",
+    "fi": "kivääri",
+    "note": "",
+    "kind": "word"
+  },
+  {
+    "id": "v2230",
+    "sv": "en hagelbössa, -bössan, -bössor, -bössorna 1",
+    "fi": "haulikko",
+    "note": "",
+    "kind": "word"
+  },
 ];
