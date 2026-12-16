@@ -3832,7 +3832,7 @@ const INITIAL_VOCAB = [
     "id": "v549",
     "sv": "trösta, tröstar, tröstade, tröstat",
     "fi": "lohduttaa",
-    "note": "taivutus I",
+    "note": "älä sekoita englannin to trust sanaan; taivutus I",
     "kind": "word"
   },
   {
@@ -4301,7 +4301,7 @@ const INITIAL_VOCAB = [
     "id": "v616",
     "sv": "ett alternativ, alternativet, alternativ, alternativen 5",
     "fi": "vaihtoehto",
-    "note": "",
+    "note": "huomaa ett-suku",
     "kind": "word"
   },
   {
@@ -4810,21 +4810,14 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v690",
-    "sv": "ett löfte",
+    "sv": "ett löfte, löftet, löften, löftena 4",
     "fi": "lupaus",
     "note": "",
     "kind": "word"
   },
   {
     "id": "v691",
-    "sv": "ett lösenord",
-    "fi": "salasana",
-    "note": "",
-    "kind": "word"
-  },
-  {
-    "id": "v692",
-    "sv": "ett lösenord, -et, -, -en 5",
+    "sv": "ett lösenord, -ordet, -ord, -orden 5",
     "fi": "salasana",
     "note": "",
     "kind": "word"
@@ -4873,28 +4866,22 @@ const INITIAL_VOCAB = [
   },
   {
     "id": "v699",
-    "sv": "ett missförstånd",
+    "sv": "ett missförstånd, missförståndet",
     "fi": "väärinkäsitys, -ymmärrys",
     "note": "",
     "kind": "word"
   },
-  {
-    "id": "v700",
-    "sv": "ett misstag",
-    "fi": "virhe",
-    "note": "",
-    "kind": "word"
-  },
+
   {
     "id": "v701",
-    "sv": "ett misstag, misstaget, misstag, misstagen",
+    "sv": "ett misstag, misstaget, misstag, misstagen 5",
     "fi": "virhe, erehdys",
     "note": "",
     "kind": "word"
   },
   {
     "id": "v702",
-    "sv": "ett missöde",
+    "sv": "ett missöde, -ödet",
     "fi": "vahinko, onnettomuus, vaurio",
     "note": "",
     "kind": "word"
@@ -15441,5 +15428,26 @@ const INITIAL_VOCAB = [
     "fi": "haulikko",
     "note": "",
     "kind": "word"
+  },
+      {
+    "id": "v2231",
+    "sv": "ett lov, lovet, lov, loven 5",
+    "fi": "loma, lupa",
+    "note": "",
+    "kind": "word"
+  },
+     {
+    "id": "v2232",
+    "sv": "lova, lovar, lovade, lovat",
+    "fi": "luvata",
+    "note": "",
+    "kind": "word"
+  },
+{
+    "id": "v2233",
+    "sv": "på en öde ö",
+    "fi": "autiosaarella",
+    "note": "",
+    "kind": "phrase"
   },
 ];
