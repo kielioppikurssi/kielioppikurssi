@@ -1539,6 +1539,8 @@
     <button class="nav-btn" data-tab="smart" onclick="switchTab('smart')">🧠 Älytreeni <span class="web1-only web1-new-tag">NYTT!</span></button>
     <button class="nav-btn" data-tab="flashcards" onclick="switchTab('flashcards')">🗂️ Kääntökortit</button>
     <button class="nav-btn" data-tab="grammar" onclick="switchTab('grammar')">📐 En / ett -harjoitus</button>
+    <a href="pystyristikko.html" class="nav-btn" style="text-decoration:none;">↕️ Korsord</a>
+
     <button class="nav-btn" data-tab="arcade" onclick="switchTab('arcade')">⚡ 60s pikahaaste <span class="web1-only web1-new-tag">VAUDE!</span></button>
     <a href="fiskespelet.html" class="nav-btn" style="text-decoration:none;">🎣 Fiskespelet <span class="web1-only web1-new-tag">NYTT!</span></a>
       <a href="julklappsspelet.html" class="nav-btn" style="text-decoration:none;">🎅 Julklappsspelet <span class="web1-only web1-new-tag">GOD JUL OCH GOTT NYTT ÅR!</span></a>
@@ -2095,6 +2097,15 @@ function renderHome() {
             <div class="mode-desc">Harjoittele substantiivien sukuja (en vai ett) ja päätä kumpi artikkeli kuuluu sanan eteen.</div>
           </div>
           <span class="mode-tag">Substantiivit</span>
+        </div>
+
+                <div class="mode-card" onclick="switchTab('grammar')">
+          <div>
+            <div class="mode-icon">↕️</div>
+            <div class="mode-title">Korsord</div>
+            <div class="mode-desc">Täytä sanastoristikoita suomenkielisten vihjeiden mukaan</div>
+          </div>
+          <span class="mode-tag">Ristikko</span>
         </div>
 
         <div class="mode-card" onclick="switchTab('arcade')">
