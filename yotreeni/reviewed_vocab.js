@@ -10615,7 +10615,7 @@ const INITIAL_VOCAB = [
   {
     "id": "v1539",
     "sv": "på påsken",
-    "fi": "pääsiäisena",
+    "fi": "pääsiäisenä",
     "note": "",
     "kind": "phrase"
   },
