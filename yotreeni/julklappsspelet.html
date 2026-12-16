@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julklappsspelet – YO-ruotsin joulusanasto</title>
+  <style>
+    :root {
+      --bg: #0b1d26;
+      --surface: #122c38;
+      --surface-2: #1b3f4f;
+      --text: #f8fafc;
+      --muted: #bae6fd;
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --primary-text: #ffffff;
+      --secondary: #fbbf24;
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.18);
+      --bad: #f43f5e;
+      --bad-soft: rgba(244, 63, 94, 0.18);
+      --border: rgba(186, 230, 253, 0.25);
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #133140 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    header {
+      background: rgba(11, 29, 38, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--secondary);
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .xp-wrap {
+      width: 78px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #fbbf24, #22c55e);
+      transition: width 0.35s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--secondary);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .btn-warn {
+      background: var(--secondary);
+      color: #0f172a;
+      border-color: var(--secondary);
+    }
+
+    .btn-danger {
+      background: var(--bad);
+      color: #ffffff;
+      border-color: var(--bad);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 16px auto 28px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .setup-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 410px;
+      max-height: 620px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      background: #071923;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tray-bar {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tray-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      align-items: center;
+    }
+
+    .caught-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 29, 38, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .caught-stars {
+      color: #facc15;
+      letter-spacing: 0.04em;
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 14, 20, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 2px solid var(--secondary);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.18s ease;
+    }
+
+    .modal-card.gameover-card {
+      border-color: var(--bad);
+      background: linear-gradient(180deg, #3b0a18 0%, #122c38 100%);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .star-badge {
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .quiz-word {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin: 6px 0 4px;
+      color: #ffffff;
+    }
+
+    .quiz-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--secondary);
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .quiz-opt.correct {
+      background: var(--ok-soft) !important;
+      border-color: var(--ok) !important;
+      color: #bbf7d0 !important;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--bad-soft) !important;
+      border-color: var(--bad) !important;
+      color: #fecaca !important;
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      min-height: 24px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-num {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--secondary);
+    }
+
+    .summary-lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="yo.html" class="back-link" title="Palaa pääsivulle">← Pääsivulle</a>
+      <div class="brand-title">
+        <span class="brand-badge">JULKLAPPSSPELET</span>
+        <span>🎅 YO-ruotsin joululahjajahti</span>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-pill" title="Pääsivun taso ja XP">
+        ⭐ Taso <span id="hud-level">1</span>
+        <div class="xp-wrap"><div class="xp-fill" id="hud-xp-bar"></div></div>
+        <span id="hud-xp-text">0 XP</span>
+      </div>
+      <div class="hud-pill" title="Hallitut sanat (tähtitaso 3–5)">
+        🏆 Hallitut: <span id="hud-mastered">0</span>/<span id="hud-total">0</span>
+      </div>
+      <div class="hud-pill">⏱️ <span id="hud-time">75</span>s</div>
+      <div class="hud-pill">🎁 <span id="hud-score">0</span> p</div>
+      <button type="button" class="btn btn-sm btn-warn" id="btn-restart" onclick="startNewRound()">↻ Uusi kierros</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="setup-bar">
+    <div class="setup-group">
+      <label for="filter-select" style="font-size:0.86rem; font-weight:700; color:var(--muted);">🎄 Sanastojoukko:</label>
+      <select id="filter-select" onchange="changeFilterMode(this.value)">
+        <option value="all">Kaikki YO-sanat ja fraasit</option>
+        <option value="due">⏰ Kerrattavat nyt</option>
+        <option value="hard">⚠️ Vaikeat sanat</option>
+        <option value="new">🌱 Uudet sanat</option>
+        <option value="word">Yksittäiset sanat</option>
+        <option value="phrase">YO-fraasit ja lauseet</option>
+        <option value="en_ett">Substantiivit (en / ett)</option>
+      </select>
+    </div>
+    <div style="font-size:0.84rem; color:var(--muted);">
+      Lahja-XP kasvattaa pääsivun tasoa • Oikea vastaus nostaa sanan tähtitasoa (1–5★)
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+    </div>
+
+    <div class="tray-bar">
+      <div class="tray-header">
+        <span> sack / Jultomtens säkki &amp; päivittyneet tähtitasot</span>
+        <span id="tray-count">0 julklappia</span>
+      </div>
+      <div class="tray-items" id="caught-tray">
+        <span style="font-size:0.82rem; color:var(--muted);">Heitä säkki tai koukku kohti julklappia ja vastaa oikein – sana sujahtaa säkkiin ja saa tähden!</span>
+      </div>
+    </div>
+
+    <div class="controls-hint">
+      <span><strong>Ohjaus:</strong> <strong>← / →</strong> tai <strong>A / D</strong> liikuttaa jultomtenia • <strong>↓ / S / Välilyönti / Klikkaus</strong> heittää noutokoukun</span>
+      <span>🏆 Ennätys: <strong id="best-score">0</strong> p</span>
+    </div>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card" id="modal-content"></div>
+</div>
+
+<script src="reviewed_vocab.js"></script>
+<script>
+const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+const REVIEW_INTERVALS_MS = [
+  0,
+  10 * 60000,
+  12 * 3600000,
+  2 * 86400000,
+  5 * 86400000,
+  14 * 86400000
+];
+
+const TOMTEN_QUOTES_CATCH = [
+  'God jul! Den julklappen sitter som en smäck i säcken!',
+  'Fantastiskt! Vilken fin julklapp till samlingen!',
+  'Jättebra jobbat! Svenskan lyser som en julstjärna!'
+];
+
+const TOMTEN_QUOTES_MISS = [
+  'Oj då, den gled ur säcken! Vi tar nästa julklapp.',
+  'Nästan! Håll ett öga på ordet till nästa kast.'
+];
+
+let VOCAB = [];
+let appState = {
+  xp: 0,
+  streak: 1,
+  lastActiveDate: new Date().toDateString(),
+  filterMode: 'all',
+  progress: {},
+  bestFishScore: 0
+};
+
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+const SKY_FLOOR_Y = 128;
+const TOMTEN_Y = SKY_FLOOR_Y - 12;
+
+const keys = { left: false, right: false };
+
+const game = {
+  running: false,
+  paused: false,
+  timeLeft: 75,
+  score: 0,
+  caughtCount: 0,
+  roundXpEarned: 0,
+  roundStarsGained: 0,
+  tomtenX: W / 2,
+  hook: {
+    state: 'idle',
+    x: W / 2,
+    y: TOMTEN_Y + 24,
+    length: 24,
+    maxLength: H - SKY_FLOOR_Y - 36,
+    hookedGift: null
+  },
+  gifts: [],
+  snowflakes: [],
+  floatingTexts: [],
+  caughtList: [],
+  speechBubble: null,
+  lastFrameTime: 0,
+  timerAccumulator: 0,
+  spawnAccumulator: 0,
+  bobPhase: 0,
+  quizOpenedAt: 0,
+  monsterTriggered: false,
+  monsterAnim: null
+};
+
+const fnSignatures = new Map();
+
+function registerFnGuard(name, fn) {
+  fnSignatures.set(name, String(fn));
+}
+
+function areCoreFnsIntact() {
+  const checks = [
+    ['startNewRound', window.startNewRound],
+    ['castHook', window.castHook],
+    ['stepGame', window.stepGame],
+    ['openQuizForGift', window.openQuizForGift],
+    ['resolveQuizAnswer', window.resolveQuizAnswer],
+    ['finishRound', window.finishRound]
+  ];
+  for (const [name, fn] of checks) {
+    const expected = fnSignatures.get(name);
+    if (typeof fn !== 'function' || !expected || String(fn) !== expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function checkAutoPlayTampering(reasonEvent = null) {
+  if (game.monsterTriggered || !game.running) return false;
+
+  if (reasonEvent && reasonEvent.isTrusted === false) {
+    triggerKrampusEasterEgg('Automaattinen klikkaus havaittu');
+    return true;
+  }
+
+  if (!areCoreFnsIntact()) {
+    triggerKrampusEasterEgg('Koodia muokattu kesken pelin');
+    return true;
+  }
+
+  if (!Number.isFinite(game.timeLeft) || game.timeLeft > 76 || game.score < 0 || game.caughtCount > 45) {
+    triggerKrampusEasterEgg('Pelitilaa muokattu');
+    return true;
+  }
+
+  return false;
+}
+
+function triggerKrampusEasterEgg(reasonText = 'Auto-play havaittu') {
+  if (game.monsterTriggered) return;
+  game.monsterTriggered = true;
+  game.running = false;
+  game.paused = true;
+  clearInterval(window._gameLoop);
+  document.getElementById('modal-backdrop').classList.remove('open');
+
+  game.monsterAnim = {
+    x: game.tomtenX,
+    y: H + 260,
+    targetY: TOMTEN_Y - 10,
+    jawOpen: 1,
+    eaten: false,
+    shake: 18,
+    doneTimer: 0
+  };
+
+  let lastAnim = performance.now();
+  const animInterval = setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastAnim) / 1000);
+    lastAnim = now;
+
+    const m = game.monsterAnim;
+    m.x += (game.tomtenX - m.x) * Math.min(1, dt * 6);
+
+    if (!m.eaten) {
+      m.y -= 690 * dt;
+      m.jawOpen = 0.65 + Math.sin(now * 0.025) * 0.35;
+      if (Math.random() < 0.75) {
+        game.snowflakes.push({
+          x: m.x + (Math.random() - 0.5) * 150,
+          y: m.y - 40,
+          r: 3 + Math.random() * 5,
+          vy: -80 - Math.random() * 80,
+          drift: (Math.random() - 0.5) * 40
+        });
+      }
+      if (m.y <= m.targetY) {
+        m.y = m.targetY;
+        m.eaten = true;
+        m.jawOpen = 0.08;
+        m.shake = 26;
+        game.speechBubble = {
+          text: 'HAPS! Talvimyrskystä syöksyi valtava JULREN ja nappasi Jultomtenin!',
+          timer: 9999
+        };
+      }
+    } else {
+      m.jawOpen = Math.max(0.05, m.jawOpen - dt * 0.4);
+      m.shake = Math.max(0, m.shake - dt * 36);
+      m.doneTimer += dt;
+    }
+
+    renderScene();
+    drawGiantWinterBeast(m);
+
+    if (m.eaten && m.doneTimer >= 1.35) {
+      clearInterval(animInterval);
+      showEasterEggGameOver(reasonText);
+    }
+  }, 16);
+}
+
+function drawGiantWinterBeast(m) {
+  ctx.save();
+  if (m.shake > 0) {
+    ctx.translate(
+      (Math.random() - 0.5) * m.shake,
+      (Math.random() - 0.5) * m.shake
+    );
+  }
+
+  ctx.save();
+  ctx.translate(m.x, m.y);
+
+  // Jättimäinen talvipeto
+  const bodyGrad = ctx.createLinearGradient(0, -160, 0, 220);
+  bodyGrad.addColorStop(0, '#7f1d1d');
+  bodyGrad.addColorStop(0.55, '#450a0a');
+  bodyGrad.addColorStop(1, '#090d16');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 85, 220, 230, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.stroke();
+
+  // Sarvet
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-90, -135);
+  ctx.lineTo(-165, -230);
+  ctx.moveTo(90, -135);
+  ctx.lineTo(165, -230);
+  ctx.stroke();
+
+  const jawDrop = m.jawOpen * 68;
+  ctx.fillStyle = '#29060a';
+  ctx.beginPath();
+  ctx.ellipse(0, -55 + jawDrop, 165, 62, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = '#fda4af';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8fafc';
+  for (let tx = -125; tx <= 125; tx += 31) {
+    ctx.beginPath();
+    ctx.moveTo(tx - 10, -82);
+    ctx.lineTo(tx, -46);
+    ctx.lineTo(tx + 10, -82);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  [-95, 95].forEach(ex => {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(ex, 15, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(ex, 15, 11, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.restore();
+
+  if (!m.eaten) {
+    drawJultomten(game.tomtenX, TOMTEN_Y);
+  } else {
+    // Vain punainen joulusäkki jää lumelle
+    ctx.save();
+    ctx.translate(game.tomtenX, TOMTEN_Y + 6);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(0, 4, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function showEasterEggGameOver(reasonText) {
+  const card = document.getElementById('modal-content');
+  card.classList.add('gameover-card');
+  card.innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:3rem;">🦌💥</div>
+      <h2 style="margin:6px 0; color:#fda4af; font-size:1.8rem; letter-spacing:0.04em;">GAME OVER</h2>
+      <p style="color:#fecdd3; font-size:0.95rem; margin-bottom:8px;">
+        Lumipyrystä syöksyi valtava Jouluhirvi ja <strong>nappasi Jultomtenin</strong>!
+      </p>
+      <p style="color:var(--muted); font-size:0.84rem; margin-bottom:18px;">
+        Syy: <strong>${escapeHtml(reasonText)}</strong> • Automaattipeli ja koodikikkailut eivät kuulu Jultomtenin joulupajalle.
+      </p>
+      <button type="button" class="btn btn-danger" id="btn-gameover-continue" onclick="continueAfterGameOver()">
+        🎅 Jatka peliä (Uusi kierros)
+      </button>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function continueAfterGameOver() {
+  document.getElementById('modal-content').classList.remove('gameover-card');
+  game.monsterTriggered = false;
+  game.monsterAnim = null;
+  startNewRound();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+function getLevelFromXp(xp) {
+  return Math.floor((Number(xp) || 0) / 250) + 1;
+}
+
+function formatStars(box) {
+  const safeBox = Math.max(0, Math.min(5, Number(box) || 0));
+  return `${'★'.repeat(safeBox)}${'☆'.repeat(5 - safeBox)}`;
+}
+
+function parseVocab(rawList) {
+  const seen = new Set();
+  const parsed = [];
+  rawList.forEach((item, idx) => {
+    const sv = (item.sv || '').trim();
+    const fi = (item.fi || '').trim();
+    if (!sv || !fi) return;
+    const key = `${sv}__${fi}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    let gender = null;
+    if (sv.startsWith('en ')) gender = 'en';
+    else if (sv.startsWith('ett ')) gender = 'ett';
+
+    const headword = sv.includes(',') && (item.kind || 'word') === 'word'
+      ? sv.split(',')[0].trim()
+      : sv;
+
+    parsed.push({
+      id: item.id || `item_${idx}`,
+      sv,
+      fi,
+      headword,
+      kind: item.kind || 'word',
+      gender,
+      note: (item.note || '').trim()
+    });
+  });
+  return parsed;
+}
+
+function loadAppState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && typeof raw === 'object') {
+      appState = {
+        ...appState,
+        ...raw,
+        xp: Math.max(0, Number(raw.xp) || 0),
+        progress: (raw.progress && typeof raw.progress === 'object') ? raw.progress : {},
+        bestFishScore: Math.max(0, Number(raw.bestFishScore) || 0)
+      };
+    }
+  } catch (e) {
+    console.warn('LocalStorage-luku epäonnistui:', e);
+  }
+  const sel = document.getElementById('filter-select');
+  if (sel && ['all', 'due', 'hard', 'new', 'word', 'phrase', 'en_ett'].includes(appState.filterMode)) {
+    sel.value = appState.filterMode;
+  }
+}
+
+function syncFreshProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && typeof raw === 'object') {
+      appState.xp = Math.max(appState.xp || 0, Number(raw.xp) || 0);
+      appState.progress = {
+        ...(raw.progress || {}),
+        ...(appState.progress || {})
+      };
+    }
+  } catch (e) {}
+}
+
+function saveAppState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {
+    console.warn('LocalStorage-tallennus epäonnistui:', e);
+  }
+}
+
+function getWordStat(wordId) {
+  if (!appState.progress[wordId]) {
+    appState.progress[wordId] = { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+  }
+  return appState.progress[wordId];
+}
+
+function recordVocabResult(wordId, isCorrect, baseXpGain) {
+  syncFreshProgress();
+  const prevLevel = getLevelFromXp(appState.xp);
+  const st = getWordStat(wordId);
+  const prevBox = Math.max(0, Math.min(5, Number(st.box) || 0));
+  const now = Date.now();
+
+  const isHardOrNew = (prevBox === 0 && (st.wrong || 0) === 0) || ((st.wrong || 0) > 0 && prevBox < 3);
+  const xpGain = isCorrect ? baseXpGain + (isHardOrNew ? 5 : 0) : 2;
+
+  if (isCorrect) {
+    st.correct = (st.correct || 0) + 1;
+    st.box = Math.min(5, prevBox + 1);
+    st.nextReview = now + REVIEW_INTERVALS_MS[st.box];
+  } else {
+    st.wrong = (st.wrong || 0) + 1;
+    st.box = Math.max(0, prevBox - 1);
+    st.nextReview = now;
+  }
+
+  appState.xp = (appState.xp || 0) + xpGain;
+  game.roundXpEarned += xpGain;
+  const starDelta = st.box - prevBox;
+  if (starDelta > 0) game.roundStarsGained += starDelta;
+
+  saveAppState();
+  updateHud();
+
+  const newLevel = getLevelFromXp(appState.xp);
+  return {
+    prevBox,
+    newBox: st.box,
+    xpGain,
+    leveledUp: newLevel > prevLevel,
+    newLevel,
+    reachedMastery: prevBox < 3 && st.box >= 3
+  };
+}
+
+function getFilteredVocab() {
+  const now = Date.now();
+  const pool = VOCAB.filter(w => {
+    const st = getWordStat(w.id);
+    if (appState.filterMode === 'due') return st.box > 0 && st.nextReview <= now;
+    if (appState.filterMode === 'hard') return st.wrong > 0 && st.box < 3;
+    if (appState.filterMode === 'new') return st.box === 0 && st.wrong === 0;
+    if (appState.filterMode === 'word') return w.kind === 'word';
+    if (appState.filterMode === 'phrase') return w.kind === 'phrase';
+    if (appState.filterMode === 'en_ett') return w.gender === 'en' || w.gender === 'ett';
+    return true;
+  });
+  return pool.length >= 4 ? pool : VOCAB;
+}
+
+function updateHud() {
+  const level = getLevelFromXp(appState.xp);
+  const xpInLevel = appState.xp % 250;
+  const mastered = Object.values(appState.progress).filter(p => (p.box || 0) >= 3).length;
+
+  document.getElementById('hud-level').textContent = level;
+  document.getElementById('hud-xp-bar').style.width = `${(xpInLevel / 250) * 100}%`;
+  document.getElementById('hud-xp-text').textContent = `${appState.xp} XP`;
+  document.getElementById('hud-mastered').textContent = mastered;
+  document.getElementById('hud-total').textContent = VOCAB.length;
+  document.getElementById('hud-time').textContent = Math.max(0, Math.ceil(game.timeLeft));
+  document.getElementById('hud-score').textContent = game.score;
+  document.getElementById('best-score').textContent = appState.bestFishScore;
+}
+
+function changeFilterMode(val) {
+  appState.filterMode = val;
+  saveAppState();
+  startNewRound();
+}
+
+function classifyGift(word) {
+  const len = word.headword.length;
+  const roll = Math.random();
+  if (roll < 0.14) {
+    return {
+      tier: 'gold',
+      label: 'Gyllene julklapp',
+      points: 250,
+      baseXp: 30,
+      speed: 92,
+      radiusX: 24,
+      radiusY: 22,
+      boxColor: '#facc15',
+      ribbonColor: '#dc2626'
+    };
+  }
+  if (word.kind === 'phrase' || len >= 14) {
+    return {
+      tier: 'large',
+      label: 'Stor julklapp',
+      points: 160,
+      baseXp: 25,
+      speed: 60,
+      radiusX: 28,
+      radiusY: 24,
+      boxColor: '#ef4444',
+      ribbonColor: '#fde047'
+    };
+  }
+  if (len >= 8) {
+    return {
+      tier: 'medium',
+      label: 'Granpaket',
+      points: 110,
+      baseXp: 15,
+      speed: 80,
+      radiusX: 23,
+      radiusY: 20,
+      boxColor: '#16a34a',
+      ribbonColor: '#fbbf24'
+    };
+  }
+  return {
+    tier: 'small',
+    label: 'Liten klapp',
+    points: 75,
+    baseXp: 10,
+    speed: 104,
+    radiusX: 19,
+    radiusY: 17,
+    boxColor: '#0284c7',
+    ribbonColor: '#fef08a'
+  };
+}
+
+function spawnGiftEntity() {
+  const pool = getFilteredVocab();
+  const word = pool[Math.floor(Math.random() * pool.length)];
+  const spec = classifyGift(word);
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const minY = SKY_FLOOR_Y + 46;
+  const maxY = H - 40;
+  const y = minY + Math.random() * (maxY - minY);
+  const x = dir === 1 ? -spec.radiusX - 24 : W + spec.radiusX + 24;
+
+  game.gifts.push({
+    uid: `${word.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    word,
+    ...spec,
+    dir,
+    x,
+    y,
+    wobblePhase: Math.random() * Math.PI * 2
+  });
+}
+
+function populateInitialGifts() {
+  game.gifts = [];
+  for (let i = 0; i < 8; i++) {
+    spawnGiftEntity();
+    game.gifts[i].x = 75 + Math.random() * (W - 150);
+  }
+}
+
+function addFloatingText(x, y, text, color = '#ffffff') {
+  game.floatingTexts.push({
+    x,
+    y,
+    text,
+    color,
+    alpha: 1,
+    vy: -36
+  });
+}
+
+function startNewRound() {
+  if (game.monsterTriggered) return;
+  clearInterval(window._gameLoop);
+  document.getElementById('modal-content').classList.remove('gameover-card');
+
+  game.running = true;
+  game.paused = false;
+  game.timeLeft = 75;
+  game.score = 0;
+  game.caughtCount = 0;
+  game.roundXpEarned = 0;
+  game.roundStarsGained = 0;
+  game.tomtenX = W / 2;
+  game.hook = {
+    state: 'idle',
+    x: W / 2,
+    y: TOMTEN_Y + 24,
+    length: 24,
+    maxLength: H - SKY_FLOOR_Y - 36,
+    hookedGift: null
+  };
+  game.caughtList = [];
+  game.snowflakes = Array.from({ length: 36 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 1.8 + Math.random() * 2.8,
+    vy: 26 + Math.random() * 34,
+    drift: (Math.random() - 0.5) * 18
+  }));
+  game.floatingTexts = [];
+  game.speechBubble = {
+    text: 'Jultomten: Samla julklappar i säcken! Rätta svar höjer ordets stjärnor.',
+    timer: 230
+  };
+  game.lastFrameTime = performance.now();
+  game.timerAccumulator = 0;
+  game.spawnAccumulator = 0;
+  game.bobPhase = 0;
+  game.quizOpenedAt = 0;
+
+  document.getElementById('caught-tray').innerHTML =
+    '<span style="font-size:0.82rem; color:var(--muted);">Heitä noutokoukku kohti julklappia ja vastaa oikein – sana sujahtaa Jultomtenin säkkiin!</span>';
+  document.getElementById('tray-count').textContent = '0 julklappia';
+  document.getElementById('modal-backdrop').classList.remove('open');
+
+  populateInitialGifts();
+  updateHud();
+
+  window._gameLoop = setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - game.lastFrameTime) / 1000);
+    game.lastFrameTime = now;
+    stepGame(dt);
+    renderScene();
+  }, 16);
+}
+
+function castHook() {
+  if (checkAutoPlayTampering()) return;
+  if (!game.running || game.paused) return;
+  if (game.hook.state === 'idle') {
+    game.hook.state = 'extending';
+    game.hook.x = game.tomtenX + 34;
+    game.hook.length = 24;
+  }
+}
+
+function stepGame(dt) {
+  if (checkAutoPlayTampering()) return;
+  if (!game.running || game.paused) return;
+
+  game.bobPhase += dt * 3.0;
+  game.timeLeft -= dt;
+  game.timerAccumulator += dt;
+  if (game.timerAccumulator >= 0.25) {
+    game.timerAccumulator = 0;
+    updateHud();
+  }
+
+  if (game.timeLeft <= 0) {
+    game.timeLeft = 0;
+    updateHud();
+    finishRound();
+    return;
+  }
+
+  const bob = Math.sin(game.bobPhase) * 2.2;
+  const dropTipX = game.tomtenX + 34;
+  const dropTipY = TOMTEN_Y - 12 + bob;
+
+  if (game.hook.state === 'idle') {
+    const accel = 245;
+    if (keys.left) game.tomtenX -= accel * dt;
+    if (keys.right) game.tomtenX += accel * dt;
+    game.tomtenX = Math.max(75, Math.min(W - 110, game.tomtenX));
+    game.hook.x = game.tomtenX + 34;
+    game.hook.y = TOMTEN_Y - 12 + bob + 24;
+  }
+
+  if (game.hook.state === 'extending') {
+    game.hook.x = dropTipX;
+    game.hook.length += 440 * dt;
+    game.hook.y = dropTipY + game.hook.length;
+
+    for (let i = 0; i < game.gifts.length; i++) {
+      const g = game.gifts[i];
+      const dx = (game.hook.x - g.x) / (g.radiusX + 12);
+      const dy = (game.hook.y - g.y) / (g.radiusY + 12);
+      if (dx * dx + dy * dy <= 1) {
+        game.hook.hookedGift = g;
+        game.gifts.splice(i, 1);
+        game.hook.state = 'retracting';
+        break;
+      }
+    }
+
+    if (game.hook.state === 'extending' && game.hook.length >= game.hook.maxLength) {
+      game.hook.state = 'retracting';
+    }
+  } else if (game.hook.state === 'retracting') {
+    game.hook.x = dropTipX;
+    const pullSpeed = game.hook.hookedGift ? 275 : 480;
+    game.hook.length -= pullSpeed * dt;
+    game.hook.y = dropTipY + game.hook.length;
+
+    if (game.hook.hookedGift) {
+      game.hook.hookedGift.x = game.hook.x;
+      game.hook.hookedGift.y = game.hook.y;
+    }
+
+    if (game.hook.length <= 24) {
+      const caughtGift = game.hook.hookedGift;
+      game.hook.hookedGift = null;
+      game.hook.length = 24;
+      game.hook.y = dropTipY + 24;
+      game.hook.state = 'idle';
+
+      if (caughtGift) {
+        openQuizForGift(caughtGift);
+      }
+    }
+  }
+
+  for (let i = game.gifts.length - 1; i >= 0; i--) {
+    const g = game.gifts[i];
+    g.wobblePhase += dt * 3.0;
+    g.x += g.dir * g.speed * dt;
+    g.y += Math.sin(g.wobblePhase) * 14 * dt;
+
+    if ((g.dir === 1 && g.x > W + 95) || (g.dir === -1 && g.x < -95)) {
+      game.gifts.splice(i, 1);
+    }
+  }
+
+  game.spawnAccumulator += dt;
+  if (game.spawnAccumulator >= 1.15 && game.gifts.length < 10) {
+    game.spawnAccumulator = 0;
+    spawnGiftEntity();
+  }
+
+  for (let i = 0; i < game.snowflakes.length; i++) {
+    const s = game.snowflakes[i];
+    s.y += s.vy * dt;
+    s.x += s.drift * dt;
+    if (s.y > H) {
+      s.y = -6;
+      s.x = Math.random() * W;
+    }
+    if (s.x < 0) s.x = W;
+    if (s.x > W) s.x = 0;
+  }
+
+  for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = game.floatingTexts[i];
+    ft.y += ft.vy * dt;
+    ft.alpha -= dt * 0.78;
+    if (ft.alpha <= 0) game.floatingTexts.splice(i, 1);
+  }
+
+  if (game.speechBubble) {
+    game.speechBubble.timer--;
+    if (game.speechBubble.timer <= 0) game.speechBubble = null;
+  }
+}
+
+function drawGiftShape(g) {
+  ctx.save();
+  ctx.translate(g.x, g.y);
+  const tilt = Math.sin(g.wobblePhase) * 0.08;
+  ctx.rotate(tilt);
+
+  // Lahjalaatikko
+  ctx.fillStyle = g.boxColor;
+  ctx.beginPath();
+  ctx.roundRect(-g.radiusX, -g.radiusY, g.radiusX * 2, g.radiusY * 2, 5);
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.stroke();
+
+  // Rusetin nauhat
+  ctx.fillStyle = g.ribbonColor;
+  ctx.fillRect(-3.5, -g.radiusY, 7, g.radiusY * 2);
+  ctx.fillRect(-g.radiusX, -3.5, g.radiusX * 2, 7);
+
+  // Rusetin silmukat
+  ctx.strokeStyle = g.ribbonColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(-5, -g.radiusY - 3, 4.5, 0, Math.PI * 2);
+  ctx.arc(5, -g.radiusY - 3, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+
+  const st = getWordStat(g.word.id);
+  const starStr = formatStars(st.box || 0);
+  ctx.save();
+  ctx.font = '700 13px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  const label = g.word.headword.length > 26 ? g.word.headword.slice(0, 25) + '…' : g.word.headword;
+  const textWidth = ctx.measureText(label).width;
+  const boxW = Math.max(76, textWidth + 18);
+  const boxY = g.y - g.radiusY - 38;
+
+  ctx.fillStyle = 'rgba(10, 25, 35, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(g.x - boxW / 2, boxY, boxW, 27, 8);
+  ctx.fill();
+  ctx.strokeStyle = g.tier === 'gold' ? 'rgba(250, 204, 21, 0.9)' : 'rgba(186, 230, 253, 0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(label, g.x, boxY + 13);
+
+  ctx.font = '700 10px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#facc15';
+  ctx.fillText(starStr, g.x, boxY + 23.5);
+  ctx.restore();
+}
+
+function drawJultomten(tomtenX, tomtenY) {
+  ctx.save();
+  ctx.translate(tomtenX, tomtenY);
+
+  // Jultomtenin iso punainen säkki selän / vierellä
+  ctx.fillStyle = '#b91c1c';
+  ctx.beginPath();
+  ctx.ellipse(-26, -4, 15, 19, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(-31, -21, 10, 4);
+
+  // Jalat / saappaat
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-4, -2);
+  ctx.lineTo(-6, 5);
+  ctx.moveTo(4, -2);
+  ctx.lineTo(6, 5);
+  ctx.stroke();
+
+  // Punainen takki
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.roundRect(-10, -21, 20, 19, 5);
+  ctx.fill();
+  // Valkoinen reunus ja vyö
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(-10, -6, 20, 3);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-10, -13, 20, 3.5);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-3, -13.5, 6, 4.5);
+
+  // Käsi ja noutokeppi
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(8, -17);
+  ctx.lineTo(16, -12);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(16, -12);
+  ctx.lineTo(34, -12);
+  ctx.stroke();
+
+  // Kasvot ja valkoinen joulupukin parta
+  ctx.fillStyle = '#fde68a';
+  ctx.beginPath();
+  ctx.arc(0, -28, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(0, -24.5, 8.5, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.fill();
+
+  // Silmät ja hymy
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(3.2, -29.5, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(3.5, -26, 2.4, 0.1 * Math.PI, 0.8 * Math.PI);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Tonttulakki
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.moveTo(-9, -34);
+  ctx.lineTo(0, -49);
+  ctx.lineTo(12, -34);
+  ctx.closePath();
+  ctx.fill();
+  // Valkoinen lakin reuna ja tupsu
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.roundRect(-10, -36, 20, 4.5, 2.5);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(13, -33, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Luminen jalusta / reki-kisko jultomtenin alla
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.moveTo(-44, 5);
+  ctx.lineTo(44, 5);
+  ctx.lineTo(34, 15);
+  ctx.lineTo(-34, 15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function renderScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Talviyön taivas
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, SKY_FLOOR_Y);
+  skyGrad.addColorStop(0, '#0b1e33');
+  skyGrad.addColorStop(1, '#1e3a5f');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, SKY_FLOOR_Y);
+
+  // Jouluinen lahjakenttä / talvimaailma
+  const fieldGrad = ctx.createLinearGradient(0, SKY_FLOOR_Y, 0, H);
+  fieldGrad.addColorStop(0, '#133847');
+  fieldGrad.addColorStop(0.55, '#0d2633');
+  fieldGrad.addColorStop(1, '#071721');
+  ctx.fillStyle = fieldGrad;
+  ctx.fillRect(0, SKY_FLOOR_Y, W, H - SKY_FLOOR_Y);
+
+  // Luminen rajaviiva
+  ctx.strokeStyle = '#bae6fd';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, SKY_FLOOR_Y);
+  ctx.lineTo(W, SKY_FLOOR_Y);
+  ctx.stroke();
+
+  // Lumihiutaleet
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+  game.snowflakes.forEach(s => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  game.gifts.forEach(drawGiftShape);
+
+  const bob = Math.sin(game.bobPhase) * 2.2;
+  const currentTomtenY = TOMTEN_Y + bob;
+  const tipX = game.tomtenX + 34;
+  const tipY = currentTomtenY - 12;
+
+  // Noutonaru ja kultainen koukkusäkki
+  ctx.save();
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(game.hook.x, game.hook.y);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(game.hook.x, game.hook.y + 4, 5.5, 0, Math.PI * 1.15);
+  ctx.stroke();
+
+  if (game.hook.hookedGift) {
+    drawGiftShape(game.hook.hookedGift);
+  }
+  ctx.restore();
+
+  if (!game.monsterAnim || !game.monsterAnim.eaten) {
+    drawJultomten(game.tomtenX, currentTomtenY);
+  }
+
+  if (game.speechBubble) {
+    ctx.save();
+    ctx.font = '700 13px Inter, system-ui, sans-serif';
+    const w = ctx.measureText(game.speechBubble.text).width + 24;
+    const bx = Math.max(14, Math.min(W - w - 14, game.tomtenX - w / 2));
+    const by = 12;
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, 28, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.fillText(game.speechBubble.text, bx + w / 2, by + 18);
+    ctx.restore();
+  }
+
+  game.floatingTexts.forEach(ft => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.alpha);
+    ctx.font = '800 15px Inter, system-ui, sans-serif';
+    ctx.fillStyle = ft.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  });
+}
+
+function openQuizForGift(gift) {
+  if (checkAutoPlayTampering()) return;
+  game.paused = true;
+  game.quizOpenedAt = performance.now();
+  const st = getWordStat(gift.word.id);
+  const currentBox = Math.max(0, Math.min(5, Number(st.box) || 0));
+
+  const distractors = VOCAB
+    .filter(w => w.id !== gift.word.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  const options = [gift.word, ...distractors].sort(() => Math.random() - 0.5);
+
+  document.getElementById('modal-content').innerHTML = `
+    <div class="quiz-meta">
+      <span>🎁 ${escapeHtml(gift.label)} • +${gift.points} p • +${gift.baseXp} XP</span>
+      <span class="star-badge">Nykyinen tähtitaso: ${formatStars(currentBox)} (${currentBox}/5)</span>
+    </div>
+    <div class="quiz-word">${escapeHtml(gift.word.headword)}</div>
+    <div class="quiz-sub">Valitse oikea suomenkielinen merkitys, jotta julklapp päätyy säkkiin:</div>
+    <div class="quiz-options" id="quiz-opts">
+      ${options.map(opt => `
+        <button type="button" class="quiz-opt" onclick="resolveQuizAnswer(event, this, '${opt.id}', '${gift.word.id}')">
+          ${escapeHtml(opt.fi)}
+        </button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+  window._pendingCaughtGift = gift;
+}
+
+function resolveQuizAnswer(ev, btn, chosenId, correctId) {
+  if (ev && ev.isTrusted === false) {
+    triggerKrampusEasterEgg('Automaattinen vastaus havaittu');
+    return;
+  }
+  const elapsedMs = performance.now() - (game.quizOpenedAt || 0);
+  if (elapsedMs > 0 && elapsedMs < 90) {
+    triggerKrampusEasterEgg('Epäinhimillisen nopea automaattivastaus');
+    return;
+  }
+  if (checkAutoPlayTampering()) return;
+
+  const gift = window._pendingCaughtGift;
+  if (!gift) return;
+
+  document.querySelectorAll('#quiz-opts .quiz-opt').forEach(b => b.disabled = true);
+  const isCorrect = chosenId === correctId;
+  const outcome = recordVocabResult(correctId, isCorrect, gift.baseXp);
+  const starText = `${formatStars(outcome.newBox)} (${outcome.newBox}/5)`;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    game.score += gift.points;
+    game.caughtCount++;
+    if (gift.tier === 'gold') {
+      game.timeLeft += 10;
+      addFloatingText(game.tomtenX, TOMTEN_Y - 28, '+10s LISÄAIKA!', '#facc15');
+    }
+    addFloatingText(game.tomtenX, TOMTEN_Y - 12, `+${gift.points} p • +${outcome.xpGain} XP`, '#4ade80');
+    game.speechBubble = {
+      text: `Jultomten: ${TOMTEN_QUOTES_CATCH[Math.floor(Math.random() * TOMTEN_QUOTES_CATCH.length)]}`,
+      timer: 210
+    };
+
+    game.caughtList.push({
+      word: gift.word,
+      stars: outcome.newBox
+    });
+    renderCaughtTray();
+
+    document.getElementById('quiz-feedback').innerHTML = `
+      <span style="color:var(--ok);">✅ Oikein! Julklapp säkissä!</span> +${outcome.xpGain} XP • Tähtitaso nyt: <span style="color:#facc15;">${starText}</span>
+      ${outcome.reachedMastery ? ' • <span style="color:#86efac;">🏆 Hallittu!</span>' : ''}
+      ${outcome.leveledUp ? ` • <span style="color:#fbbf24;">⭐ Taso ${outcome.newLevel}!</span>` : ''}
+    `;
+  } else {
+    btn.classList.add('wrong');
+    game.speechBubble = {
+      text: `Jultomten: ${TOMTEN_QUOTES_MISS[Math.floor(Math.random() * TOMTEN_QUOTES_MISS.length)]}`,
+      timer: 210
+    };
+    document.getElementById('quiz-feedback').innerHTML = `
+      <span style="color:var(--bad);">❌ Ei aivan.</span> Oikea: <strong>${escapeHtml(gift.word.fi)}</strong> • Tähtitaso nyt: <span style="color:#facc15;">${starText}</span>
+    `;
+  }
+
+  updateHud();
+
+  setTimeout(() => {
+    if (game.monsterTriggered) return;
+    window._pendingCaughtGift = null;
+    game.paused = false;
+    document.getElementById('modal-backdrop').classList.remove('open');
+  }, isCorrect ? 850 : 1350);
+}
+
+function renderCaughtTray() {
+  const tray = document.getElementById('caught-tray');
+  document.getElementById('tray-count').textContent = `${game.caughtList.length} julklappia`;
+  tray.innerHTML = game.caughtList.map(item => `
+    <span class="caught-chip">
+      <span>🎁 ${escapeHtml(item.word.headword)}</span>
+      <span class="caught-stars">${formatStars(item.stars)}</span>
+    </span>
+  `).join('');
+}
+
+function finishRound() {
+  clearInterval(window._gameLoop);
+  game.running = false;
+  game.paused = true;
+
+  if (game.score > appState.bestFishScore) {
+    appState.bestFishScore = game.score;
+    saveAppState();
+  }
+  updateHud();
+
+  const currentLevel = getLevelFromXp(appState.xp);
+  document.getElementById('modal-content').innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:2.4rem;">🎅🎁</div>
+      <h2 style="margin:6px 0;">Jouluaika loppui!</h2>
+      <p style="color:var(--muted); font-size:0.92rem;">Jultomten pakkasi säkin ja tallensi edistymisesi pääsivulle.</p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-num">${game.score}</div>
+          <div class="summary-lbl">Lahjapisteet</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-num" style="color:#4ade80;">+${game.roundXpEarned}</div>
+          <div class="summary-lbl">Kertynyt XP (Taso ${currentLevel})</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-num" style="color:#facc15;">+${game.roundStarsGained} ★</div>
+          <div class="summary-lbl">Tähtinousut</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" class="btn btn-warn" onclick="startNewRound()">🔄 Pelaa uusi kierros</button>
+        <a href="yo.html" class="btn btn-primary" style="text-decoration:none;">← Palaa pääsivulle</a>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+registerFnGuard('startNewRound', startNewRound);
+registerFnGuard('castHook', castHook);
+registerFnGuard('stepGame', stepGame);
+registerFnGuard('openQuizForGift', openQuizForGift);
+registerFnGuard('resolveQuizAnswer', resolveQuizAnswer);
+registerFnGuard('finishRound', finishRound);
+
+document.addEventListener('keydown', e => {
+  if (!e.isTrusted) {
+    checkAutoPlayTampering(e);
+    return;
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    keys.left = true;
+  } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    keys.right = true;
+  } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.code === 'Space') {
+    if (!game.paused && game.running) {
+      e.preventDefault();
+      castHook();
+    }
+  }
+});
+
+document.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    keys.left = false;
+  } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    keys.right = false;
+  }
+});
+
+canvas.addEventListener('click', e => {
+  if (checkAutoPlayTampering(e)) return;
+  castHook();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof INITIAL_VOCAB === 'undefined' || !Array.isArray(INITIAL_VOCAB)) {
+    document.getElementById('modal-content').innerHTML = `
+      <h3 style="color:var(--bad);">⚠️ Sanastotiedostoa (reviewed_vocab.js) ei löytynyt</h3>
+      <p style="margin-top:8px; color:var(--muted);">Varmista, että <code>reviewed_vocab.js</code> on samassa kansiossa kuin tämä tiedosto.</p>
+    `;
+    document.getElementById('modal-backdrop').classList.add('open');
+    return;
+  }
+
+  VOCAB = parseVocab(INITIAL_VOCAB);
+  loadAppState();
+  startNewRound();
+});
+</script>
+</body>
+</html>
