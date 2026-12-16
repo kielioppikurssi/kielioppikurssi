@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Korsord</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --primary-soft: #eff6ff;
+      --secondary: #f59e0b;
+      --secondary-soft: #fef3c7;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --ok-text: #14532d;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --bad-text: #7f1d1d;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #f59e0b;
+      --secondary-soft: rgba(245, 158, 11, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --ok-text: #86efac;
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.16);
+      --bad-text: #fca5a5;
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --border: #334155;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="sweden"] {
+      --bg: #004b87;
+      --surface: #005aa7;
+      --surface-2: #003d73;
+      --text: #fecc00;
+      --muted: #fde68a;
+      --primary: #fecc00;
+      --primary-hover: #eab308;
+      --primary-text: #00386b;
+      --primary-soft: rgba(254, 204, 0, 0.18);
+      --secondary: #fecc00;
+      --secondary-soft: rgba(254, 204, 0, 0.2);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.18);
+      --ok-text: #dcfce7;
+      --bad: #fb7185;
+      --bad-soft: rgba(251, 113, 133, 0.2);
+      --bad-text: #ffe4e6;
+      --purple: #fde047;
+      --purple-soft: rgba(253, 224, 71, 0.18);
+      --border: #fecc00;
+      --shadow: 0 10px 25px -5px rgba(0, 28, 56, 0.45);
+    }
+
+    [data-theme="web1"] {
+      --bg: #e6dac3;
+      --surface: #f4ecd8;
+      --surface-2: #dfd1b5;
+      --text: #1c140d;
+      --muted: #574836;
+      --primary: #0000ee;
+      --primary-hover: #551a8b;
+      --primary-text: #ffffcc;
+      --primary-soft: #eae0c8;
+      --secondary: #cc6600;
+      --secondary-soft: #fff2cc;
+      --ok: #006600;
+      --ok-soft: #dff0d8;
+      --ok-text: #004400;
+      --bad: #b30000;
+      --bad-soft: #f9d6d5;
+      --bad-text: #800000;
+      --purple: #551a8b;
+      --purple-soft: #eadcf5;
+      --border: #8c7b5b;
+      --radius: 0px;
+      --shadow: 4px 4px 0px #8c7b5b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    [data-theme="web1"] body {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      background-color: #e6dac3;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42  0 0 0 0 0.34  0 0 0 0 0.22  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(0deg, rgba(140, 123, 91, 0.06) 0px, rgba(140, 123, 91, 0.06) 1px, transparent 1px, transparent 4px);
+    }
+
+    [data-theme="sweden"] body {
+      font-family: "Palatino Linotype", Times, Georgia, serif;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    [data-theme="web1"] header {
+      border-bottom: 4px ridge #b5a382;
+      box-shadow: none;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .portal-link:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    [data-theme="web1"] .portal-link {
+      border-radius: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      color: #0000ee;
+      text-decoration: underline;
+      border: 2px outset #fff8e7;
+      background: #dfd1b5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    [data-theme="web1"] .brand-badge {
+      border-radius: 0;
+      font-family: Impact, sans-serif;
+      background: #800000;
+      color: #ffff00;
+      border: 2px outset #ffcccc;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    [data-theme="web1"] .hud-pill {
+      border-radius: 0;
+      font-family: 'Courier New', monospace;
+      border: 2px inset #b5a382;
+      background: #efe6d0;
+    }
+
+    .xp-bar-wrap {
+      width: 76px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .subbar-wrap {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+    }
+
+    [data-theme="web1"] .subbar-wrap {
+      background: #eae0c8;
+      border-bottom: 3px ridge #b5a382;
+    }
+
+    .subbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .theme-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-chip.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    [data-theme="web1"] .theme-chip {
+      border-radius: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      border: 2px outset #fff8e7;
+      background: #dfd1b5;
+      color: #1c140d;
+    }
+    [data-theme="web1"] .theme-chip.active {
+      background: #000080;
+      color: #ffff00;
+      border: 2px inset #8c7b5b;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    [data-theme="web1"] .card {
+      border-radius: 0;
+      border: 4px ridge #b5a382;
+      box-shadow: 5px 5px 0px #8c7b5b;
+    }
+
+    .top-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+    .btn-warn { background: var(--secondary); color: #0f172a; border-color: var(--secondary); }
+    .btn-purple { background: var(--purple); color: #ffffff; border-color: var(--purple); }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 9px; }
+
+    [data-theme="web1"] .btn {
+      border-radius: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      border: 3px outset #fff8e7;
+      background: #dfd1b5;
+      color: #1c140d;
+      box-shadow: 2px 2px 0px #5c4e36;
+    }
+    [data-theme="web1"] .btn-primary { background: #000080; color: #ffff00; }
+
+    /* SPLIT LAYOUT: LEFT GRID, RIGHT CLUES */
+    .puzzle-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .puzzle-layout { grid-template-columns: 1fr; }
+    }
+
+    .grid-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    [data-theme="web1"] .grid-panel {
+      border-radius: 0;
+      border: 3px groove #b5a382;
+      background: #efe6d0;
+    }
+
+    .crossword-table {
+      border-collapse: separate;
+      border-spacing: 5px;
+      margin: 0 auto;
+    }
+
+    .cw-cell {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 520px) {
+      .cw-cell { width: 35px; height: 35px; }
+    }
+
+    .cw-empty {
+      background: transparent;
+    }
+
+    .cw-letter-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      caret-color: var(--primary);
+      transition: all 0.12s ease;
+    }
+
+    @media (max-width: 520px) {
+      .cw-letter-input { font-size: 1rem; border-radius: 7px; }
+    }
+
+    .cw-letter-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .cw-cell.active-row .cw-letter-input {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .cw-cell.spine-cell .cw-letter-input {
+      border-width: 2.5px;
+      border-color: var(--purple);
+      box-shadow: inset 0 0 0 1px var(--purple);
+    }
+
+    .cw-cell.spine-revealed .cw-letter-input {
+      background: var(--purple-soft);
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .cw-letter-input.cell-ok {
+      background: var(--ok-soft) !important;
+      border-color: var(--ok) !important;
+      color: var(--ok-text) !important;
+    }
+
+    .cw-letter-input.cell-bad {
+      background: var(--bad-soft) !important;
+      border-color: var(--bad) !important;
+      color: var(--bad-text) !important;
+    }
+
+    .cw-row-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    [data-theme="web1"] .cw-letter-input {
+      border-radius: 0;
+      font-family: 'Courier New', monospace;
+      border: 2px inset #8c7b5b;
+      background: #fffdf7;
+    }
+
+    .spine-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--purple-soft);
+      border: 1px solid var(--purple);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    [data-theme="web1"] .spine-banner {
+      border-radius: 0;
+      border: 2px ridge #551a8b;
+    }
+
+    .spine-letters {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .spine-slot {
+      width: 30px;
+      height: 34px;
+      border-radius: 7px;
+      border: 2px dashed var(--purple);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .spine-slot.filled {
+      border-style: solid;
+      background: var(--purple);
+      color: #ffffff;
+    }
+
+    /* RIGHT CLUES PANEL */
+    .clues-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    [data-theme="web1"] .clues-panel {
+      border-radius: 0;
+      border: 3px groove #b5a382;
+      background: #efe6d0;
+    }
+
+    .clue-item {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .clue-item:hover {
+      border-color: var(--primary);
+    }
+
+    .clue-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .clue-item.solved {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok-text);
+    }
+
+    [data-theme="web1"] .clue-item {
+      border-radius: 0;
+      border: 2px outset #fff8e7;
+    }
+    [data-theme="web1"] .clue-item.active {
+      border: 2px inset #000080;
+      background: #fff2cc;
+    }
+
+    .clue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .clue-fi {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .clue-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .feedback-box.ok { background: var(--ok-soft); color: var(--ok-text); border: 1px solid var(--ok); }
+    .feedback-box.bad { background: var(--bad-soft); color: var(--bad-text); border: 1px solid var(--bad); }
+    .feedback-box.info { background: var(--primary-soft); color: var(--text); border: 1px solid var(--primary); }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 2px solid var(--purple);
+      background: var(--purple-soft);
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="yo(7).html" class="portal-link" title="Takaisin pääsivulle">← Takaisin pääsivulle</a>
+      <div class="brand">
+        <span>Korsord</span>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-pill" title="Ratkaistut ristikot">🧩 Ristikot: <span id="hud-puzzles">0</span></div>
+      <div class="hud-pill" title="Taso ja XP">
+        ⭐ Taso <span id="hud-level">1</span>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hud-xp-bar"></div></div>
+      </div>
+      <div class="hud-pill" title="Kokemuspisteet">💎 <span id="hud-xp">0</span> XP</div>
+    </div>
+  </div>
+</header>
+
+<div class="subbar-wrap">
+  <div class="subbar-inner">
+    <div class="theme-switcher">
+      <span style="font-weight:700; color:var(--muted);">🎨 Teema:</span>
+      <button type="button" class="theme-chip" data-theme-btn="light" onclick="setTheme('light')">☀️ Vaalea</button>
+      <button type="button" class="theme-chip" data-theme-btn="dark" onclick="setTheme('dark')">🌙 Tumma</button>
+      <button type="button" class="theme-chip" data-theme-btn="sweden" onclick="setTheme('sweden')">🇸🇪 Ruotsiteema</button>
+      <button type="button" class="theme-chip" data-theme-btn="web1" onclick="setTheme('web1')">💾 Retro 1999</button>
+    </div>
+    <div id="vocab-source-label" style="color:var(--muted); font-size:0.82rem; font-weight:600;">
+      Sanasto ladataan...
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="top-toolbar">
+      <div>
+        <h2 style="font-size:1.35rem; margin-bottom:3px;">↕️ Korsord</h2>
+        <p style="color:var(--muted); font-size:0.92rem;">
+          Kirjoita oikeanpuoleiset suomenkieliset vihjeet ruotsiksi vaakariveille. Kun rivit asettuvat oikein, <strong>pystysarakkeeseen muodostuu yksi järkevä ruotsin sana</strong> sanastosta.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label for="row-count-select" style="font-size:0.85rem; font-weight:700; color:var(--muted);">Rivejä:</label>
+        <select id="row-count-select" onchange="changeRowCount(this.value)" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:700;">
+          <option value="5">5 kirjaimen pystysana</option>
+          <option value="6" selected>6 kirjaimen pystysana</option>
+          <option value="7">7 kirjaimen pystysana</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="generateNewPuzzle()">🎲 Uusi ristikko</button>
+      </div>
+    </div>
+
+    <div id="puzzle-root"></div>
+  </div>
+</main>
+
+<!-- Yhdistetään samaan vocab-lähteeseen ja localStorage-tilaan -->
+<script src="reviewed_vocab.js"></script>
+<script>
+const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
+
+// Varasanasto siltä varalta, että sivua avataan ilman reviewed_vocab.js-tiedostoa
+const FALLBACK_VOCAB = [
+  { id: 'fb_1', sv: 'en bok, böcker', fi: 'kirja' },
+  { id: 'fb_2', sv: 'ett hus, hus', fi: 'talo' },
+  { id: 'fb_3', sv: 'en bil, bilar', fi: 'auto' },
+  { id: 'fb_4', sv: 'en stad, städer', fi: 'kaupunki' },
+  { id: 'fb_5', sv: 'en dag, dagar', fi: 'päivä' },
+  { id: 'fb_6', sv: 'ett år, år', fi: 'vuosi' },
+  { id: 'fb_7', sv: 'en tid, tider', fi: 'aika' },
+  { id: 'fb_8', sv: 'en plats, platser', fi: 'paikka' },
+  { id: 'fb_9', sv: 'en fråga, frågor', fi: 'kysymys' },
+  { id: 'fb_10', sv: 'ett svar, svar', fi: 'vastaus' },
+  { id: 'fb_11', sv: 'en vän, vänner', fi: 'ystävä' },
+  { id: 'fb_12', sv: 'en resa, resor', fi: 'matka' },
+  { id: 'fb_13', sv: 'ett arbete, arbeten', fi: 'työ' },
+  { id: 'fb_14', sv: 'en skola, skolor', fi: 'koulu' },
+  { id: 'fb_15', sv: 'ett språk, språk', fi: 'kieli' },
+  { id: 'fb_16', sv: 'en hjälp', fi: 'apu' },
+  { id: 'fb_17', sv: 'en chans, chanser', fi: 'mahdollisuus / tilaisuus' },
+  { id: 'fb_18', sv: 'en känsla, känslor', fi: 'tunne' },
+  { id: 'fb_19', sv: 'ett beslut, beslut', fi: 'päätös' },
+  { id: 'fb_20', sv: 'en nyhet, nyheter', fi: 'uutinen' },
+  { id: 'fb_21', sv: 'en värld, världar', fi: 'maailma' },
+  { id: 'fb_22', sv: 'en kväll, kvällar', fi: 'ilta' },
+  { id: 'fb_23', sv: 'en morgon, morgnar', fi: 'aamu' },
+  { id: 'fb_24', sv: 'en vecka, veckor', fi: 'viikko' },
+  { id: 'fb_25', sv: 'en månad, månader', fi: 'kuukausi' },
+  { id: 'fb_26', sv: 'en sommar, somrar', fi: 'kesä' },
+  { id: 'fb_27', sv: 'en vinter, vintrar', fi: 'talvi' },
+  { id: 'fb_28', sv: 'en vår, vårar', fi: 'kevät' },
+  { id: 'fb_29', sv: 'en höst, höstar', fi: 'syksy' },
+  { id: 'fb_30', sv: 'en mat', fi: 'ruoka' },
+  { id: 'fb_31', sv: 'ett vatten', fi: 'vesi' },
+  { id: 'fb_32', sv: 'ett kaffe', fi: 'kahvi' },
+  { id: 'fb_33', sv: 'en mjölk', fi: 'maito' },
+  { id: 'fb_34', sv: 'ett bröd', fi: 'leipä' },
+  { id: 'fb_35', sv: 'en frukt, frukter', fi: 'hedelmä' },
+  { id: 'fb_36', sv: 'ett pris, priser', fi: 'hinta' },
+  { id: 'fb_37', sv: 'en lön, löner', fi: 'palkka' },
+  { id: 'fb_38', sv: 'ett mål, mål', fi: 'tavoite / maali' },
+  { id: 'fb_39', sv: 'en regel, regler', fi: 'sääntö' },
+  { id: 'fb_40', sv: 'en plan, planer', fi: 'suunnitelma' },
+  { id: 'fb_41', sv: 'en idé, idéer', fi: 'idea' },
+  { id: 'fb_42', sv: 'en sak, saker', fi: 'asia' },
+  { id: 'fb_43', sv: 'en grupp, grupper', fi: 'ryhmä' },
+  { id: 'fb_44', sv: 'en start, starter', fi: 'alku / lähtö' },
+  { id: 'fb_45', sv: 'ett slut, slut', fi: 'loppu' },
+  { id: 'fb_46', sv: 'en kraft, krafter', fi: 'voima' },
+  { id: 'fb_47', sv: 'en röst, röster', fi: 'ääni' },
+  { id: 'fb_48', sv: 'en bild, bilder', fi: 'kuva' },
+  { id: 'fb_49', sv: 'en text, texter', fi: 'teksti' },
+  { id: 'fb_50', sv: 'en plats, platser', fi: 'paikka' },
+  { id: 'fb_51', sv: 'en väg, vägar', fi: 'tie' },
+  { id: 'fb_52', sv: 'en bro, broar', fi: 'silta' },
+  { id: 'fb_53', sv: 'en ö, öar', fi: 'saari' },
+  { id: 'fb_54', sv: 'en sjö, sjöar', fi: 'järvi' },
+  { id: 'fb_55', sv: 'en skog, skogar', fi: 'metsä' },
+  { id: 'fb_56', sv: 'en sol, solar', fi: 'aurinko' },
+  { id: 'fb_57', sv: 'en vind, vindar', fi: 'tuuli' },
+  { id: 'fb_58', sv: 'en snö', fi: 'lumi' },
+  { id: 'fb_59', sv: 'ett regn', fi: 'sade' },
+  { id: 'fb_60', sv: 'en luft', fi: 'ilma' },
+  { id: 'fb_61', sv: 'en hand, händer', fi: 'käsi' },
+  { id: 'fb_62', sv: 'ett öga, ögon', fi: 'silmä' },
+  { id: 'fb_63', sv: 'ett öra, öron', fi: 'korva' },
+  { id: 'fb_64', sv: 'en mun, munnar', fi: 'suu' },
+  { id: 'fb_65', sv: 'en fot, fötter', fi: 'jalka' },
+  { id: 'fb_66', sv: 'ett barn, barn', fi: 'lapsi' },
+  { id: 'fb_67', sv: 'en kvinna, kvinnor', fi: 'nainen' },
+  { id: 'fb_68', sv: 'en man, män', fi: 'mies' },
+  { id: 'fb_69', sv: 'en familj, familjer', fi: 'perhe' },
+  { id: 'fb_70', sv: 'en granne, grannar', fi: 'naapuri' }
+];
+
+let appState = {
+  xp: 0,
+  theme: 'light',
+  progress: {},
+  verticalPuzzlesSolved: 0
+};
+
+function loadSharedState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      appState = {
+        ...appState,
+        ...saved,
+        xp: Math.max(0, Number(saved.xp) || 0),
+        theme: ['light', 'dark', 'sweden', 'web1'].includes(saved.theme) ? saved.theme : 'light',
+        progress: saved.progress || {},
+        verticalPuzzlesSolved: Math.max(0, Number(saved.verticalPuzzlesSolved) || 0)
+      };
+    }
+  } catch (e) {
+    console.warn('Tilan luku epäonnistui:', e);
+  }
+  applyTheme(appState.theme);
+  updateHUD();
+}
+
+function saveSharedState() {
+  try {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ...existing,
+      xp: appState.xp,
+      theme: appState.theme,
+      progress: appState.progress,
+      verticalPuzzlesSolved: appState.verticalPuzzlesSolved
+    }));
+    updateHUD();
+  } catch (e) {
+    console.warn('Tallennus epäonnistui:', e);
+  }
+}
+
+function addXP(amount, wordIds = []) {
+  appState.xp += amount;
+  const now = Date.now();
+  wordIds.forEach(id => {
+    if (!id) return;
+    const cur = appState.progress[id] || { box: 0, correct: 0, wrong: 0, nextReview: 0 };
+    cur.correct++;
+    cur.box = Math.min(5, cur.box + 1);
+    cur.nextReview = now + 12 * 3600000;
+    appState.progress[id] = cur;
+  });
+  saveSharedState();
+}
+
+function setTheme(themeName) {
+  appState.theme = themeName;
+  applyTheme(themeName);
+  saveSharedState();
+}
+
+function applyTheme(themeName) {
+  if (themeName === 'light') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', themeName);
+  }
+  document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.themeBtn === themeName);
+  });
+}
+
+function updateHUD() {
+  const level = Math.floor(appState.xp / 250) + 1;
+  const xpInLevel = appState.xp % 250;
+  document.getElementById('hud-puzzles').textContent = appState.verticalPuzzlesSolved;
+  document.getElementById('hud-level').textContent = level;
+  document.getElementById('hud-xp').textContent = appState.xp;
+  document.getElementById('hud-xp-bar').style.width = `${(xpInLevel / 250) * 100}%`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+/* =========================================================
+   SANASTON VALMISTELU & DYNAAMINEN PYSTYRISTIKKOGENERAATTORI
+   ========================================================= */
+function normalizeSwedishWord(rawSv) {
+  if (!rawSv) return '';
+  let s = String(rawSv).trim();
+  // Otetaan pilkkua edeltävä perusmuoto tai fraseista pääsana
+  if (s.includes(',')) s = s.split(',')[0].trim();
+  s = s.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim();
+  s = s.replace(/^(en|ett|att)\s+/i, '').trim();
+  // Hyväksytään vain yhden sanan puhtaat ruotsinkieliset sanat
+  if (/\s/.test(s) || /[^a-zA-ZåäöÅÄÖéÉ-]/.test(s)) return '';
+  s = s.replace(/-/g, '');
+  return s.toLowerCase();
+}
+
+let WORD_POOL = [];
+
+function buildWordPool() {
+  let rawList = [];
+  let sourceText = 'Varasanasto';
+  if (typeof INITIAL_VOCAB !== 'undefined' && Array.isArray(INITIAL_VOCAB) && INITIAL_VOCAB.length > 0) {
+    rawList = INITIAL_VOCAB;
+    sourceText = `Sanasto ladattu: reviewed_vocab.js (${INITIAL_VOCAB.length} merkintää)`;
+  } else {
+    rawList = FALLBACK_VOCAB;
+    sourceText = 'Käytössä sisäänrakennettu varasanasto';
+  }
+
+  const seenWords = new Map();
+  rawList.forEach((item, idx) => {
+    const cleanWord = normalizeSwedishWord(item.sv);
+    const fi = (item.fi || '').trim();
+    if (!cleanWord || !fi) return;
+    if (cleanWord.length < 3 || cleanWord.length > 12) return;
+    if (!seenWords.has(cleanWord)) {
+      seenWords.set(cleanWord, {
+        id: item.id || `v_${idx}`,
+        word: cleanWord,
+        svFull: (item.sv || cleanWord).trim(),
+        fi
+      });
+    }
+  });
+
+  WORD_POOL = Array.from(seenWords.values());
+  const labelEl = document.getElementById('vocab-source-label');
+  if (labelEl) labelEl.textContent = `${sourceText} • ${WORD_POOL.length} ristikkelpoista sanaa`;
+}
+
+/**
+ * Muodostaa dynaamisesti uuden pystyristikon:
+ * 1) Valitsee pystysanan (spineWord) sanastosta (pituus = desiredRowCount).
+ * 2) Jokaiselle pystysanan kirjaimelle c_i etsii vaakasanan, joka sisältää kirjaimen c_i.
+ * 3) Kohdistaa vaakarivit niin, että kunkin sanan risteyskirjain osuu samaan pystysarakkeeseen (spineCol).
+ */
+function buildDynamicVerticalPuzzle(desiredRowCount = 6) {
+  if (WORD_POOL.length < desiredRowCount + 4) {
+    return null;
+  }
+
+  const spineCandidates = WORD_POOL
+    .filter(w => w.word.length === desiredRowCount)
+    .sort(() => Math.random() - 0.5);
+
+  // Jos tarkalleen halutun pituisia pystysanoja on vähän, kokeillaan lähipituuksia
+  const fallbackSpines = WORD_POOL
+    .filter(w => w.word.length >= 4 && w.word.length <= 8)
+    .sort(() => Math.random() - 0.5);
+
+  const poolToTry = spineCandidates.length > 0 ? spineCandidates : fallbackSpines;
+
+  for (let attempt = 0; attempt < Math.min(80, poolToTry.length); attempt++) {
+    const spineEntry = poolToTry[attempt];
+    const spineWord = spineEntry.word;
+    const usedIds = new Set([spineEntry.id]);
+    const rows = [];
+    let possible = true;
+
+    for (let r = 0; r < spineWord.length; r++) {
+      const targetChar = spineWord[r];
+      const matches = WORD_POOL
+        .filter(w => !usedIds.has(w.id) && w.word.includes(targetChar))
+        .sort(() => Math.random() - 0.5);
+
+      if (matches.length === 0) {
+        possible = false;
+        break;
+      }
+
+      const chosen = matches[0];
+      usedIds.add(chosen.id);
+
+      // Valitaan satunnainen esiintymä kirjaimesta targetChar sanassa
+      const charIndices = [];
+      for (let idx = 0; idx < chosen.word.length; idx++) {
+        if (chosen.word[idx] === targetChar) charIndices.push(idx);
+      }
+      const intersectColInWord = charIndices[Math.floor(Math.random() * charIndices.length)];
+
+      rows.push({
+        rowIndex: r,
+        spineChar: targetChar,
+        intersectColInWord,
+        entry: chosen,
+        userLetters: Array(chosen.word.length).fill('')
+      });
+    }
+
+    if (possible && rows.length === spineWord.length) {
+      const maxLeftOffset = Math.max(...rows.map(item => item.intersectColInWord));
+      const maxRightExtent = Math.max(...rows.map(item => item.entry.word.length - 1 - item.intersectColInWord));
+      const totalCols = maxLeftOffset + maxRightExtent + 1;
+      const spineCol = maxLeftOffset;
+
+      rows.forEach(item => {
+        item.startCol = spineCol - item.intersectColInWord;
+        item.spineCol = spineCol;
+      });
+
+      return {
+        spineWord,
+        spineEntry,
+        totalCols,
+        spineCol,
+        rows
+      };
+    }
+  }
+
+  return null;
+}
+
+/* =========================================================
+   PELITILA JA KÄYTTÖLIITTYMÄ
+   ========================================================= */
+let currentPuzzle = null;
+let activeRowIndex = 0;
+let desiredRowCount = 6;
+let puzzleSolved = false;
+let spineRevealed = false;
+let lastFeedback = null;
+
+function changeRowCount(val) {
+  desiredRowCount = Number(val) || 6;
+  generateNewPuzzle();
+}
+
+function generateNewPuzzle() {
+  const generated = buildDynamicVerticalPuzzle(desiredRowCount);
+  if (!generated) {
+    document.getElementById('puzzle-root').innerHTML = `
+      <div class="feedback-box bad">
+        Ristikon luonti ei onnistunut nykyisellä sanamäärällä. Kokeile toista rivimäärää.
+      </div>`;
+    return;
+  }
+  currentPuzzle = generated;
+  activeRowIndex = 0;
+  puzzleSolved = false;
+  spineRevealed = false;
+  lastFeedback = null;
+  renderPuzzle();
+  focusCell(0, 0);
+}
+
+function focusCell(rIdx, cOffset) {
+  setTimeout(() => {
+    const el = document.getElementById(`cell-${rIdx}-${cOffset}`);
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }, 20);
+}
+
+function selectRow(rIdx) {
+  activeRowIndex = rIdx;
+  highlightActiveRow();
+  const row = currentPuzzle.rows[rIdx];
+  if (row) {
+    // Kohdistetaan ensimmäiseen tyhjään ruutuun tai ensimmäiseen ruutuun
+    const firstEmpty = row.userLetters.findIndex(ch => !ch);
+    focusCell(rIdx, firstEmpty >= 0 ? firstEmpty : 0);
+  }
+}
+
+function highlightActiveRow() {
+  if (!currentPuzzle) return;
+  document.querySelectorAll('.cw-cell').forEach(cell => {
+    const r = Number(cell.dataset.row);
+    cell.classList.toggle('active-row', r === activeRowIndex);
+  });
+  document.querySelectorAll('.clue-item').forEach(item => {
+    const r = Number(item.dataset.row);
+    item.classList.toggle('active', r === activeRowIndex);
+  });
+}
+
+function onCellInput(rIdx, cOffset, rawVal) {
+  if (!currentPuzzle || puzzleSolved) return;
+  const row = currentPuzzle.rows[rIdx];
+  if (!row) return;
+
+  const cleaned = (rawVal || '').slice(-1).toLowerCase();
+  row.userLetters[cOffset] = cleaned;
+
+  const inputEl = document.getElementById(`cell-${rIdx}-${cOffset}`);
+  if (inputEl) {
+    inputEl.value = cleaned ? cleaned.toUpperCase() : '';
+    inputEl.classList.remove('cell-ok', 'cell-bad');
+  }
+
+  activeRowIndex = rIdx;
+  highlightActiveRow();
+  updateSpineSlots();
+
+  if (cleaned && cOffset < row.entry.word.length - 1) {
+    focusCell(rIdx, cOffset + 1);
+  }
+}
+
+function onCellKeyDown(e, rIdx, cOffset) {
+  const row = currentPuzzle.rows[rIdx];
+  if (!row) return;
+
+  if (e.key === 'Backspace') {
+    if (!row.userLetters[cOffset] && cOffset > 0) {
+      e.preventDefault();
+      row.userLetters[cOffset - 1] = '';
+      const prevEl = document.getElementById(`cell-${rIdx}-${cOffset - 1}`);
+      if (prevEl) {
+        prevEl.value = '';
+        prevEl.classList.remove('cell-ok', 'cell-bad');
+      }
+      updateSpineSlots();
+      focusCell(rIdx, cOffset - 1);
+    } else {
+      const inp = document.getElementById(`cell-${rIdx}-${cOffset}`);
+      if (inp) inp.classList.remove('cell-ok', 'cell-bad');
+    }
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    focusCell(rIdx, Math.min(row.entry.word.length - 1, cOffset + 1));
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    focusCell(rIdx, Math.max(0, cOffset - 1));
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    const nextR = Math.min(currentPuzzle.rows.length - 1, rIdx + 1);
+    selectRow(nextR);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    const prevR = Math.max(0, rIdx - 1);
+    selectRow(prevR);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    checkCrossword();
+  }
+}
+
+function getCurrentSpineLetters() {
+  if (!currentPuzzle) return [];
+  return currentPuzzle.rows.map(row => row.userLetters[row.intersectColInWord] || '');
+}
+
+function updateSpineSlots() {
+  if (!currentPuzzle) return;
+  const spineChars = getCurrentSpineLetters();
+  const container = document.getElementById('spine-slots-wrap');
+  if (!container) return;
+
+  container.innerHTML = spineChars.map((ch, idx) => {
+    const targetCh = currentPuzzle.spineWord[idx];
+    const displayCh = ch ? ch.toUpperCase() : (spineRevealed ? targetCh.toUpperCase() : '?');
+    const isFilled = Boolean(ch) || spineRevealed;
+    return `<span class="spine-slot ${isFilled ? 'filled' : ''}">${escapeHtml(displayCh)}</span>`;
+  }).join('');
+}
+
+function revealOneLetterInActiveRow() {
+  if (!currentPuzzle || puzzleSolved) return;
+  const row = currentPuzzle.rows[activeRowIndex];
+  if (!row) return;
+
+  const targetWord = row.entry.word;
+  const unsolvedIndices = [];
+  for (let i = 0; i < targetWord.length; i++) {
+    if (row.userLetters[i] !== targetWord[i]) {
+      unsolvedIndices.push(i);
+    }
+  }
+
+  if (unsolvedIndices.length === 0) return;
+  const pickIdx = unsolvedIndices[Math.floor(Math.random() * unsolvedIndices.length)];
+  row.userLetters[pickIdx] = targetWord[pickIdx];
+
+  const inp = document.getElementById(`cell-${activeRowIndex}-${pickIdx}`);
+  if (inp) {
+    inp.value = targetWord[pickIdx].toUpperCase();
+    inp.classList.remove('cell-bad');
+    inp.classList.add('cell-ok');
+  }
+  updateSpineSlots();
+  focusCell(activeRowIndex, Math.min(targetWord.length - 1, pickIdx + 1));
+}
+
+function toggleSpineHint() {
+  spineRevealed = !spineRevealed;
+  document.querySelectorAll('.spine-cell').forEach(cell => {
+    cell.classList.toggle('spine-revealed', spineRevealed);
+  });
+  updateSpineSlots();
+}
+
+function checkCrossword() {
+  if (!currentPuzzle) return;
+
+  let allRowsCorrect = true;
+  let correctRowsCount = 0;
+  const solvedWordIds = [];
+
+  currentPuzzle.rows.forEach((row, rIdx) => {
+    const targetWord = row.entry.word;
+    let rowAllMatch = true;
+
+    for (let cOffset = 0; cOffset < targetWord.length; cOffset++) {
+      const inp = document.getElementById(`cell-${rIdx}-${cOffset}`);
+      const guess = (row.userLetters[cOffset] || '').toLowerCase();
+      const expected = targetWord[cOffset].toLowerCase();
+      const isCharOk = guess === expected;
+
+      if (!isCharOk) rowAllMatch = false;
+
+      if (inp) {
+        inp.classList.remove('cell-ok', 'cell-bad');
+        if (guess) {
+          inp.classList.add(isCharOk ? 'cell-ok' : 'cell-bad');
+        } else if (!isCharOk) {
+          inp.classList.add('cell-bad');
+        }
+      }
+    }
+
+    const clueEl = document.getElementById(`clue-item-${rIdx}`);
+    if (rowAllMatch) {
+      correctRowsCount++;
+      solvedWordIds.push(row.entry.id);
+      if (clueEl) clueEl.classList.add('solved');
+    } else {
+      allRowsCorrect = false;
+      if (clueEl) clueEl.classList.remove('solved');
+    }
+  });
+
+  if (allRowsCorrect) {
+    if (!puzzleSolved) {
+      puzzleSolved = true;
+      appState.verticalPuzzlesSolved++;
+      const earnedXp = 45 + currentPuzzle.rows.length * 5;
+      addXP(earnedXp, solvedWordIds);
+      lastFeedback = {
+        type: 'ok',
+        text: `🎉 Ristikko ratkaistu! Pystysana on "${currentPuzzle.spineWord.toUpperCase()}" (${escapeHtml(currentPuzzle.spineEntry.fi)}). Ansaitsit +${earnedXp} XP!`
+      };
+    } else {
+      lastFeedback = {
+        type: 'ok',
+        text: `✅ Kaikki ${currentPuzzle.rows.length} vaakasanaa ja pystysana "${currentPuzzle.spineWord.toUpperCase()}" ovat oikein!`
+      };
+    }
+  } else {
+    lastFeedback = {
+      type: 'info',
+      text: `Tarkistettu: ${correctRowsCount} / ${currentPuzzle.rows.length} vaakasanaa täysin oikein. Vihreät kirjaimet osuivat kohdalleen, punaiset kaipaavat vielä viilausta.`
+    };
+  }
+
+  renderFeedbackBox();
+}
+
+function renderFeedbackBox() {
+  const box = document.getElementById('puzzle-feedback');
+  if (!box) return;
+  if (!lastFeedback) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = `
+    <div class="feedback-box ${lastFeedback.type}">
+      ${lastFeedback.text}
+      ${puzzleSolved ? `
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="generateNewPuzzle()">Pelaa uusi ristikko →</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderPuzzle() {
+  const p = currentPuzzle;
+  if (!p) return;
+
+  const gridRowsHtml = p.rows.map((row, rIdx) => {
+    const cells = [];
+    for (let col = 0; col < p.totalCols; col++) {
+      const cOffset = col - row.startCol;
+      if (cOffset >= 0 && cOffset < row.entry.word.length) {
+        const isSpine = col === p.spineCol;
+        const val = row.userLetters[cOffset] ? row.userLetters[cOffset].toUpperCase() : '';
+        const classes = ['cw-cell'];
+        if (rIdx === activeRowIndex) classes.push('active-row');
+        if (isSpine) classes.push('spine-cell');
+        if (isSpine && spineRevealed) classes.push('spine-revealed');
+
+        cells.push(`
+          <td class="${classes.join(' ')}" data-row="${rIdx}" data-col="${col}">
+            ${cOffset === 0 ? `<span class="cw-row-num">${rIdx + 1}</span>` : ''}
+            <input
+              type="text"
+              inputmode="text"
+              maxlength="1"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              id="cell-${rIdx}-${cOffset}"
+              class="cw-letter-input"
+              value="${escapeHtml(val)}"
+              onfocus="activeRowIndex = ${rIdx}; highlightActiveRow();"
+              oninput="onCellInput(${rIdx}, ${cOffset}, this.value)"
+              onkeydown="onCellKeyDown(event, ${rIdx}, ${cOffset})"
+              aria-label="Rivi ${rIdx + 1}, kirjain ${cOffset + 1}"
+            />
+          </td>
+        `);
+      } else {
+        cells.push(`<td class="cw-cell cw-empty" data-row="${rIdx}" data-col="${col}"></td>`);
+      }
+    }
+    return `<tr>${cells.join('')}</tr>`;
+  }).join('');
+
+  const cluesHtml = p.rows.map((row, rIdx) => {
+    const isActive = rIdx === activeRowIndex;
+    const isRowDone = row.userLetters.join('').toLowerCase() === row.entry.word.toLowerCase();
+    return `
+      <div
+        class="clue-item ${isActive ? 'active' : ''} ${isRowDone ? 'solved' : ''}"
+        id="clue-item-${rIdx}"
+        data-row="${rIdx}"
+        onclick="selectRow(${rIdx})"
+      >
+        <div class="clue-top">
+          <span>SANA ${rIdx + 1} • ${row.entry.word.length} kirjainta</span>
+          <span>${isRowDone ? '✔ Valmis' : `Pystykirjain: ${rIdx + 1}.`}</span>
+        </div>
+        <div class="clue-fi">${escapeHtml(row.entry.fi)}</div>
+        <div class="clue-sub">Kirjoita ruotsiksi vaakariville ${rIdx + 1}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('puzzle-root').innerHTML = `
+    <div class="puzzle-layout">
+      <div class="grid-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">
+            <span class="legend-dot"></span> Korostettu sarake = pystysana (${p.rows.length} kirjainta)
+          </span>
+          <span style="font-size:0.82rem; color:var(--muted);">
+            Klikkaa riviä tai vihjettä • Nuolet liikuttavat
+          </span>
+        </div>
+
+        <table class="crossword-table" role="grid" aria-label="Pystyristikko">
+          <tbody>${gridRowsHtml}</tbody>
+        </table>
+
+        <div class="spine-banner">
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--purple); margin-bottom:4px;">
+              Pystysana (${p.rows.length} kirjainta)
+            </div>
+            <div class="spine-letters" id="spine-slots-wrap"></div>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-purple" onclick="toggleSpineHint()">
+            ${spineRevealed ? '🙈 Piilota pystysanan apukirjaimet' : '💡 Näytä pystysanan kirjaimet'}
+          </button>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-ok" onclick="checkCrossword()">✅ Tarkista ristikko</button>
+          <button type="button" class="btn btn-warn" onclick="revealOneLetterInActiveRow()">🔤 Paljasta 1 kirjain riviltä</button>
+        </div>
+
+        <div id="puzzle-feedback"></div>
+      </div>
+
+      <div class="clues-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:1.05rem;">💡 Suomenkieliset vihjeet</h3>
+          <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">Kirjoita ruotsiksi</span>
+        </div>
+        ${cluesHtml}
+      </div>
+    </div>
+  `;
+
+  updateSpineSlots();
+  renderFeedbackBox();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSharedState();
+  buildWordPool();
+  generateNewPuzzle();
+});
+</script>
+</body>
+</html>
