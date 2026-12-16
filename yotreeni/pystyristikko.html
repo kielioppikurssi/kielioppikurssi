@@ -27,7 +27,8 @@
       --purple-soft: #f3e8ff;
       --border: #e2e8f0;
       --radius: 16px;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --float-shadow: 0 18px 38px -10px rgba(15, 23, 42, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.1);
     }
 
     [data-theme="dark"] {
@@ -52,6 +53,7 @@
       --purple-soft: rgba(168, 85, 247, 0.16);
       --border: #334155;
       --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+      --float-shadow: 0 20px 42px -10px rgba(0, 0, 0, 0.65);
     }
 
     [data-theme="sweden"] {
@@ -76,6 +78,7 @@
       --purple-soft: rgba(253, 224, 71, 0.18);
       --border: #fecc00;
       --shadow: 0 10px 25px -5px rgba(0, 28, 56, 0.45);
+      --float-shadow: 0 18px 36px -8px rgba(0, 20, 45, 0.6);
     }
 
     [data-theme="web1"] {
@@ -101,6 +104,7 @@
       --border: #8c7b5b;
       --radius: 0px;
       --shadow: 4px 4px 0px #8c7b5b;
+      --float-shadow: 6px 6px 0px #5c4e36;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,8 +113,8 @@
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
+      line-height: 1.4;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       transition: background 0.2s ease, color 0.2s ease;
@@ -128,10 +132,11 @@
       font-family: "Palatino Linotype", Times, Georgia, serif;
     }
 
+    /* Tiivis yläpalkki + piilotettava lisärivi */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 6px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -144,30 +149,30 @@
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .portal-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--surface-2);
       color: var(--text);
@@ -191,44 +196,27 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 800;
-      font-size: 1.12rem;
-    }
-
-    .brand-badge {
-      background: var(--primary);
-      color: var(--primary-text);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    [data-theme="web1"] .brand-badge {
-      border-radius: 0;
-      font-family: Impact, sans-serif;
-      background: #800000;
-      color: #ffff00;
-      border: 2px outset #ffcccc;
+      font-size: 0.98rem;
     }
 
     .hud {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .hud-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
     }
 
@@ -240,8 +228,8 @@
     }
 
     .xp-bar-wrap {
-      width: 76px;
-      height: 8px;
+      width: 56px;
+      height: 6px;
       background: var(--border);
       border-radius: 999px;
       overflow: hidden;
@@ -257,7 +245,11 @@
     .subbar-wrap {
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
-      padding: 8px 20px;
+      padding: 5px 14px;
+    }
+
+    .subbar-wrap.collapsed {
+      display: none;
     }
 
     [data-theme="web1"] .subbar-wrap {
@@ -266,30 +258,30 @@
     }
 
     .subbar-inner {
-      max-width: 1120px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
+      gap: 8px;
+      font-size: 0.78rem;
     }
 
     .theme-switcher {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .theme-chip {
-      padding: 5px 11px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -314,10 +306,10 @@
     }
 
     main {
-      max-width: 1120px;
+      max-width: 1240px;
       width: 100%;
-      margin: 22px auto;
-      padding: 0 16px 48px;
+      margin: 10px auto 0;
+      padding: 0 12px 18px;
       flex: 1;
     }
 
@@ -325,9 +317,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
     }
 
     [data-theme="web1"] .card {
@@ -341,18 +332,18 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 10px 16px;
-      border-radius: 11px;
-      font-size: 0.92rem;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border);
@@ -368,7 +359,7 @@
     .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
     .btn-warn { background: var(--secondary); color: #0f172a; border-color: var(--secondary); }
     .btn-purple { background: var(--purple); color: #ffffff; border-color: var(--purple); }
-    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 9px; }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
 
     [data-theme="web1"] .btn {
       border-radius: 0;
@@ -380,11 +371,11 @@
     }
     [data-theme="web1"] .btn-primary { background: #000080; color: #ffff00; }
 
-    /* SPLIT LAYOUT: LEFT GRID, RIGHT CLUES */
+    /* TIIVIISTETTY RUUTUKKO + VIHJEET */
     .puzzle-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.95fr);
+      gap: 14px;
       align-items: start;
     }
 
@@ -395,8 +386,8 @@
     .grid-panel {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 12px;
+      padding: 12px 14px;
       overflow-x: auto;
     }
 
@@ -408,20 +399,20 @@
 
     .crossword-table {
       border-collapse: separate;
-      border-spacing: 5px;
+      border-spacing: 4px;
       margin: 0 auto;
     }
 
     .cw-cell {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       position: relative;
       text-align: center;
       vertical-align: middle;
     }
 
     @media (max-width: 520px) {
-      .cw-cell { width: 35px; height: 35px; }
+      .cw-cell { width: 32px; height: 32px; }
     }
 
     .cw-empty {
@@ -432,11 +423,11 @@
       width: 100%;
       height: 100%;
       text-align: center;
-      font-size: 1.25rem;
+      font-size: 1.12rem;
       font-weight: 800;
       text-transform: uppercase;
       border: 2px solid var(--border);
-      border-radius: 9px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
@@ -445,7 +436,7 @@
     }
 
     @media (max-width: 520px) {
-      .cw-letter-input { font-size: 1rem; border-radius: 7px; }
+      .cw-letter-input { font-size: 0.95rem; border-radius: 6px; }
     }
 
     .cw-letter-input:focus {
@@ -485,9 +476,9 @@
 
     .cw-row-num {
       position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 0.68rem;
+      top: 1px;
+      left: 3px;
+      font-size: 0.62rem;
       font-weight: 800;
       color: var(--muted);
       pointer-events: none;
@@ -502,16 +493,16 @@
     }
 
     .spine-banner {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 12px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
       background: var(--purple-soft);
       border: 1px solid var(--purple);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     [data-theme="web1"] .spine-banner {
@@ -521,22 +512,22 @@
 
     .spine-letters {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .spine-slot {
-      width: 30px;
-      height: 34px;
-      border-radius: 7px;
+      width: 26px;
+      height: 28px;
+      border-radius: 6px;
       border: 2px dashed var(--purple);
       background: var(--surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 0.88rem;
       text-transform: uppercase;
     }
 
@@ -546,12 +537,21 @@
       color: #ffffff;
     }
 
-    /* RIGHT CLUES PANEL */
+    /* VIHJEKORTIT */
     .clues-panel {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 12px;
+      padding: 12px;
+      max-height: calc(100dvh - 155px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 900px) {
+      .clues-panel {
+        max-height: none;
+        overflow-y: visible;
+      }
     }
 
     [data-theme="web1"] .clues-panel {
@@ -561,14 +561,16 @@
     }
 
     .clue-item {
-      padding: 12px 14px;
-      border-radius: 11px;
+      padding: 8px 11px;
+      border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--surface);
-      margin-bottom: 10px;
+      margin-bottom: 7px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
+
+    .clue-item:last-child { margin-bottom: 0; }
 
     .clue-item:hover {
       border-color: var(--primary);
@@ -599,28 +601,29 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .clue-fi {
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .clue-sub {
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 1px;
     }
 
     .feedback-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
       font-weight: 600;
     }
     .feedback-box.ok { background: var(--ok-soft); color: var(--ok-text); border: 1px solid var(--ok); }
@@ -629,13 +632,152 @@
 
     .legend-dot {
       display: inline-block;
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 3px;
       border: 2px solid var(--purple);
       background: var(--purple-soft);
       vertical-align: middle;
       margin-right: 4px;
+    }
+
+    /* KELLUVA AKTIIVINEN VIHJE- & TOIMINTOIKKUNA */
+    .floating-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--float-shadow);
+      z-index: 250;
+      overflow: hidden;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .floating-dock.is-dragging {
+      border-color: var(--primary);
+      cursor: grabbing;
+    }
+
+    [data-theme="web1"] .floating-dock {
+      border-radius: 0;
+      border: 4px ridge #b5a382;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .dock-header:active {
+      cursor: grabbing;
+    }
+
+    .dock-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dock-icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+
+    .dock-icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dock-body {
+      padding: 10px 12px;
+    }
+
+    .floating-dock.minimized .dock-body {
+      display: none;
+    }
+
+    .dock-active-clue {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    [data-theme="web1"] .dock-active-clue {
+      border-radius: 0;
+      background: #fff2cc;
+    }
+
+    .dock-clue-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .dock-clue-word {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .dock-nav-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .dock-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dock-reopen-chip {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 250;
+      display: none;
+      box-shadow: var(--float-shadow);
+    }
+
+    .floating-dock.hidden-dock + .dock-reopen-chip {
+      display: inline-flex;
+    }
+
+    .floating-dock.hidden-dock {
+      display: none;
     }
   </style>
 </head>
@@ -657,20 +799,21 @@
         <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hud-xp-bar"></div></div>
       </div>
       <div class="hud-pill" title="Kokemuspisteet">💎 <span id="hud-xp">0</span> XP</div>
+      <button type="button" class="btn btn-sm" onclick="toggleSubbar()" title="Näytä tai piilota teema- ja sanastopalkki">🎨 Palkki</button>
     </div>
   </div>
 </header>
 
-<div class="subbar-wrap">
+<div class="subbar-wrap" id="subbar-wrap">
   <div class="subbar-inner">
     <div class="theme-switcher">
-      <span style="font-weight:700; color:var(--muted);">🎨 Teema:</span>
+      <span style="font-weight:700; color:var(--muted);">Teema:</span>
       <button type="button" class="theme-chip" data-theme-btn="light" onclick="setTheme('light')">☀️ Vaalea</button>
       <button type="button" class="theme-chip" data-theme-btn="dark" onclick="setTheme('dark')">🌙 Tumma</button>
       <button type="button" class="theme-chip" data-theme-btn="sweden" onclick="setTheme('sweden')">🇸🇪 Ruotsiteema</button>
       <button type="button" class="theme-chip" data-theme-btn="web1" onclick="setTheme('web1')">💾 Retro 1999</button>
     </div>
-    <div id="vocab-source-label" style="color:var(--muted); font-size:0.82rem; font-weight:600;">
+    <div id="vocab-source-label" style="color:var(--muted); font-size:0.76rem; font-weight:600;">
       Sanasto ladataan...
     </div>
   </div>
@@ -680,15 +823,15 @@
   <div class="card">
     <div class="top-toolbar">
       <div>
-        <h2 style="font-size:1.35rem; margin-bottom:3px;">↕️ Korsord</h2>
-        <p style="color:var(--muted); font-size:0.92rem;">
-          Kirjoita oikeanpuoleiset suomenkieliset vihjeet ruotsiksi vaakariveille. Kun rivit asettuvat oikein, <strong>pystysarakkeeseen muodostuu yksi järkevä ruotsin sana</strong> sanastosta.
+        <h2 style="font-size:1.15rem; margin-bottom:2px;">↕️ Korsord</h2>
+        <p style="color:var(--muted); font-size:0.84rem;">
+          Kirjoita suomenkieliset vihjeet ruotsiksi vaakariveille. Kun rivit osuvat kohdalleen, <strong>pystysarakkeeseen muodostuu ruotsin sana</strong>.
         </p>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <label for="row-count-select" style="font-size:0.85rem; font-weight:700; color:var(--muted);">Rivejä:</label>
-        <select id="row-count-select" onchange="changeRowCount(this.value)" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:700;">
+      <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+        <label for="row-count-select" style="font-size:0.8rem; font-weight:700; color:var(--muted);">Rivejä:</label>
+        <select id="row-count-select" onchange="changeRowCount(this.value)" style="padding:6px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:700; font-size:0.8rem;">
           <option value="5">5 kirjaimen pystysana</option>
           <option value="6" selected>6 kirjaimen pystysana</option>
           <option value="7">7 kirjaimen pystysana</option>
@@ -701,12 +844,45 @@
   </div>
 </main>
 
-<!-- Yhdistetään samaan vocab-lähteeseen ja localStorage-tilaan -->
+<!-- Kelluva aktiivisen vihjeen ja toimintojen ikkuna -->
+<aside class="floating-dock" id="floating-dock" aria-label="Kelluva vihje- ja toimintoikkuna">
+  <div class="dock-header" id="dock-drag-handle" title="Vedä siirtääksesi">
+    <span class="dock-title">📌 Kelluva vihje &amp; toiminnot</span>
+    <div class="dock-controls">
+      <button type="button" class="dock-icon-btn" onclick="resetDockPosition()" title="Palauta oletuspaikkaan">↺</button>
+      <button type="button" class="dock-icon-btn" id="dock-min-btn" onclick="toggleDockMinimize()" title="Pienennä tai laajenna">_</button>
+      <button type="button" class="dock-icon-btn" onclick="toggleDockVisibility(false)" title="Piilota kelluva ikkuna">✕</button>
+    </div>
+  </div>
+  <div class="dock-body">
+    <div class="dock-active-clue" id="dock-clue-box">
+      <div class="dock-clue-meta">
+        <span id="dock-clue-tag">SANA 1</span>
+        <span id="dock-clue-status">Rivi 1</span>
+      </div>
+      <div class="dock-clue-word" id="dock-clue-fi">Ladataan vihjettä...</div>
+    </div>
+
+    <div class="dock-nav-row">
+      <button type="button" class="btn btn-sm" style="flex:1;" onclick="stepActiveRow(-1)">↑ Edellinen rivi</button>
+      <button type="button" class="btn btn-sm" style="flex:1;" onclick="stepActiveRow(1)">↓ Seuraava rivi</button>
+    </div>
+
+    <div class="dock-actions-row">
+      <button type="button" class="btn btn-sm btn-ok" style="flex:1;" onclick="checkCrossword()">✅ Tarkista</button>
+      <button type="button" class="btn btn-sm btn-warn" style="flex:1;" onclick="revealOneLetterInActiveRow()">🔤 1 kirjain</button>
+    </div>
+  </div>
+</aside>
+
+<button type="button" class="btn btn-primary btn-sm dock-reopen-chip" id="dock-reopen-btn" onclick="toggleDockVisibility(true)">
+  📌 Näytä kelluva vihje
+</button>
+
 <script src="reviewed_vocab.js"></script>
 <script>
 const STORAGE_KEY = 'yo_ruotsi_mestari_v5';
 
-// Varasanasto siltä varalta, että sivua avataan ilman reviewed_vocab.js-tiedostoa
 const FALLBACK_VOCAB = [
   { id: 'fb_1', sv: 'en bok, böcker', fi: 'kirja' },
   { id: 'fb_2', sv: 'ett hus, hus', fi: 'talo' },
@@ -863,6 +1039,11 @@ function updateHUD() {
   document.getElementById('hud-xp-bar').style.width = `${(xpInLevel / 250) * 100}%`;
 }
 
+function toggleSubbar() {
+  const wrap = document.getElementById('subbar-wrap');
+  if (wrap) wrap.classList.toggle('collapsed');
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -870,16 +1051,119 @@ function escapeHtml(str) {
 }
 
 /* =========================================================
+   KELLUVAN VIHJEIKKUNAN HALLINTA (RAHAUS, PIENENNYS, PIILOTUS)
+   ========================================================= */
+let isDockMinimized = false;
+
+function toggleDockMinimize() {
+  isDockMinimized = !isDockMinimized;
+  const dock = document.getElementById('floating-dock');
+  const btn = document.getElementById('dock-min-btn');
+  if (!dock || !btn) return;
+  dock.classList.toggle('minimized', isDockMinimized);
+  btn.textContent = isDockMinimized ? '□' : '_';
+}
+
+function toggleDockVisibility(show) {
+  const dock = document.getElementById('floating-dock');
+  if (!dock) return;
+  dock.classList.toggle('hidden-dock', !show);
+}
+
+function resetDockPosition() {
+  const dock = document.getElementById('floating-dock');
+  if (!dock) return;
+  dock.style.left = '';
+  dock.style.top = '';
+  dock.style.right = '18px';
+  dock.style.bottom = '18px';
+}
+
+function updateFloatingDock() {
+  if (!currentPuzzle) return;
+  const row = currentPuzzle.rows[activeRowIndex];
+  const tagEl = document.getElementById('dock-clue-tag');
+  const statusEl = document.getElementById('dock-clue-status');
+  const fiEl = document.getElementById('dock-clue-fi');
+  if (!row || !tagEl || !statusEl || !fiEl) return;
+
+  const isDone = row.userLetters.join('').toLowerCase() === row.entry.word.toLowerCase();
+  tagEl.textContent = `SANA ${activeRowIndex + 1} / ${currentPuzzle.rows.length}`;
+  statusEl.textContent = isDone ? '✔ Valmis' : `${row.entry.word.length} kirjainta`;
+  fiEl.textContent = row.entry.fi;
+}
+
+function stepActiveRow(delta) {
+  if (!currentPuzzle || !currentPuzzle.rows.length) return;
+  const count = currentPuzzle.rows.length;
+  const nextIdx = (activeRowIndex + delta + count) % count;
+  selectRow(nextIdx);
+}
+
+(function initDockDrag() {
+  window.addEventListener('DOMContentLoaded', () => {
+    const dock = document.getElementById('floating-dock');
+    const handle = document.getElementById('dock-drag-handle');
+    if (!dock || !handle) return;
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      dock.classList.add('is-dragging');
+      const rect = dock.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      dock.style.left = `${origLeft}px`;
+      dock.style.top = `${origTop}px`;
+      dock.style.right = 'auto';
+      dock.style.bottom = 'auto';
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const rect = dock.getBoundingClientRect();
+      const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+      const nextLeft = Math.min(maxX, Math.max(8, origLeft + dx));
+      const nextTop = Math.min(maxY, Math.max(8, origTop + dy));
+      dock.style.left = `${nextLeft}px`;
+      dock.style.top = `${nextTop}px`;
+    });
+
+    function stopDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      dock.classList.remove('is-dragging');
+      if (e && handle.hasPointerCapture(e.pointerId)) {
+        handle.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+  });
+})();
+
+/* =========================================================
    SANASTON VALMISTELU & DYNAAMINEN PYSTYRISTIKKOGENERAATTORI
    ========================================================= */
 function normalizeSwedishWord(rawSv) {
   if (!rawSv) return '';
   let s = String(rawSv).trim();
-  // Otetaan pilkkua edeltävä perusmuoto tai fraseista pääsana
   if (s.includes(',')) s = s.split(',')[0].trim();
   s = s.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim();
   s = s.replace(/^(en|ett|att)\s+/i, '').trim();
-  // Hyväksytään vain yhden sanan puhtaat ruotsinkieliset sanat
   if (/\s/.test(s) || /[^a-zA-ZåäöÅÄÖéÉ-]/.test(s)) return '';
   s = s.replace(/-/g, '');
   return s.toLowerCase();
@@ -919,12 +1203,6 @@ function buildWordPool() {
   if (labelEl) labelEl.textContent = `${sourceText} • ${WORD_POOL.length} ristikkelpoista sanaa`;
 }
 
-/**
- * Muodostaa dynaamisesti uuden pystyristikon:
- * 1) Valitsee pystysanan (spineWord) sanastosta (pituus = desiredRowCount).
- * 2) Jokaiselle pystysanan kirjaimelle c_i etsii vaakasanan, joka sisältää kirjaimen c_i.
- * 3) Kohdistaa vaakarivit niin, että kunkin sanan risteyskirjain osuu samaan pystysarakkeeseen (spineCol).
- */
 function buildDynamicVerticalPuzzle(desiredRowCount = 6) {
   if (WORD_POOL.length < desiredRowCount + 4) {
     return null;
@@ -934,7 +1212,6 @@ function buildDynamicVerticalPuzzle(desiredRowCount = 6) {
     .filter(w => w.word.length === desiredRowCount)
     .sort(() => Math.random() - 0.5);
 
-  // Jos tarkalleen halutun pituisia pystysanoja on vähän, kokeillaan lähipituuksia
   const fallbackSpines = WORD_POOL
     .filter(w => w.word.length >= 4 && w.word.length <= 8)
     .sort(() => Math.random() - 0.5);
@@ -962,7 +1239,6 @@ function buildDynamicVerticalPuzzle(desiredRowCount = 6) {
       const chosen = matches[0];
       usedIds.add(chosen.id);
 
-      // Valitaan satunnainen esiintymä kirjaimesta targetChar sanassa
       const charIndices = [];
       for (let idx = 0; idx < chosen.word.length; idx++) {
         if (chosen.word[idx] === targetChar) charIndices.push(idx);
@@ -1032,6 +1308,7 @@ function generateNewPuzzle() {
   spineRevealed = false;
   lastFeedback = null;
   renderPuzzle();
+  updateFloatingDock();
   focusCell(0, 0);
 }
 
@@ -1048,9 +1325,9 @@ function focusCell(rIdx, cOffset) {
 function selectRow(rIdx) {
   activeRowIndex = rIdx;
   highlightActiveRow();
+  updateFloatingDock();
   const row = currentPuzzle.rows[rIdx];
   if (row) {
-    // Kohdistetaan ensimmäiseen tyhjään ruutuun tai ensimmäiseen ruutuun
     const firstEmpty = row.userLetters.findIndex(ch => !ch);
     focusCell(rIdx, firstEmpty >= 0 ? firstEmpty : 0);
   }
@@ -1066,6 +1343,7 @@ function highlightActiveRow() {
     const r = Number(item.dataset.row);
     item.classList.toggle('active', r === activeRowIndex);
   });
+  updateFloatingDock();
 }
 
 function onCellInput(rIdx, cOffset, rawVal) {
@@ -1173,6 +1451,7 @@ function revealOneLetterInActiveRow() {
     inp.classList.add('cell-ok');
   }
   updateSpineSlots();
+  updateFloatingDock();
   focusCell(activeRowIndex, Math.min(targetWord.length - 1, pickIdx + 1));
 }
 
@@ -1247,6 +1526,7 @@ function checkCrossword() {
     };
   }
 
+  updateFloatingDock();
   renderFeedbackBox();
 }
 
@@ -1261,8 +1541,8 @@ function renderFeedbackBox() {
     <div class="feedback-box ${lastFeedback.type}">
       ${lastFeedback.text}
       ${puzzleSolved ? `
-        <div style="margin-top:10px;">
-          <button type="button" class="btn btn-primary" onclick="generateNewPuzzle()">Pelaa uusi ristikko →</button>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="generateNewPuzzle()">Pelaa uusi ristikko →</button>
         </div>
       ` : ''}
     </div>
@@ -1336,12 +1616,12 @@ function renderPuzzle() {
   document.getElementById('puzzle-root').innerHTML = `
     <div class="puzzle-layout">
       <div class="grid-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">
-            <span class="legend-dot"></span> Korostettu sarake = pystysana (${p.rows.length} kirjainta)
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <span style="font-size:0.78rem; font-weight:700; color:var(--muted);">
+            <span class="legend-dot"></span> Pystysana (${p.rows.length} kirjainta)
           </span>
-          <span style="font-size:0.82rem; color:var(--muted);">
-            Klikkaa riviä tai vihjettä • Nuolet liikuttavat
+          <span style="font-size:0.76rem; color:var(--muted);">
+            Klikkaa riviä • Nuolet liikuttavat
           </span>
         </div>
 
@@ -1351,18 +1631,18 @@ function renderPuzzle() {
 
         <div class="spine-banner">
           <div>
-            <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--purple); margin-bottom:4px;">
+            <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--purple); margin-bottom:3px;">
               Pystysana (${p.rows.length} kirjainta)
             </div>
             <div class="spine-letters" id="spine-slots-wrap"></div>
           </div>
 
           <button type="button" class="btn btn-sm btn-purple" onclick="toggleSpineHint()">
-            ${spineRevealed ? '🙈 Piilota pystysanan apukirjaimet' : '💡 Näytä pystysanan kirjaimet'}
+            ${spineRevealed ? '🙈 Piilota kirjaimet' : '💡 Näytä pystysana'}
           </button>
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
           <button type="button" class="btn btn-ok" onclick="checkCrossword()">✅ Tarkista ristikko</button>
           <button type="button" class="btn btn-warn" onclick="revealOneLetterInActiveRow()">🔤 Paljasta 1 kirjain riviltä</button>
         </div>
@@ -1371,9 +1651,9 @@ function renderPuzzle() {
       </div>
 
       <div class="clues-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="font-size:1.05rem;">💡 Suomenkieliset vihjeet</h3>
-          <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">Kirjoita ruotsiksi</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:0.96rem;">💡 Suomenkieliset vihjeet</h3>
+          <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">Kirjoita ruotsiksi</span>
         </div>
         ${cluesHtml}
       </div>
