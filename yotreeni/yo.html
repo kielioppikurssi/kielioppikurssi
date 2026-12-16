@@ -1539,13 +1539,11 @@
     <button class="nav-btn" data-tab="smart" onclick="switchTab('smart')">🧠 Älytreeni <span class="web1-only web1-new-tag">NYTT!</span></button>
     <button class="nav-btn" data-tab="flashcards" onclick="switchTab('flashcards')">🗂️ Kääntökortit</button>
     <button class="nav-btn" data-tab="grammar" onclick="switchTab('grammar')">📐 En / ett -harjoitus</button>
-    <a href="pystyristikko.html" class="nav-btn" style="text-decoration:none;">↕️ Korsord</a>
-
     <button class="nav-btn" data-tab="arcade" onclick="switchTab('arcade')">⚡ 60s pikahaaste <span class="web1-only web1-new-tag">VAUDE!</span></button>
     <a href="fiskespelet.html" class="nav-btn" style="text-decoration:none;">🎣 Fiskespelet <span class="web1-only web1-new-tag">NYTT!</span></a>
-      <a href="julklappsspelet.html" class="nav-btn" style="text-decoration:none;">🎅 Julklappsspelet <span class="web1-only web1-new-tag">GOD JUL OCH GOTT NYTT ÅR!</span></a>
-
+    <a href="julklappsspelet.html" id="nav-julklappsspelet" class="nav-btn" style="text-decoration:none; display:none;">🎅 Julklappsspelet <span class="web1-only web1-new-tag">GOD JUL OCH GOTT NYTT ÅR!</span></a>
     <a href="ordle.html" class="nav-btn" style="text-decoration:none;">🟩 Ordspelet <span class="web1-only web1-new-tag">UUTTA!</span></a>
+    <a href="pystyristikko.html" class="nav-btn" style="text-decoration:none;">↕️ Pystyristikko <span class="web1-only web1-new-tag">NYTT!</span></a>
     <a href="tetris.html" class="nav-btn" style="text-decoration:none;">🟦 Tetris <span class="web1-only web1-new-tag">NYTT!</span></a>
     <a href="doom.html" class="nav-btn" style="text-decoration:none;">👹 Undergången <span class="web1-only web1-new-tag">OJDÅ!</span></a>
     <button class="nav-btn" data-tab="match" onclick="switchTab('match')">🧩 Yhdistelypeli</button>
@@ -1599,6 +1597,25 @@
 
 <script>
 let VOCAB = [];
+
+function isJulklappsspeletSeason(date = new Date()) {
+  const month = date.getMonth(); // 0 = tammi, 10 = marras, 11 = joulu
+  const day = date.getDate();
+
+  const isLateNov = month === 10 && day >= 29; // 29.11.–30.11.
+  const isDecember = month === 11;             // 1.12.–31.12.
+  const isEarlyJan = month === 0 && day <= 10;  // 1.1.–10.1.
+
+  return isLateNov || isDecember || isEarlyJan;
+}
+
+function applyJulklappsspeletAvailability() {
+  const active = isJulklappsspeletSeason();
+  const navLink = document.getElementById('nav-julklappsspelet');
+  if (navLink) {
+    navLink.style.display = active ? '' : 'none';
+  }
+}
 
 function shuffleArray(list) {
   const copy = [...list];
@@ -2099,15 +2116,6 @@ function renderHome() {
           <span class="mode-tag">Substantiivit</span>
         </div>
 
-                <div class="mode-card" onclick="switchTab('grammar')">
-          <div>
-            <div class="mode-icon">↕️</div>
-            <div class="mode-title">Korsord</div>
-            <div class="mode-desc">Täytä sanastoristikoita suomenkielisten vihjeiden mukaan</div>
-          </div>
-          <span class="mode-tag">Ristikko</span>
-        </div>
-
         <div class="mode-card" onclick="switchTab('arcade')">
           <div>
             <div class="mode-icon">⚡</div>
@@ -2125,14 +2133,18 @@ function renderHome() {
           </div>
           <span class="mode-tag">Kalastuspeli</span>
         </div>
-         <div class="mode-card" onclick="window.location.href='julklappsspelet.html'">
-          <div>
-            <div class="mode-icon">🎅</div>
-            <div class="mode-title">Julklappsspelet <span class="web1-only web1-new-tag">GOD JUL OCH GOTT NYTT ÅR!</span></div>
-            <div class="mode-desc">Sama peli kuin kalastuspeli mutta jouluteemalla 🦌🦌🦌🦌🛷🎁🎄⛄</div>
+
+        ${isJulklappsspeletSeason() ? `
+          <div class="mode-card" onclick="window.location.href='julklappsspelet.html'">
+            <div>
+              <div class="mode-icon">🎅</div>
+              <div class="mode-title">Julklappsspelet <span class="web1-only web1-new-tag">GOD JUL OCH GOTT NYTT ÅR!</span></div>
+              <div class="mode-desc">Sama peli kuin kalastuspeli mutta jouluteemalla 🦌🦌🦌🦌🛷🎁🎄⛄</div>
+            </div>
+            <span class="mode-tag">Joulupeli</span>
           </div>
-          <span class="mode-tag">Joulupeli</span>
-        </div>
+        ` : ''}
+
         <div class="mode-card" onclick="window.location.href='ordle.html'">
           <div>
             <div class="mode-icon">🟩</div>
@@ -2140,6 +2152,15 @@ function renderHome() {
             <div class="mode-desc">Arvaa 4–6-kirjaimisia sanoja ruotsiksi ja kerää XP:tä</div>
           </div>
           <span class="mode-tag">Tuttu sanapeli, 4–6 kirjaimisia sanoja</span>
+        </div>
+
+        <div class="mode-card" onclick="window.location.href='pystyristikko.html'">
+          <div>
+            <div class="mode-icon">↕️</div>
+            <div class="mode-title">Pystyristikko <span class="web1-only web1-new-tag">NYTT!</span></div>
+            <div class="mode-desc">Kirjoita suomenkieliset vihjeet ruotsiksi vaakariveille ja paljasta pystysarakkeeseen muodostuva sana.</div>
+          </div>
+          <span class="mode-tag">Sanaristikko • Dynaaminen</span>
         </div>
 
         <div class="mode-card" onclick="window.location.href='tetris.html'">
@@ -2387,8 +2408,8 @@ function renderSmart() {
         <div class="word-huge">${escapeHtml(w.headword)}</div>
         ${w.inflections ? `<div class="word-inflections">Taivutus: <strong>${escapeHtml(w.inflections)}</strong></div>` : ''}
         <div style="margin: 14px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button>
-          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.65, true)">🐢 Hitaasti</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button>
+          <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.65, true)">🐢 Hitaasti</button>
         </div>
         <div style="font-size:1.3rem; font-weight:700; color:var(--ok-text); background:var(--ok-soft); border:1px solid var(--ok); padding:14px; border-radius:12px; margin:16px 0;">
           ${escapeHtml(w.fi)}
@@ -2815,14 +2836,14 @@ function renderFlashcards() {
             ${fcDirection === 'sv-fi' ? renderGrammarBadges(w, state.hideFrontHints) : ''}
             <div class="word-huge">${escapeHtml(frontMain)}</div>
             <div style="color:var(--muted); font-size:0.95rem;">${escapeHtml(frontSub)}</div>
-            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
+            ${fcDirection === 'sv-fi' ? `<div style="margin-top:14px;"><button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele</button></div>` : ''}
           </div>
           <div class="fc-face fc-back">
             ${renderGrammarBadges(w, false)}
             <div class="word-huge">${escapeHtml(backMain)}</div>
             <div class="word-inflections">${escapeHtml(backSub)}</div>
             <div style="margin-top:14px;">
-              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
+              <button class="audio-btn" onclick="event.stopPropagation(); speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊 Kuuntele ruotsiksi</button>
             </div>
           </div>
         </div>
@@ -2992,7 +3013,7 @@ function nextArcadeQuestion() {
       </div>
       <div class="options-grid" id="arc-options">
         ${options.map(opt => `
-          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\\'")}')">
+          <button type="button" class="option-btn" data-opt-id="${opt.id}" onclick="answerArcade(this, '${opt.id}', '${target.id}', '${escapeHtml(target.fi).replace(/'/g, "\'")}')">
             <span>${escapeHtml(opt.fi)}</span>
           </button>
         `).join('')}
@@ -3253,7 +3274,7 @@ function updateBankListOnly() {
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
-            <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
+            <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
           </div>
         </div>
       `;
@@ -3344,7 +3365,7 @@ function renderWordBank() {
                   </div>
                   <div style="display:flex; align-items:center; gap:8px;">
                     <span title="Osaamistaso ${st.box}/5" style="font-size:0.85rem; color:var(--secondary);">${'★'.repeat(st.box)}${'☆'.repeat(5 - st.box)}</span>
-                    <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\\'")}', 0.92, true)">🔊</button>
+                    <button type="button" class="audio-btn" onclick="speakSwedish('${escapeHtml(w.cleanTarget).replace(/'/g, "\'")}', 0.92, true)">🔊</button>
                   </div>
                 </div>
               `;
@@ -3560,6 +3581,7 @@ window.addEventListener('storage', (e) => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
+  applyJulklappsspeletAvailability();
   if (initVocabulary()) {
     loadState();
     setTheme(state.theme);
